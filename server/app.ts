@@ -4,7 +4,6 @@ import { randomUUID } from "node:crypto";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
 import { rateLimiter } from "hono-rate-limiter";
-import type { HttpBindings } from "@hono/node-server";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { appRouter } from "./router";
 import { createContext } from "./context";
@@ -24,25 +23,28 @@ import { getTrustedClientIp } from "./lib/client-ip";
 import { createRateLimitStore } from "./lib/database-rate-limit-store";
 import { createReadinessHandler } from "./lib/health";
 import { errorSummary, logEvent } from "./lib/observability";
+import { runWithBindings, type CloudflareBindings } from "./lib/runtime";
 
 type AppEnv = {
-  Bindings: HttpBindings;
+  Bindings: CloudflareBindings;
   Variables: { requestId: string };
 };
 
-// The Hono application, with no server binding. Two entry points import it:
-//   - server/boot.ts  → attaches @hono/node-server for a persistent Node host
-//     (npm start / the esbuild bundle).
-//   - server/index.ts → wraps it with hono/vercel as a single Vercel Serverless
-//     Function.
+// The Hono application, exported for Cloudflare Workers (`server/worker.ts`)
+// and imported directly by Vitest security/API tests.
 const app = new Hono<AppEnv>();
 
-// Extract the client IP used as the rate-limiter key. Forwarded headers are
-// ignored unless the deployment explicitly trusts a known number of proxies.
+// Bind Cloudflare Workers env (including D1 `DB` and secrets) to the async
+// request context so downstream modules (env, getDb, crypto, rate-limit) stay
+// isolated per request without global mutable state.
+app.use("*", (c, next) => runWithBindings(c.env, () => next()));
+
+// Extract the client IP used as the rate-limiter key. On Cloudflare Workers,
+// `cf-connecting-ip` is populated by the edge and cannot be spoofed by clients.
 function getClientIp(c: Context<AppEnv>): string {
   return getTrustedClientIp({
+    cfConnectingIp: c.req.header("cf-connecting-ip"),
     forwardedFor: c.req.header("x-forwarded-for"),
-    remoteAddress: c.env?.incoming?.socket?.remoteAddress,
     trustProxy: env.trustProxy,
     trustedHops: env.trustProxyHops,
   });
@@ -78,18 +80,7 @@ app.onError((error, c) => {
 });
 
 // Security headers on every response (X-Frame-Options, nosniff, HSTS,
-// Referrer-Policy, …) plus a tailored Content-Security-Policy that
-// allow-lists exactly the external origins the app actually uses and
-// nothing else:
-//   - Google Fonts  → styles from fonts.googleapis.com, files from fonts.gstatic.com
-//   - external avatar images (user.avatar from the Kimi profile) → img-src https:
-//
-// React/Framer Motion still use inline style attributes, so style-src keeps
-// 'unsafe-inline'. index.html no longer contains inline scripts, allowing a
-// strict script-src without 'unsafe-inline'.
-//
-// No CORS middleware exists: the frontend and the tRPC API are served from
-// the same origin, so there is no CORS/secureHeaders ordering concern.
+// Referrer-Policy, …) plus a tailored Content-Security-Policy.
 app.use(
   secureHeaders({
     contentSecurityPolicy: {
@@ -118,9 +109,8 @@ app.use("/api/trpc/*", async (c, next) => {
   return next();
 });
 
-// A single tRPC HTTP batch used to execute many password guesses while the
-// HTTP rate limiter counted only one request. Sensitive public procedures must
-// therefore use the non-batched transport.
+// Sensitive public procedures must use the non-batched transport so one HTTP
+// request cannot carry multiple credential guesses.
 app.use("/api/trpc/*", async (c, next) => {
   if (isSensitiveTrpcBatch(c.req.url)) {
     return c.json(
@@ -134,9 +124,8 @@ app.use("/api/trpc/*", async (c, next) => {
   return next();
 });
 
-// Dedicated protection for public authentication/device procedures. It is
-// deliberately stricter than the general API quota. Production uses the shared
-// MySQL store so all serverless instances enforce one global counter.
+// Dedicated protection for public authentication/device/newsletter procedures.
+// Production uses the shared Cloudflare D1 store across all edge isolates.
 app.use(
   "/api/trpc/*",
   rateLimiter<AppEnv>({
@@ -152,8 +141,7 @@ app.use(
   })
 );
 
-// General tRPC rate limiting. Production uses the same shared MySQL store with
-// a distinct key prefix; local development keeps the in-memory implementation.
+// General tRPC rate limiting.
 app.use(
   "/api/trpc/*",
   rateLimiter<AppEnv>({

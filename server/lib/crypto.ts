@@ -35,15 +35,19 @@ export function verifySecret(plain: string, stored: string | null | undefined): 
 // ENCRYPTION_KEY (falling back to APP_SECRET — see api/lib/env.ts).
 // ---------------------------------------------------------------------------
 
-let cachedKey: Buffer | null = null;
+let cachedKey: { source: string; key: Buffer } | null = null;
 
 function encryptionKey(): Buffer {
-  if (!cachedKey) {
+  const source = env.encryptionKey;
+  if (!cachedKey || cachedKey.source !== source) {
     // Static salt: the input secret already carries the entropy; we only need a
     // deterministic 32-byte key so ciphertext stays decryptable across restarts.
-    cachedKey = scryptSync(env.encryptionKey, "cinekin-playlist-enc-v1", 32);
+    cachedKey = {
+      source,
+      key: scryptSync(source, "cinekin-playlist-enc-v1", 32),
+    };
   }
-  return cachedKey;
+  return cachedKey.key;
 }
 
 export function encryptSecret(plain: string): string {

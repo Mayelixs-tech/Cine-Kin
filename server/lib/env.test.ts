@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 function productionEnvironment(overrides: Record<string, string> = {}) {
   vi.stubEnv("NODE_ENV", "production");
-  vi.stubEnv("DATABASE_URL", "mysql://user:pass@db.example/cinekin");
   vi.stubEnv("SESSION_SECRET", "s".repeat(48));
   vi.stubEnv("ENCRYPTION_KEY", "e".repeat(48));
   for (const [name, value] of Object.entries(overrides)) {
@@ -45,5 +44,32 @@ describe("production environment guards", () => {
       SESSION_SECRET: reused,
     });
     await expect(import("./env")).rejects.toThrow("must use distinct values");
+  });
+
+  it("reads secrets dynamically from Cloudflare Workers bindings per request", async () => {
+    const [{ env }, { runWithBindings }] = await Promise.all([
+      import("./env"),
+      import("./runtime"),
+    ]);
+    const result = runWithBindings(
+      {
+        NODE_ENV: "production",
+        SESSION_SECRET: "a".repeat(40),
+        ENCRYPTION_KEY: "b".repeat(40),
+        ADMIN_PASSWORD: "worker-admin-password",
+      },
+      () => ({
+        isProduction: env.isProduction,
+        sessionSecret: env.sessionSecret,
+        adminPassword: env.adminPassword,
+        rateLimitStore: env.rateLimitStore,
+      })
+    );
+    expect(result).toEqual({
+      isProduction: true,
+      sessionSecret: "a".repeat(40),
+      adminPassword: "worker-admin-password",
+      rateLimitStore: "database",
+    });
   });
 });

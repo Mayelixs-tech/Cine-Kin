@@ -32,6 +32,25 @@ describe("trusted client IP extraction", () => {
     ).toBe("198.51.100.99");
   });
 
+  it("prefers Cloudflare cf-connecting-ip when proxy trust is enabled", () => {
+    expect(
+      getTrustedClientIp({
+        cfConnectingIp: "203.0.113.42",
+        forwardedFor: "198.51.100.99",
+        trustProxy: true,
+        trustedHops: 1,
+      })
+    ).toBe("203.0.113.42");
+    expect(
+      getTrustedClientIp({
+        cfConnectingIp: "203.0.113.42",
+        remoteAddress: "192.0.2.5",
+        trustProxy: false,
+        trustedHops: 1,
+      })
+    ).toBe("192.0.2.5");
+  });
+
   it("rejects malformed addresses instead of using them as limiter keys", () => {
     expect(
       getTrustedClientIp({

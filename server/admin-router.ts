@@ -33,10 +33,6 @@ const paginationSchema = z
   })
   .optional();
 
-function affectedRowsOf(result: unknown): number {
-  return (result as [{ affectedRows?: number }] | undefined)?.[0]?.affectedRows ?? 0;
-}
-
 function ledgerActorUserId(userId: number): number | null {
   // Synthetic password-admin identity carries id = 0 (no row in `users`).
   return userId > 0 ? userId : null;
@@ -98,7 +94,7 @@ export const adminRouter = createRouter({
           status: "pending",
           activationCode,
         })
-        .$returningId();
+        .returning({ id: orders.id });
       return { id: result[0].id, activationCode };
     }),
 
@@ -110,11 +106,12 @@ export const adminRouter = createRouter({
       })
     )
     .mutation(async ({ input }) => {
-      const result = await getDb()
+      const updated = await getDb()
         .update(orders)
         .set({ status: input.status })
-        .where(eq(orders.id, input.id));
-      if (affectedRowsOf(result) < 1) {
+        .where(eq(orders.id, input.id))
+        .returning({ id: orders.id });
+      if (updated.length < 1) {
         throw new TRPCError({
           code: "NOT_FOUND",
           message: "Commande introuvable.",
@@ -126,10 +123,11 @@ export const adminRouter = createRouter({
   orderDelete: adminQuery
     .input(z.object({ id: z.number().int().positive() }))
     .mutation(async ({ input }) => {
-      const result = await getDb()
+      const deleted = await getDb()
         .delete(orders)
-        .where(eq(orders.id, input.id));
-      if (affectedRowsOf(result) < 1) {
+        .where(eq(orders.id, input.id))
+        .returning({ id: orders.id });
+      if (deleted.length < 1) {
         throw new TRPCError({
           code: "NOT_FOUND",
           message: "Commande introuvable.",
@@ -186,7 +184,7 @@ export const adminRouter = createRouter({
           notes: input.notes || null,
           status: "active",
         })
-        .$returningId();
+        .returning({ id: customers.id });
       return result[0];
     }),
 
@@ -198,11 +196,12 @@ export const adminRouter = createRouter({
       })
     )
     .mutation(async ({ input }) => {
-      const result = await getDb()
+      const updated = await getDb()
         .update(customers)
         .set({ status: input.status })
-        .where(eq(customers.id, input.id));
-      if (affectedRowsOf(result) < 1) {
+        .where(eq(customers.id, input.id))
+        .returning({ id: customers.id });
+      if (updated.length < 1) {
         throw new TRPCError({
           code: "NOT_FOUND",
           message: "Client introuvable.",
@@ -214,10 +213,11 @@ export const adminRouter = createRouter({
   customerDelete: adminQuery
     .input(z.object({ id: z.number().int().positive() }))
     .mutation(async ({ input }) => {
-      const result = await getDb()
+      const deleted = await getDb()
         .delete(customers)
-        .where(eq(customers.id, input.id));
-      if (affectedRowsOf(result) < 1) {
+        .where(eq(customers.id, input.id))
+        .returning({ id: customers.id });
+      if (deleted.length < 1) {
         throw new TRPCError({
           code: "NOT_FOUND",
           message: "Client introuvable.",
@@ -288,99 +288,95 @@ export const adminRouter = createRouter({
       })
     )
     .mutation(async ({ input }) => {
+      const db = getDb();
       const mac = input.mac;
       const now = new Date();
       const expiresAt = computeExpiry(input.licenseType, now);
       const email = input.email?.trim() || autoEmail(input.name, mac);
 
-      const outcome = await getDb()
-        .transaction(async tx => {
-          const existing = (
-            await tx
-              .select()
-              .from(appClients)
-              .where(inArray(appClients.mac, macLookupVariants(mac)))
-              .limit(1)
-              .for("update")
-          ).at(0);
+      const existing = (
+        await db
+          .select()
+          .from(appClients)
+          .where(inArray(appClients.mac, macLookupVariants(mac)))
+          .limit(1)
+      ).at(0);
 
-          if (existing && licenseStatus(existing) === "active") {
-            throw new TRPCError({
-              code: "BAD_REQUEST",
-              message:
-                "Cette MAC a déjà une licence active. Utilisez appClientRenew pour la renouveler.",
-            });
-          }
-
-          const claim = existing?.claimedAt ? null : createClaimCredential(now);
-          let appClientId: number;
-          if (!existing) {
-            const ins = await tx
-              .insert(appClients)
-              .values({
-                mac,
-                name: input.name ?? null,
-                email,
-                licenseType: input.licenseType,
-                activatedByType: "admin",
-                activatedAt: now,
-                expiresAt,
-                claimCodeHash: claim?.claimCodeHash ?? null,
-                claimCodeExpiresAt: claim?.claimCodeExpiresAt ?? null,
-              })
-              .$returningId();
-            appClientId = ins[0].id;
-          } else {
-            appClientId = existing.id;
-            await tx
-              .update(appClients)
-              .set({
-                name: input.name ?? existing.name,
-                email: existing.email ?? email,
-                licenseType: input.licenseType,
-                activatedByType: "admin",
-                activatedByResellerId: null,
-                activatedAt: now,
-                expiresAt,
-                ...(claim
-                  ? {
-                      pinHash: null,
-                      claimedAt: null,
-                      claimCodeHash: claim.claimCodeHash,
-                      claimCodeExpiresAt: claim.claimCodeExpiresAt,
-                    }
-                  : {}),
-              })
-              .where(eq(appClients.id, existing.id));
-          }
-
-          await tx.insert(activations).values({
-            appClientId,
-            mac,
-            licenseType: input.licenseType,
-            creditsCharged: 0,
-            activatedByType: "admin",
-          });
-
-          return { appClientId, claim };
-        })
-        .catch((error: unknown) => {
-          if (isDuplicateKeyError(error)) {
-            throw new TRPCError({
-              code: "CONFLICT",
-              message:
-                "Une fiche existe déjà avec cette MAC ou cette adresse e-mail.",
-            });
-          }
-          throw error;
+      if (existing && licenseStatus(existing) === "active") {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message:
+            "Cette MAC a déjà une licence active. Utilisez appClientRenew pour la renouveler.",
         });
+      }
+
+      const claim = existing?.claimedAt ? null : createClaimCredential(now);
+      let appClientId: number;
+      try {
+        if (!existing) {
+          const ins = await db
+            .insert(appClients)
+            .values({
+              mac,
+              name: input.name ?? null,
+              email,
+              licenseType: input.licenseType,
+              activatedByType: "admin",
+              activatedAt: now,
+              expiresAt,
+              claimCodeHash: claim?.claimCodeHash ?? null,
+              claimCodeExpiresAt: claim?.claimCodeExpiresAt ?? null,
+            })
+            .returning({ id: appClients.id });
+          appClientId = ins[0].id;
+        } else {
+          appClientId = existing.id;
+          await db
+            .update(appClients)
+            .set({
+              name: input.name ?? existing.name,
+              email: existing.email ?? email,
+              licenseType: input.licenseType,
+              activatedByType: "admin",
+              activatedByResellerId: null,
+              activatedAt: now,
+              expiresAt,
+              ...(claim
+                ? {
+                    pinHash: null,
+                    claimedAt: null,
+                    claimCodeHash: claim.claimCodeHash,
+                    claimCodeExpiresAt: claim.claimCodeExpiresAt,
+                  }
+                : {}),
+            })
+            .where(eq(appClients.id, existing.id));
+        }
+
+        await db.insert(activations).values({
+          appClientId,
+          mac,
+          licenseType: input.licenseType,
+          creditsCharged: 0,
+          activatedByType: "admin",
+        });
+      } catch (error: unknown) {
+        if (isDuplicateKeyError(error)) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message:
+              "Une fiche existe déjà avec cette MAC ou cette adresse e-mail.",
+          });
+        }
+        throw error;
+      }
 
       return {
         success: true,
-        appClientId: outcome.appClientId,
+        appClientId,
         licenseType: input.licenseType,
-        claimCode: outcome.claim?.claimCode ?? null,
-        claimCodeExpiresAt: outcome.claim?.claimCodeExpiresAt ?? null,
+        claimCode: claim?.claimCode ?? null,
+        claimCodeExpiresAt: claim?.claimCodeExpiresAt ?? null,
       };
     }),
 
@@ -392,115 +388,110 @@ export const adminRouter = createRouter({
       })
     )
     .mutation(async ({ input }) => {
+      const db = getDb();
       const now = new Date();
-      const outcome = await getDb().transaction(async tx => {
-        const client = (
-          await tx
-            .select()
-            .from(appClients)
-            .where(eq(appClients.id, input.appClientId))
-            .limit(1)
-            .for("update")
-        ).at(0);
-        if (!client) {
-          throw new TRPCError({
-            code: "NOT_FOUND",
-            message: "Client introuvable.",
-          });
-        }
-        if (
-          client.licenseType === "unlimited" &&
-          licenseStatus(client) === "active"
-        ) {
-          throw new TRPCError({
-            code: "BAD_REQUEST",
-            message:
-              "Cette licence est déjà illimitée et ne doit pas être renouvelée.",
-          });
-        }
-
-        const expiresAt = computeRenewalExpiry(
-          input.licenseType,
-          now,
-          client.expiresAt
-        );
-        const claim = client.claimedAt ? null : createClaimCredential(now);
-        await tx
-          .update(appClients)
-          .set({
-            licenseType: input.licenseType,
-            activatedByType: "admin",
-            activatedByResellerId: null,
-            activatedAt: now,
-            expiresAt,
-            ...(claim
-              ? {
-                  pinHash: null,
-                  claimedAt: null,
-                  claimCodeHash: claim.claimCodeHash,
-                  claimCodeExpiresAt: claim.claimCodeExpiresAt,
-                }
-              : {}),
-          })
-          .where(eq(appClients.id, client.id));
-
-        await tx.insert(activations).values({
-          appClientId: client.id,
-          mac: client.mac,
-          licenseType: input.licenseType,
-          creditsCharged: 0,
-          activatedByType: "admin",
+      const client = (
+        await db
+          .select()
+          .from(appClients)
+          .where(eq(appClients.id, input.appClientId))
+          .limit(1)
+      ).at(0);
+      if (!client) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Client introuvable.",
         });
+      }
+      if (
+        client.licenseType === "unlimited" &&
+        licenseStatus(client) === "active"
+      ) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message:
+            "Cette licence est déjà illimitée et ne doit pas être renouvelée.",
+        });
+      }
 
-        return { client, claim, expiresAt };
+      const expiresAt = computeRenewalExpiry(
+        input.licenseType,
+        now,
+        client.expiresAt
+      );
+      const claim = client.claimedAt ? null : createClaimCredential(now);
+      await db
+        .update(appClients)
+        .set({
+          licenseType: input.licenseType,
+          activatedByType: "admin",
+          activatedByResellerId: null,
+          activatedAt: now,
+          expiresAt,
+          ...(claim
+            ? {
+                pinHash: null,
+                claimedAt: null,
+                claimCodeHash: claim.claimCodeHash,
+                claimCodeExpiresAt: claim.claimCodeExpiresAt,
+              }
+            : {}),
+        })
+        .where(eq(appClients.id, client.id));
+
+      await db.insert(activations).values({
+        appClientId: client.id,
+        mac: client.mac,
+        licenseType: input.licenseType,
+        creditsCharged: 0,
+        activatedByType: "admin",
       });
 
       return {
         success: true,
-        appClientId: outcome.client.id,
+        appClientId: client.id,
         licenseType: input.licenseType,
-        expiresAt: outcome.expiresAt,
-        claimCode: outcome.claim?.claimCode ?? null,
-        claimCodeExpiresAt: outcome.claim?.claimCodeExpiresAt ?? null,
+        expiresAt,
+        claimCode: claim?.claimCode ?? null,
+        claimCodeExpiresAt: claim?.claimCodeExpiresAt ?? null,
       };
     }),
 
   appClientIssueClaimCode: adminQuery
     .input(z.object({ appClientId: z.number().int().positive() }))
     .mutation(async ({ input }) => {
+      const db = getDb();
       const now = new Date();
       const claim = createClaimCredential(now);
-      await getDb().transaction(async tx => {
-        const client = (
-          await tx
-            .select()
-            .from(appClients)
-            .where(eq(appClients.id, input.appClientId))
-            .limit(1)
-            .for("update")
-        ).at(0);
-        if (!client) {
-          throw new TRPCError({
-            code: "NOT_FOUND",
-            message: "Client introuvable.",
-          });
-        }
-        if (client.pinHash && client.claimedAt) {
-          throw new TRPCError({
-            code: "BAD_REQUEST",
-            message: "Cet appareil est déjà enregistré avec son PIN.",
-          });
-        }
-        await tx
-          .update(appClients)
-          .set({
-            pinHash: null,
-            claimedAt: null,
-            claimCodeHash: claim.claimCodeHash,
-            claimCodeExpiresAt: claim.claimCodeExpiresAt,
-          })
-          .where(eq(appClients.id, client.id));
-      });
+      const client = (
+        await db
+          .select()
+          .from(appClients)
+          .where(eq(appClients.id, input.appClientId))
+          .limit(1)
+      ).at(0);
+      if (!client) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Client introuvable.",
+        });
+      }
+      if (client.pinHash && client.claimedAt) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Cet appareil est déjà enregistré avec son PIN.",
+        });
+      }
+      await db
+        .update(appClients)
+        .set({
+          pinHash: null,
+          claimedAt: null,
+          claimCodeHash: claim.claimCodeHash,
+          claimCodeExpiresAt: claim.claimCodeExpiresAt,
+        })
+        .where(eq(appClients.id, client.id));
+
       return {
         appClientId: input.appClientId,
         claimCode: claim.claimCode,
@@ -533,39 +524,40 @@ export const adminRouter = createRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      const resellerId = await getDb()
-        .transaction(async tx => {
-          const result = await tx
-            .insert(resellers)
-            .values({
-              name: input.name,
-              contact: input.contact ?? null,
-              username: input.username,
-              passwordHash: hashSecret(input.password),
-              credits: input.initialCredits,
-            })
-            .$returningId();
-          const id = result[0].id;
-          await tx.insert(resellerCreditLedger).values({
-            resellerId: id,
-            delta: input.initialCredits,
-            balanceAfter: input.initialCredits,
-            entryType: "initial_grant",
-            actorType: "admin",
-            actorUserId: ledgerActorUserId(ctx.user.id),
-            reason: "Solde initial à la création du revendeur",
+      const db = getDb();
+      let resellerId: number;
+      try {
+        const result = await db
+          .insert(resellers)
+          .values({
+            name: input.name,
+            contact: input.contact ?? null,
+            username: input.username,
+            passwordHash: hashSecret(input.password),
+            credits: input.initialCredits,
+          })
+          .returning({ id: resellers.id });
+        resellerId = result[0].id;
+      } catch (error: unknown) {
+        if (isDuplicateKeyError(error)) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "Cet identifiant revendeur est déjà utilisé.",
           });
-          return id;
-        })
-        .catch((error: unknown) => {
-          if (isDuplicateKeyError(error)) {
-            throw new TRPCError({
-              code: "CONFLICT",
-              message: "Cet identifiant revendeur est déjà utilisé.",
-            });
-          }
-          throw error;
-        });
+        }
+        throw error;
+      }
+
+      await db.insert(resellerCreditLedger).values({
+        resellerId,
+        delta: input.initialCredits,
+        balanceAfter: input.initialCredits,
+        entryType: "initial_grant",
+        actorType: "admin",
+        actorUserId: ledgerActorUserId(ctx.user.id),
+        reason: "Solde initial à la création du revendeur",
+      });
+
       return { id: resellerId, username: input.username };
     }),
 
@@ -578,45 +570,33 @@ export const adminRouter = createRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      const credits = await getDb().transaction(async tx => {
-        const updateResult = await tx
+      const db = getDb();
+      const updated = (
+        await db
           .update(resellers)
           .set({ credits: sql`${resellers.credits} + ${input.amount}` })
-          .where(eq(resellers.id, input.resellerId));
-        const affected = affectedRowsOf(updateResult);
-        if (affected < 1) {
-          throw new TRPCError({
-            code: "NOT_FOUND",
-            message: "Revendeur introuvable.",
-          });
-        }
+          .where(eq(resellers.id, input.resellerId))
+          .returning({ credits: resellers.credits })
+      ).at(0);
 
-        const updated = (
-          await tx
-            .select({ credits: resellers.credits })
-            .from(resellers)
-            .where(eq(resellers.id, input.resellerId))
-            .limit(1)
-        ).at(0);
-        if (!updated) {
-          throw new TRPCError({
-            code: "NOT_FOUND",
-            message: "Revendeur introuvable.",
-          });
-        }
-
-        await tx.insert(resellerCreditLedger).values({
-          resellerId: input.resellerId,
-          delta: input.amount,
-          balanceAfter: updated.credits,
-          entryType: "admin_grant",
-          actorType: "admin",
-          actorUserId: ledgerActorUserId(ctx.user.id),
-          reason: input.reason,
+      if (!updated) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Revendeur introuvable.",
         });
-        return updated.credits;
+      }
+
+      await db.insert(resellerCreditLedger).values({
+        resellerId: input.resellerId,
+        delta: input.amount,
+        balanceAfter: updated.credits,
+        entryType: "admin_grant",
+        actorType: "admin",
+        actorUserId: ledgerActorUserId(ctx.user.id),
+        reason: input.reason,
       });
-      return { success: true, credits };
+
+      return { success: true, credits: updated.credits };
     }),
 
   resellerCreditHistory: adminQuery

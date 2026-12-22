@@ -7,8 +7,7 @@ import {
   resellerCreditLedger,
 } from "./schema";
 
-// PlanetScale has no DB-level foreign keys; these relations power Drizzle's
-// query-time joins (db.query.*.findMany({ with: ... })).
+// Query-time joins (db.query.*.findMany({ with: ... })) for Cloudflare D1.
 
 export const appClientsRelations = relations(appClients, ({ one, many }) => ({
   activatedByReseller: one(resellers, {

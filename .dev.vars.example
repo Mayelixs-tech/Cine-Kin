@@ -1,0 +1,19 @@
+# Copier vers .dev.vars pour le développement local avec `npm run dev:worker`
+# (.dev.vars est ignoré par git — ne jamais committer de vrais secrets)
+
+NODE_ENV=development
+APP_BASE_URL=http://localhost:3000
+SESSION_SECRET=dev-session-secret-change-me-at-least-32-chars
+ENCRYPTION_KEY=dev-encryption-key-change-me-at-least-32-chars
+ADMIN_PASSWORD=dev-admin-password
+RATE_LIMIT_STORE=database
+TRUST_PROXY=false
+
+# Optionnel : Kimi OAuth
+APP_ID=
+APP_SECRET=
+KIMI_AUTH_URL=
+KIMI_OPEN_URL=
+KIMI_TOKEN_ISSUER=
+KIMI_OAUTH_PKCE=true
+OWNER_UNION_ID=

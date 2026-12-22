@@ -19,11 +19,15 @@ vi.mock("./queries/connection", () => {
       select: () => ({ from: () => thenableWithWhere }),
       update: () => ({
         set: () => ({
-          where: () => Promise.resolve([{ affectedRows: 0 }]),
+          where: () => ({
+            returning: () => Promise.resolve([]),
+          }),
         }),
       }),
       delete: () => ({
-        where: () => Promise.resolve([{ affectedRows: 0 }]),
+        where: () => ({
+          returning: () => Promise.resolve([]),
+        }),
       }),
     }),
   };

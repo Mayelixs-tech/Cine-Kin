@@ -161,8 +161,27 @@ vi.mock("./queries/connection", async () => {
     return b;
   };
 
+  const projectRow = (table: any, row: any, projection?: any) => {
+    if (!projection) return { ...row };
+    const out: any = {};
+    for (const [alias, col] of Object.entries(projection)) {
+      out[alias] = row[keyOf(table, col)];
+    }
+    return out;
+  };
+
   const makeUpdate = (t: any) => {
-    const st: any = { table: t, set: null, conds: [] };
+    const st: any = { table: t, set: null, conds: [], projection: null };
+    const runUpdate = () => {
+      const updatedRows: any[] = [];
+      for (const row of arrFor(st.table)) {
+        if (st.conds.every((c: any) => matches(st.table, row, c))) {
+          applySet(st.table, row, st.set);
+          updatedRows.push(row);
+        }
+      }
+      return updatedRows;
+    };
     const b: any = {
       set(o: any) {
         st.set = o;
@@ -172,15 +191,18 @@ vi.mock("./queries/connection", async () => {
         st.conds.push(c);
         return b;
       },
+      returning(projection?: any) {
+        st.projection = projection;
+        return Promise.resolve(
+          runUpdate().map(row => projectRow(st.table, row, projection))
+        );
+      },
       then(res: any, rej: any) {
-        let affected = 0;
-        for (const row of arrFor(st.table)) {
-          if (st.conds.every((c: any) => matches(st.table, row, c))) {
-            applySet(st.table, row, st.set);
-            affected++;
-          }
-        }
-        return Promise.resolve([{ affectedRows: affected }]).then(res, rej);
+        const updatedRows = runUpdate();
+        return Promise.resolve({ meta: { changes: updatedRows.length } }).then(
+          res,
+          rej
+        );
       },
     };
     return b;
@@ -190,19 +212,22 @@ vi.mock("./queries/connection", async () => {
     const st: any = { table: t, values: null };
     const doInsert = () => {
       const id = ++seq.v;
-      arrFor(st.table).push({ id, ...st.values });
-      return [{ id }];
+      const row = { id, ...st.values };
+      arrFor(st.table).push(row);
+      return row;
     };
     const b: any = {
       values(v: any) {
         st.values = v;
         return b;
       },
-      $returningId() {
-        return Promise.resolve(doInsert());
+      returning(projection?: any) {
+        const row = doInsert();
+        return Promise.resolve([projectRow(st.table, row, projection)]);
       },
       then(res: any, rej: any) {
-        return Promise.resolve(doInsert()).then(res, rej);
+        doInsert();
+        return Promise.resolve({ meta: { changes: 1 } }).then(res, rej);
       },
     };
     return b;
