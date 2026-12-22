@@ -30,7 +30,7 @@ function createPool(): Pool {
     enableKeepAlive: true,
     keepAliveInitialDelay: 0,
     ...(isLocal
-      ? {}
+      ? { allowPublicKeyRetrieval: true }
       : { ssl: { minVersion: "TLSv1.2", rejectUnauthorized: true } }),
   });
 }
