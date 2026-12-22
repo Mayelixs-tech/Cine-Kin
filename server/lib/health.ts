@@ -4,7 +4,7 @@ import { getDb } from "../queries/connection";
 import { errorSummary, logEvent } from "./observability";
 
 export async function checkDatabaseConnection(): Promise<void> {
-  await getDb().execute(sql`SELECT 1`);
+  await getDb().run(sql`SELECT 1`);
 }
 
 export function createReadinessHandler(

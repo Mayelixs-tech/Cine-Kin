@@ -90,7 +90,7 @@ export const appDeviceRouter = createRouter({
           });
         }
 
-        const updateResult = await db
+        const claimed = await db
           .update(appClients)
           .set({
             pinHash: hashSecret(input.pin),
@@ -104,14 +104,12 @@ export const appDeviceRouter = createRouter({
               isNull(appClients.pinHash),
               eq(appClients.claimCodeHash, existing.claimCodeHash)
             )
-          );
-        const affectedRows =
-          (updateResult as unknown as [{ affectedRows?: number }])[0]
-            ?.affectedRows ?? 0;
+          )
+          .returning({ id: appClients.id });
 
         // A concurrent request may have claimed the device between the SELECT
         // and UPDATE. Never overwrite that winner's PIN.
-        if (affectedRows < 1) {
+        if (claimed.length < 1) {
           const current = (
             await db
               .select()

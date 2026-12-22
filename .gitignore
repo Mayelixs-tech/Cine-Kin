@@ -26,6 +26,7 @@ dist-ssr
 .env
 .env.local
 .env.*.local
+.dev.vars
 # Database
 *.db
 *.sqlite
@@ -36,6 +37,7 @@ dist-ssr
 dist/
 build/
 .vercel/
+.wrangler/
 # Test coverage
 coverage/
 .nyc_output/

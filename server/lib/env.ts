@@ -1,28 +1,13 @@
-import "dotenv/config";
+import { getRuntimeVar, type CloudflareBindings } from "./runtime";
 
-const isProduction = process.env.NODE_ENV === "production";
+type EnvKey = Exclude<keyof CloudflareBindings, "DB" | "ASSETS">;
 
-function required(name: string): string {
-  const value = process.env[name];
-  if (!value && isProduction) {
-    throw new Error(`Missing required environment variable: ${name}`);
-  }
-  return value ?? "";
-}
-
-function dedicatedSecret(name: string, developmentFallback = ""): string {
-  const value = process.env[name]?.trim();
-  if (value) {
-    if (isProduction && value.length < 32) {
-      throw new Error(`${name} must contain at least 32 characters`);
-    }
-    return value;
-  }
-  if (!isProduction && developmentFallback) return developmentFallback;
-  if (isProduction) {
-    throw new Error(`Missing required environment variable: ${name}`);
-  }
-  return "";
+function readVar(
+  name: EnvKey,
+  override?: Record<string, string | undefined>
+): string | undefined {
+  if (override && name in override) return override[name];
+  return getRuntimeVar(name);
 }
 
 function booleanValue(
@@ -33,8 +18,11 @@ function booleanValue(
   return !["0", "false", "no", "off"].includes(value.toLowerCase());
 }
 
-function positiveInteger(name: string, defaultValue: number): number {
-  const raw = process.env[name];
+function positiveInteger(
+  name: EnvKey,
+  raw: string | undefined,
+  defaultValue: number
+): number {
   if (!raw) return defaultValue;
   const value = Number(raw);
   if (!Number.isInteger(value) || value < 1) {
@@ -43,75 +31,121 @@ function positiveInteger(name: string, defaultValue: number): number {
   return value;
 }
 
-function rateLimitStore(): "memory" | "database" {
-  const value = process.env.RATE_LIMIT_STORE?.trim().toLowerCase();
-  if (!value) return isProduction ? "database" : "memory";
-  if (value === "memory" || value === "database") return value;
-  throw new Error("RATE_LIMIT_STORE must be either memory or database");
-}
-
-const oauthClientSecret = process.env.APP_SECRET?.trim() ?? "";
-const sessionSigningSecret = dedicatedSecret(
-  "SESSION_SECRET",
-  oauthClientSecret
-);
-const dataEncryptionKey = dedicatedSecret("ENCRYPTION_KEY", oauthClientSecret);
-
-if (isProduction) {
-  const configuredSecrets = [
-    oauthClientSecret,
-    sessionSigningSecret,
-    dataEncryptionKey,
-  ].filter(Boolean);
-  if (new Set(configuredSecrets).size !== configuredSecrets.length) {
-    throw new Error(
-      "APP_SECRET, SESSION_SECRET and ENCRYPTION_KEY must use distinct values"
-    );
-  }
-}
-
-export const env = {
-  isProduction,
-  databaseUrl: required("DATABASE_URL"),
-  // Kimi OAuth is optional: the admin panel also supports a password-based
-  // login (ADMIN_PASSWORD), so a deployment without Kimi credentials must
-  // still boot. These stay empty when unset rather than throwing at startup;
-  // the OAuth code paths check for them before use.
-  appId: process.env.APP_ID ?? "",
-  appSecret: oauthClientSecret,
-  kimiAuthUrl: process.env.KIMI_AUTH_URL ?? "",
-  kimiOpenUrl: process.env.KIMI_OPEN_URL ?? "",
-  kimiTokenIssuer: process.env.KIMI_TOKEN_ISSUER ?? "",
-  kimiOauthPkce: booleanValue(process.env.KIMI_OAUTH_PKCE, true),
-  appBaseUrl: process.env.APP_BASE_URL ?? "",
-  trustProxy: booleanValue(
-    process.env.TRUST_PROXY,
-    Boolean(process.env.VERCEL)
-  ),
-  trustProxyHops: positiveInteger("TRUST_PROXY_HOPS", 1),
-  rateLimitStore: rateLimitStore(),
-  databasePoolLimit: positiveInteger("DATABASE_POOL_LIMIT", 3),
-  databaseConnectTimeoutMs: positiveInteger(
-    "DATABASE_CONNECT_TIMEOUT_MS",
-    10_000
-  ),
-  ownerUnionId: process.env.OWNER_UNION_ID ?? "",
-  // OAuth client credentials, session signing, and data encryption deliberately
-  // use distinct key material in production. Development/tests may fall back to
-  // APP_SECRET to keep local setup lightweight.
-  sessionSecret: sessionSigningSecret,
-  encryptionKey: dataEncryptionKey,
-  // Password-based admin login (alternative to Kimi OAuth). When set, an admin
-  // can sign in to /admin with this password. Empty disables that path.
-  adminPassword: process.env.ADMIN_PASSWORD ?? "",
+export type ResolvedEnv = {
+  isProduction: boolean;
+  appId: string;
+  appSecret: string;
+  kimiAuthUrl: string;
+  kimiOpenUrl: string;
+  kimiTokenIssuer: string;
+  kimiOauthPkce: boolean;
+  appBaseUrl: string;
+  trustProxy: boolean;
+  trustProxyHops: number;
+  rateLimitStore: "memory" | "database";
+  ownerUnionId: string;
+  sessionSecret: string;
+  encryptionKey: string;
+  adminPassword: string;
 };
 
+export function resolveEnv(
+  override?: Record<string, string | undefined>
+): ResolvedEnv {
+  const isProduction = readVar("NODE_ENV", override) === "production";
+
+  function dedicatedSecret(name: EnvKey, developmentFallback = ""): string {
+    const value = readVar(name, override)?.trim();
+    if (value) {
+      if (isProduction && value.length < 32) {
+        throw new Error(`${name} must contain at least 32 characters`);
+      }
+      return value;
+    }
+    if (!isProduction && developmentFallback) return developmentFallback;
+    if (isProduction) {
+      throw new Error(`Missing required environment variable: ${name}`);
+    }
+    return "";
+  }
+
+  function resolveRateLimitStore(): "memory" | "database" {
+    const value = readVar("RATE_LIMIT_STORE", override)?.trim().toLowerCase();
+    if (!value) return isProduction ? "database" : "memory";
+    if (value === "memory" || value === "database") return value;
+    throw new Error("RATE_LIMIT_STORE must be either memory or database");
+  }
+
+  const oauthClientSecret = readVar("APP_SECRET", override)?.trim() ?? "";
+  const sessionSigningSecret = dedicatedSecret(
+    "SESSION_SECRET",
+    oauthClientSecret
+  );
+  const dataEncryptionKey = dedicatedSecret(
+    "ENCRYPTION_KEY",
+    oauthClientSecret
+  );
+
+  if (isProduction) {
+    const configuredSecrets = [
+      oauthClientSecret,
+      sessionSigningSecret,
+      dataEncryptionKey,
+    ].filter(Boolean);
+    if (new Set(configuredSecrets).size !== configuredSecrets.length) {
+      throw new Error(
+        "APP_SECRET, SESSION_SECRET and ENCRYPTION_KEY must use distinct values"
+      );
+    }
+  }
+
+  return {
+    isProduction,
+    appId: readVar("APP_ID", override) ?? "",
+    appSecret: oauthClientSecret,
+    kimiAuthUrl: readVar("KIMI_AUTH_URL", override) ?? "",
+    kimiOpenUrl: readVar("KIMI_OPEN_URL", override) ?? "",
+    kimiTokenIssuer: readVar("KIMI_TOKEN_ISSUER", override) ?? "",
+    kimiOauthPkce: booleanValue(readVar("KIMI_OAUTH_PKCE", override), true),
+    appBaseUrl: readVar("APP_BASE_URL", override) ?? "",
+    // On Cloudflare Workers every request enters through Cloudflare's edge proxy.
+    trustProxy: booleanValue(readVar("TRUST_PROXY", override), isProduction),
+    trustProxyHops: positiveInteger(
+      "TRUST_PROXY_HOPS",
+      readVar("TRUST_PROXY_HOPS", override),
+      1
+    ),
+    rateLimitStore: resolveRateLimitStore(),
+    ownerUnionId: readVar("OWNER_UNION_ID", override) ?? "",
+    sessionSecret: sessionSigningSecret,
+    encryptionKey: dataEncryptionKey,
+    adminPassword: readVar("ADMIN_PASSWORD", override) ?? "",
+  };
+}
+
+// Validate immediately when running directly under Node with NODE_ENV=production
+// (e.g. unit tests or CLI). On Cloudflare Workers, bindings are passed per request
+// via c.env and validated through `env` / `resolveEnv`.
+if (
+  typeof process !== "undefined" &&
+  process.env?.NODE_ENV === "production"
+) {
+  resolveEnv();
+}
+
+export const env: ResolvedEnv = new Proxy({} as ResolvedEnv, {
+  get(_target, prop: keyof ResolvedEnv) {
+    return resolveEnv()[prop];
+  },
+});
+
 export function isKimiOAuthConfigured(): boolean {
+  const current = resolveEnv();
   return Boolean(
-    env.appId &&
-    env.appSecret &&
-    env.kimiAuthUrl &&
-    env.kimiOpenUrl &&
-    (!env.isProduction || env.appBaseUrl)
+    current.appId &&
+      current.appSecret &&
+      current.kimiAuthUrl &&
+      current.kimiOpenUrl &&
+      (!current.isProduction || current.appBaseUrl)
   );
 }

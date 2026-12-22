@@ -1,7 +1,7 @@
 # Sécurité et exploitation — procédure de mise en service
 
-Cette procédure accompagne la vague 4B. Elle ne remplace pas la procédure de
-migration détaillée dans `database-migration-runbook.md`.
+Cette procédure complète la mise en service Cloudflare Workers + D1 détaillée
+dans `cloudflare-deployment.md`.
 
 ## 1. Préparer les secrets
 
@@ -33,23 +33,21 @@ génère un `state` aléatoire, un couple PKCE S256 et un cookie HttpOnly signé
 
 ## 3. Configurer le proxy et le rate limiting
 
-- Sur Vercel : `TRUST_PROXY=true`, `TRUST_PROXY_HOPS=1`.
-- Hors proxy maîtrisé : `TRUST_PROXY=false`.
-- En production : `RATE_LIMIT_STORE=database`.
-- `memory` est réservé au développement et aux tests mono-processus.
+- Sur Cloudflare Workers : `TRUST_PROXY=true`, `TRUST_PROXY_HOPS=1` (utilise `cf-connecting-ip`).
+- En local hors proxy : `TRUST_PROXY=false`.
+- En production : `RATE_LIMIT_STORE=database` (table D1 `rate_limit_counters`).
+- `memory` est réservé aux tests unitaires.
 
-Les clés de compteur sont hachées avant stockage dans
+Les clés de compteur sont hachées (SHA-256) avant stockage dans
 `rate_limit_counters`. Les adresses IP brutes ne sont pas persistées.
 
 ## 4. Déployer sans migration implicite
 
-1. Sauvegarder la base et vérifier la restauration sur une base isolée.
-2. Exécuter `npm ci`, puis la CI complète.
-3. Sur staging : `npm run db:deploy`.
+1. Exécuter `npm ci`, puis la CI complète (`lint`, `check`, `test`, `db:check`, `db:test-migrations`, `build`).
+2. Appliquer les migrations D1 explicitement via `npm run db:migrate:remote`.
+3. Déployer le Worker + les assets statiques via `npm run deploy` (ou Cloudflare Workers Builds).
 4. Vérifier `/api/health/live` puis `/api/health/ready`.
 5. Tester les connexions administrateur, revendeur et client.
-6. Refaire les étapes 3 à 5 sur production dans une fenêtre autorisée.
-7. Déployer ensuite le build Vercel. `vercel-build` ne touche jamais la base.
 
 ## 5. Contrôles après déploiement
 
@@ -57,7 +55,7 @@ Les clés de compteur sont hachées avant stockage dans
 - La connexion réussie redirige vers `/admin` et efface la transaction OAuth.
 - Un ancien cookie revendeur est refusé après changement de mot de passe.
 - Les réponses portent `X-Request-ID` et les logs JSON reprennent le même ID.
-- La readiness renvoie 503 si MySQL est indisponible, sans divulguer l'erreur.
+- La readiness renvoie 503 si Cloudflare D1 est indisponible, sans divulguer l'erreur.
 - La CSP ne contient plus `unsafe-inline` dans `script-src`.
 
 ## 6. Arrêt et retour arrière

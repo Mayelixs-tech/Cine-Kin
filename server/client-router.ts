@@ -227,7 +227,7 @@ export const clientRouter = createRouter({
               ? encryptSecret(input.xtreamPassword)
               : null,
         })
-        .$returningId();
+        .returning({ id: playlists.id });
       return { id: result[0].id };
     }),
 
