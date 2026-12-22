@@ -13,10 +13,16 @@
     {
       "binding": "DB",
       "database_name": "cine-kin-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "5ced5d46-22e2-441e-99f2-e54e6218eec8",
       "migrations_dir": "db/migrations"
     }
   ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
   "vars": {
     "NODE_ENV": "production",
     "APP_BASE_URL": "https://cinekinpremium.live",
