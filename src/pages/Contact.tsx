@@ -1,6 +1,6 @@
 import { useState } from "react";
 import SEO from "@/components/SEO";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { motion } from "framer-motion";
 import { FiMail, FiPhone, FiMapPin, FiClock, FiSend, FiCheck, FiUser, FiMessageSquare } from "react-icons/fi";
 import { SITE_CONFIG } from "@/data/siteData";

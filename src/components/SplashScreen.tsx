@@ -1,23 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
-// Timeline (ms) — mirrors the validated impact prototype.
-// The name's *progressive zoom* is the centrepiece; there is no long silent
-// wait on an empty screen anymore.
-const INITIAL_DELAY = 200; // let the page settle, then start almost immediately
-const ZOOM = 3200; // "CinéKin" scales 1.7→1 / blur 20→0 / opacity 0→1
-const IMPACT = 350; // micro shake of the whole scene at the end of the zoom
-const SLOGAN_DELAY = 500; // after impact
-const SLOGAN_FADE = 600;
-const HOLD = 5500; // name + slogan held together
-const FADE = 800; // final fade to the real route
-const REDUCED_HOLD = 1000; // static hold when prefers-reduced-motion
+// Timeline (ms) — concise ~2.5s intro with skip control.
+const INITIAL_DELAY = 100;
+const ZOOM = 1000; // "CinéKin" scales 1.7→1 / blur 20→0 / opacity 0→1
+const IMPACT = 250; // micro shake of the whole scene at the end of the zoom
+const SLOGAN_DELAY = 150; // after impact
+const SLOGAN_FADE = 350;
+const HOLD = 850; // name + slogan held together
+const FADE = 400; // final fade to the real route
+const REDUCED_HOLD = 600; // static hold when prefers-reduced-motion
 
 // Derived anchors (ms from mount).
-const IMPACT_AT = INITIAL_DELAY + ZOOM; // 3400
-const SLOGAN_AT = IMPACT_AT + SLOGAN_DELAY; // 3900
-const FADE_AT = SLOGAN_AT + HOLD; // 9400
-const FINISH_AT = FADE_AT + FADE; // 10200
+const IMPACT_AT = INITIAL_DELAY + ZOOM; // 1100
+const SLOGAN_AT = IMPACT_AT + SLOGAN_DELAY; // 1250
+const FADE_AT = SLOGAN_AT + HOLD; // 2100
+const FINISH_AT = FADE_AT + FADE; // 2500
 
 // Bouncy settle for the scale only; opacity/blur ease out normally.
 const ZOOM_SCALE_EASE: [number, number, number, number] = [0.28, 1.2, 0.35, 1];
@@ -192,17 +190,33 @@ export default function SplashScreen({ onFinish }: { onFinish: () => void }) {
     };
   }, []);
 
+  const handleSkip = () => {
+    void audioCtxRef.current?.close().catch(() => {});
+    audioCtxRef.current = null;
+    onFinish();
+  };
+
   return (
     <motion.div
-      aria-hidden="true"
+      role="dialog"
+      aria-label="Introduction Ciné Kin"
       initial={{ opacity: 1 }}
       animate={{ opacity: fading ? 0 : 1 }}
       transition={{ duration: FADE / 1000, ease: "easeInOut" }}
       className="fixed inset-0 z-[100] overflow-hidden bg-[#0a1628]"
     >
+      <button
+        type="button"
+        onClick={handleSkip}
+        className="absolute right-6 top-6 z-20 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-white/75 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6b7c5c]"
+      >
+        Passer
+      </button>
+
       {/* Background — very slight push-in during the zoom (scale 1 → 1.12) */}
       {!reduce && (
         <motion.div
+          aria-hidden="true"
           className="absolute inset-0"
           style={{
             background:

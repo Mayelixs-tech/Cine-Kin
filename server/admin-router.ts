@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { createRouter, adminQuery } from "./middleware";
@@ -25,6 +26,22 @@ import {
 import { createClaimCredential } from "./lib/claim-code";
 import { isDuplicateKeyError } from "./lib/db-errors";
 
+const paginationSchema = z
+  .object({
+    limit: z.number().int().min(1).max(500).default(200),
+    offset: z.number().int().min(0).default(0),
+  })
+  .optional();
+
+function affectedRowsOf(result: unknown): number {
+  return (result as [{ affectedRows?: number }] | undefined)?.[0]?.affectedRows ?? 0;
+}
+
+function ledgerActorUserId(userId: number): number | null {
+  // Synthetic password-admin identity carries id = 0 (no row in `users`).
+  return userId > 0 ? userId : null;
+}
+
 // Public reseller shape for admin responses — never leaks passwordHash.
 function resellerAdminView(r: Reseller) {
   return {
@@ -37,21 +54,24 @@ function resellerAdminView(r: Reseller) {
   };
 }
 
-// Generate a random activation code: CINE + 6 alphanumeric chars
+// Generate a cryptographically random activation code: CINE + 6 alphanumeric chars
+const ACTIVATION_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function generateActivationCode(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = randomBytes(6);
   let code = "CINE";
   for (let i = 0; i < 6; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
+    code += ACTIVATION_CODE_CHARS[bytes[i] & 31];
   }
   return code;
 }
 
 export const adminRouter = createRouter({
   // Orders
-  orderList: adminQuery.query(async () => {
+  orderList: adminQuery.input(paginationSchema).query(async ({ input }) => {
     return getDb().query.orders.findMany({
       orderBy: [desc(orders.createdAt)],
+      limit: input?.limit ?? 200,
+      offset: input?.offset ?? 0,
     });
   }),
 
@@ -85,22 +105,36 @@ export const adminRouter = createRouter({
   orderUpdateStatus: adminQuery
     .input(
       z.object({
-        id: z.number(),
+        id: z.number().int().positive(),
         status: z.enum(["pending", "active", "expired", "cancelled"]),
       })
     )
     .mutation(async ({ input }) => {
-      await getDb()
+      const result = await getDb()
         .update(orders)
         .set({ status: input.status })
         .where(eq(orders.id, input.id));
+      if (affectedRowsOf(result) < 1) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Commande introuvable.",
+        });
+      }
       return { success: true };
     }),
 
   orderDelete: adminQuery
-    .input(z.object({ id: z.number() }))
+    .input(z.object({ id: z.number().int().positive() }))
     .mutation(async ({ input }) => {
-      await getDb().delete(orders).where(eq(orders.id, input.id));
+      const result = await getDb()
+        .delete(orders)
+        .where(eq(orders.id, input.id));
+      if (affectedRowsOf(result) < 1) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Commande introuvable.",
+        });
+      }
       return { success: true };
     }),
 
@@ -123,9 +157,11 @@ export const adminRouter = createRouter({
   }),
 
   // Customers
-  customerList: adminQuery.query(async () => {
+  customerList: adminQuery.input(paginationSchema).query(async ({ input }) => {
     return getDb().query.customers.findMany({
       orderBy: [desc(customers.createdAt)],
+      limit: input?.limit ?? 200,
+      offset: input?.offset ?? 0,
     });
   }),
 
@@ -157,22 +193,36 @@ export const adminRouter = createRouter({
   customerUpdateStatus: adminQuery
     .input(
       z.object({
-        id: z.number(),
+        id: z.number().int().positive(),
         status: z.enum(["active", "expired", "suspended"]),
       })
     )
     .mutation(async ({ input }) => {
-      await getDb()
+      const result = await getDb()
         .update(customers)
         .set({ status: input.status })
         .where(eq(customers.id, input.id));
+      if (affectedRowsOf(result) < 1) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Client introuvable.",
+        });
+      }
       return { success: true };
     }),
 
   customerDelete: adminQuery
-    .input(z.object({ id: z.number() }))
+    .input(z.object({ id: z.number().int().positive() }))
     .mutation(async ({ input }) => {
-      await getDb().delete(customers).where(eq(customers.id, input.id));
+      const result = await getDb()
+        .delete(customers)
+        .where(eq(customers.id, input.id));
+      if (affectedRowsOf(result) < 1) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Client introuvable.",
+        });
+      }
       return { success: true };
     }),
 
@@ -193,36 +243,40 @@ export const adminRouter = createRouter({
   // Application licence — admin procedures (free, no credit deduction).
   // -------------------------------------------------------------------------
 
-  appClientList: adminQuery.query(async () => {
-    // Explicit public projection: hashes and future secret columns must never
-    // leave the server simply because they were added to the DB row type.
-    const rows = await getDb()
-      .select({
-        id: appClients.id,
-        mac: appClients.mac,
-        name: appClients.name,
-        email: appClients.email,
-        licenseType: appClients.licenseType,
-        activatedByType: appClients.activatedByType,
-        activatedByResellerId: appClients.activatedByResellerId,
-        activatedAt: appClients.activatedAt,
-        expiresAt: appClients.expiresAt,
-        createdAt: appClients.createdAt,
-        pinHash: appClients.pinHash,
-        claimedAt: appClients.claimedAt,
-        claimCodeExpiresAt: appClients.claimCodeExpiresAt,
-      })
-      .from(appClients)
-      .orderBy(desc(appClients.createdAt));
-    return rows.map(({ pinHash, ...row }) => ({
-      ...row,
-      isRegistered: pinHash != null && row.claimedAt != null,
-      claimCodePending:
-        row.claimedAt == null &&
-        row.claimCodeExpiresAt != null &&
-        row.claimCodeExpiresAt.getTime() > Date.now(),
-    }));
-  }),
+  appClientList: adminQuery
+    .input(paginationSchema)
+    .query(async ({ input }) => {
+      // Explicit public projection: hashes and future secret columns must never
+      // leave the server simply because they were added to the DB row type.
+      const rows = await getDb()
+        .select({
+          id: appClients.id,
+          mac: appClients.mac,
+          name: appClients.name,
+          email: appClients.email,
+          licenseType: appClients.licenseType,
+          activatedByType: appClients.activatedByType,
+          activatedByResellerId: appClients.activatedByResellerId,
+          activatedAt: appClients.activatedAt,
+          expiresAt: appClients.expiresAt,
+          createdAt: appClients.createdAt,
+          pinHash: appClients.pinHash,
+          claimedAt: appClients.claimedAt,
+          claimCodeExpiresAt: appClients.claimCodeExpiresAt,
+        })
+        .from(appClients)
+        .orderBy(desc(appClients.createdAt))
+        .limit(input?.limit ?? 200)
+        .offset(input?.offset ?? 0);
+      return rows.map(({ pinHash, ...row }) => ({
+        ...row,
+        isRegistered: pinHash != null && row.claimedAt != null,
+        claimCodePending:
+          row.claimedAt == null &&
+          row.claimCodeExpiresAt != null &&
+          row.claimCodeExpiresAt.getTime() > Date.now(),
+      }));
+    }),
 
   appClientActivate: adminQuery
     .input(
@@ -456,13 +510,17 @@ export const adminRouter = createRouter({
 
   // Resellers ---------------------------------------------------------------
 
-  resellerList: adminQuery.query(async () => {
-    const rows = await getDb()
-      .select()
-      .from(resellers)
-      .orderBy(desc(resellers.createdAt));
-    return rows.map(resellerAdminView);
-  }),
+  resellerList: adminQuery
+    .input(paginationSchema)
+    .query(async ({ input }) => {
+      const rows = await getDb()
+        .select()
+        .from(resellers)
+        .orderBy(desc(resellers.createdAt))
+        .limit(input?.limit ?? 200)
+        .offset(input?.offset ?? 0);
+      return rows.map(resellerAdminView);
+    }),
 
   resellerCreate: adminQuery
     .input(
@@ -494,7 +552,7 @@ export const adminRouter = createRouter({
             balanceAfter: input.initialCredits,
             entryType: "initial_grant",
             actorType: "admin",
-            actorUserId: ctx.user.id,
+            actorUserId: ledgerActorUserId(ctx.user.id),
             reason: "Solde initial à la création du revendeur",
           });
           return id;
@@ -525,9 +583,7 @@ export const adminRouter = createRouter({
           .update(resellers)
           .set({ credits: sql`${resellers.credits} + ${input.amount}` })
           .where(eq(resellers.id, input.resellerId));
-        const affected =
-          (updateResult as unknown as [{ affectedRows?: number }])[0]
-            ?.affectedRows ?? 0;
+        const affected = affectedRowsOf(updateResult);
         if (affected < 1) {
           throw new TRPCError({
             code: "NOT_FOUND",
@@ -555,7 +611,7 @@ export const adminRouter = createRouter({
           balanceAfter: updated.credits,
           entryType: "admin_grant",
           actorType: "admin",
-          actorUserId: ctx.user.id,
+          actorUserId: ledgerActorUserId(ctx.user.id),
           reason: input.reason,
         });
         return updated.credits;

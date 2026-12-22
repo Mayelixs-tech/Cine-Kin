@@ -1,62 +1,107 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://7a5czmte3r3ri.kimi.page/</loc>
+    <loc>https://cinekinpremium.live/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://7a5czmte3r3ri.kimi.page/offres</loc>
+    <loc>https://cinekinpremium.live/offres</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://7a5czmte3r3ri.kimi.page/revendeurs</loc>
+    <loc>https://cinekinpremium.live/revendeurs</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://7a5czmte3r3ri.kimi.page/commande</loc>
+    <loc>https://cinekinpremium.live/commande</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://7a5czmte3r3ri.kimi.page/tutoriels</loc>
+    <loc>https://cinekinpremium.live/paiement</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cinekinpremium.live/tutoriels</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://7a5czmte3r3ri.kimi.page/blog</loc>
+    <loc>https://cinekinpremium.live/faq</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cinekinpremium.live/blog</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://7a5czmte3r3ri.kimi.page/support</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://7a5czmte3r3ri.kimi.page/contact</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://7a5czmte3r3ri.kimi.page/a-propos</loc>
+    <loc>https://cinekinpremium.live/blog/1</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://7a5czmte3r3ri.kimi.page/conditions</loc>
+    <loc>https://cinekinpremium.live/blog/2</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cinekinpremium.live/blog/3</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cinekinpremium.live/blog/4</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cinekinpremium.live/blog/5</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cinekinpremium.live/blog/6</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cinekinpremium.live/support</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cinekinpremium.live/status</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://cinekinpremium.live/contact</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cinekinpremium.live/a-propos</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cinekinpremium.live/conditions</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://7a5czmte3r3ri.kimi.page/politique-confidentialite</loc>
+    <loc>https://cinekinpremium.live/politique-confidentialite</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://7a5czmte3r3ri.kimi.page/mentions-legales</loc>
+    <loc>https://cinekinpremium.live/mentions-legales</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

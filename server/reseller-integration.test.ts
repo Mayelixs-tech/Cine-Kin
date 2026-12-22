@@ -19,6 +19,7 @@ const shared = vi.hoisted(() => {
       appClients: [] as any[],
       playlists: [] as any[],
       creditLedger: [] as any[],
+      newsletterSubscribers: [] as any[],
     },
     seq: { v: 0 },
   };
@@ -34,6 +35,7 @@ vi.mock("drizzle-orm", async importOriginal => {
     gte: (col: unknown, val: unknown) => ({ __c: "gte", col, val }),
     and: (...conds: unknown[]) => ({ __c: "and", conds }),
     desc: (col: unknown) => ({ __c: "desc", col }),
+    count: () => ({ __c: "count" }),
     sql: (strings: TemplateStringsArray, ...values: unknown[]) => ({
       __c: "sql",
       values,
@@ -59,6 +61,8 @@ vi.mock("./queries/connection", async () => {
         return store.playlists;
       case "reseller_credit_ledger":
         return store.creditLedger;
+      case "newsletter_subscribers":
+        return store.newsletterSubscribers;
       default:
         throw new Error("unknown table: " + getTableName(t));
     }
@@ -97,7 +101,7 @@ vi.mock("./queries/connection", async () => {
   };
 
   const makeSelect = (projection?: any) => {
-    const st: any = { table: null, conds: [], limit: null };
+    const st: any = { table: null, conds: [], limit: null, offset: 0 };
     const b: any = {
       from(t: any) {
         st.table = t;
@@ -117,6 +121,10 @@ vi.mock("./queries/connection", async () => {
         st.limit = n;
         return b;
       },
+      offset(n: number) {
+        st.offset = n;
+        return b;
+      },
       for() {
         return b;
       },
@@ -125,6 +133,17 @@ vi.mock("./queries/connection", async () => {
           let rows = arrFor(st.table).filter(r =>
             st.conds.every((c: any) => matches(st.table, r, c))
           );
+          if (
+            projection &&
+            Object.values(projection).some((v: any) => v?.__c === "count")
+          ) {
+            const o: any = {};
+            for (const [alias, col] of Object.entries<any>(projection)) {
+              o[alias] = col?.__c === "count" ? rows.length : undefined;
+            }
+            return Promise.resolve([o]).then(res, rej);
+          }
+          if (st.offset) rows = rows.slice(st.offset);
           if (st.limit != null) rows = rows.slice(0, st.limit);
           const out = rows.map(r => {
             if (!projection) return { ...r };
@@ -827,5 +846,98 @@ describe("reseller.changePassword", () => {
     await expect(
       anon.reseller.login({ username: "chp", password: newPw })
     ).resolves.toEqual({ success: true });
+  });
+});
+
+// 5. Playlist URL hardening & per-device cap -------------------------------
+
+describe("clientPortal.addPlaylist — URL validation and quota", () => {
+  it("rejects unsafe schemes and loopback/metadata URLs", async () => {
+    const client = makeAppClient({ id: 10, claimedAt: new Date() });
+    shared.store.appClients.push(client);
+    const caller = createCaller(makeCtx({ appClient: client }));
+
+    const badUrls = [
+      "javascript:alert(1)",
+      "file:///etc/passwd",
+      "http://localhost:8080/list.m3u",
+      "http://127.0.0.1/list.m3u",
+      "http://169.254.169.254/latest/meta-data",
+    ];
+    for (const url of badUrls) {
+      await expect(
+        caller.clientPortal.addPlaylist({
+          name: "Bad",
+          format: "m3u",
+          source: "external",
+          m3uUrl: url,
+        })
+      ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    }
+  });
+
+  it("enforces the maximum of 20 playlists per device", async () => {
+    const client = makeAppClient({ id: 11, claimedAt: new Date() });
+    shared.store.appClients.push(client);
+    const caller = createCaller(makeCtx({ appClient: client }));
+
+    for (let i = 1; i <= 20; i++) {
+      await caller.clientPortal.addPlaylist({
+        name: `Liste ${i}`,
+        format: "m3u",
+        source: "external",
+        m3uUrl: `https://streams.example.com/list-${i}.m3u`,
+      });
+    }
+
+    await expect(
+      caller.clientPortal.addPlaylist({
+        name: "Liste 21",
+        format: "m3u",
+        source: "external",
+        m3uUrl: "https://streams.example.com/list-21.m3u",
+      })
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+});
+
+// 6. Password-admin ledger actorUserId & pagination ------------------------
+
+describe("admin ledger actorUserId and pagination", () => {
+  it("stores actorUserId = null for synthetic password-admin (id = 0)", async () => {
+    const passwordAdmin: User = {
+      ...adminUser,
+      id: 0,
+      unionId: "password-admin",
+    };
+    const caller = createCaller(makeCtx({ user: passwordAdmin }));
+    const created = await caller.admin.resellerCreate({
+      name: "Rev Pass",
+      username: "rev-pass",
+      password: "secure-password-123",
+      initialCredits: 5,
+    });
+    await caller.admin.resellerAddCredits({
+      resellerId: created.id,
+      amount: 3,
+      reason: "Recharge test",
+    });
+
+    expect(shared.store.creditLedger).toHaveLength(2);
+    expect(shared.store.creditLedger[0].actorUserId).toBeNull();
+    expect(shared.store.creditLedger[1].actorUserId).toBeNull();
+  });
+
+  it("supports limit and offset on admin.resellerList", async () => {
+    const caller = createCaller(makeCtx({ user: adminUser }));
+    for (let i = 1; i <= 3; i++) {
+      shared.store.resellers.push(
+        makeReseller({ id: i, username: `r${i}`, name: `Rev ${i}` })
+      );
+    }
+
+    const page = await caller.admin.resellerList({ limit: 1, offset: 1 });
+    expect(page).toHaveLength(1);
+    expect(page[0].username).toBe("r2");
   });
 });

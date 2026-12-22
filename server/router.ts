@@ -3,6 +3,7 @@ import { adminRouter } from "./admin-router";
 import { appDeviceRouter } from "./app-device-router";
 import { clientRouter } from "./client-router";
 import { resellerRouter } from "./reseller-router";
+import { newsletterRouter } from "./newsletter-router";
 import { createRouter, publicQuery } from "./middleware";
 
 export const appRouter = createRouter({
@@ -14,6 +15,7 @@ export const appRouter = createRouter({
   // `client` (it collides with a built-in router method).
   clientPortal: clientRouter,
   reseller: resellerRouter,
+  newsletter: newsletterRouter,
 });
 
 export type AppRouter = typeof appRouter;

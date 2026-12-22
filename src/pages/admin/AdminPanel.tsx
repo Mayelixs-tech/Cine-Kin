@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { LayoutDashboard, MonitorSmartphone, ShieldAlert, ShoppingCart, Store, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import SEO from "@/components/SEO";
@@ -78,7 +78,7 @@ function AdminPanelInner() {
 export default function AdminPanel() {
   return (
     <ToastProvider>
-      <SEO title="Panel Admin — Licences" description="Gestion des licences application Ciné Kin" />
+      <SEO title="Panel Admin — Licences" description="Gestion des licences application Ciné Kin" noIndex />
       <AdminPanelInner />
     </ToastProvider>
   );

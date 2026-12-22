@@ -3,16 +3,12 @@ import path from "path";
 const __dirname = import.meta.dirname;
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import { inspectAttr } from "kimi-plugin-inspect-react";
 
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
   plugins: [
     ...(command === "serve"
-      ? [
-          devServer({ entry: "server/app.ts", exclude: [/^\/(?!api\/).*$/] }),
-          inspectAttr(),
-        ]
+      ? [devServer({ entry: "server/app.ts", exclude: [/^\/(?!api\/).*$/] })]
       : []),
     react(),
   ],
@@ -31,5 +27,18 @@ export default defineConfig(({ command }) => ({
   build: {
     outDir: path.resolve(__dirname, "dist/public"),
     emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return;
+          if (id.includes("framer-motion")) return "vendor-motion";
+          if (id.includes("@trpc") || id.includes("@tanstack") || id.includes("superjson")) {
+            return "vendor-trpc";
+          }
+          if (id.includes("react-router")) return "vendor-router";
+          if (id.includes("react-dom") || id.includes("/react/")) return "vendor-react";
+        },
+      },
+    },
   },
 }));

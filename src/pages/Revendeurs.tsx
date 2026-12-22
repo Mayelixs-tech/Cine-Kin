@@ -1,6 +1,6 @@
 import { useState } from "react";
 import SEO from "@/components/SEO";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FiCheck, FiTrendingUp, FiZap, FiBarChart2, FiHeadphones,

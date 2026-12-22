@@ -80,5 +80,5 @@ jobs:
       - name: Test fresh install and historical upgrade
         run: npm run db:test-migrations
         env:
-          DATABASE_URL: mysql://root:root@127.0.0.1:3306/cinekin_migration_test
+          DATABASE_URL: mysql://root:root@127.0.0.1:3306/cinekin_migration_test?allowPublicKeyRetrieval=true
           MIGRATION_TEST_ALLOW_DROP: "1"

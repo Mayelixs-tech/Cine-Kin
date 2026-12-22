@@ -3,6 +3,7 @@ const SENSITIVE_PUBLIC_PROCEDURES = new Set([
   "clientPortal.login",
   "reseller.login",
   "app.registerDevice",
+  "newsletter.subscribe",
 ]);
 
 function asUrl(input: string | URL): URL {

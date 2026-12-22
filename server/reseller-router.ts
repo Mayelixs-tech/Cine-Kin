@@ -330,35 +330,46 @@ export const resellerRouter = createRouter({
 
   // Personal history only — never another reseller's. Joins the client so the
   // portal can search/display by name & email (activations only store the MAC).
-  myActivations: resellerQuery.query(async ({ ctx }) => {
-    const rows = await getDb()
-      .select({
-        id: activations.id,
-        appClientId: activations.appClientId,
-        mac: activations.mac,
-        licenseType: activations.licenseType,
-        creditsCharged: activations.creditsCharged,
-        activatedByResellerId: activations.activatedByResellerId,
-        createdAt: activations.createdAt,
-        clientName: appClients.name,
-        clientEmail: appClients.email,
-        clientPinHash: appClients.pinHash,
-        clientClaimedAt: appClients.claimedAt,
-        claimCodeExpiresAt: appClients.claimCodeExpiresAt,
-      })
-      .from(activations)
-      .leftJoin(appClients, eq(activations.appClientId, appClients.id))
-      .where(eq(activations.activatedByResellerId, ctx.reseller.id))
-      .orderBy(desc(activations.createdAt));
-    return rows.map(({ clientPinHash, clientClaimedAt, ...row }) => ({
-      ...row,
-      clientRegistered: clientPinHash != null && clientClaimedAt != null,
-      claimCodePending:
-        clientClaimedAt == null &&
-        row.claimCodeExpiresAt != null &&
-        row.claimCodeExpiresAt.getTime() > Date.now(),
-    }));
-  }),
+  myActivations: resellerQuery
+    .input(
+      z
+        .object({
+          limit: z.number().int().min(1).max(500).default(200),
+          offset: z.number().int().min(0).default(0),
+        })
+        .optional()
+    )
+    .query(async ({ ctx, input }) => {
+      const rows = await getDb()
+        .select({
+          id: activations.id,
+          appClientId: activations.appClientId,
+          mac: activations.mac,
+          licenseType: activations.licenseType,
+          creditsCharged: activations.creditsCharged,
+          activatedByResellerId: activations.activatedByResellerId,
+          createdAt: activations.createdAt,
+          clientName: appClients.name,
+          clientEmail: appClients.email,
+          clientPinHash: appClients.pinHash,
+          clientClaimedAt: appClients.claimedAt,
+          claimCodeExpiresAt: appClients.claimCodeExpiresAt,
+        })
+        .from(activations)
+        .leftJoin(appClients, eq(activations.appClientId, appClients.id))
+        .where(eq(activations.activatedByResellerId, ctx.reseller.id))
+        .orderBy(desc(activations.createdAt))
+        .limit(input?.limit ?? 200)
+        .offset(input?.offset ?? 0);
+      return rows.map(({ clientPinHash, clientClaimedAt, ...row }) => ({
+        ...row,
+        clientRegistered: clientPinHash != null && clientClaimedAt != null,
+        claimCodePending:
+          clientClaimedAt == null &&
+          row.claimCodeExpiresAt != null &&
+          row.claimCodeExpiresAt.getTime() > Date.now(),
+      }));
+    }),
 
   creditHistory: resellerQuery
     .input(

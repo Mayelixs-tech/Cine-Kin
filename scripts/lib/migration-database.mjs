@@ -62,7 +62,7 @@ export function databaseTarget(rawUrl = process.env.DATABASE_URL) {
       password: decodeURIComponent(url.password),
       database,
       ...(isLocal
-        ? {}
+        ? { allowPublicKeyRetrieval: true }
         : { ssl: { minVersion: "TLSv1.2", rejectUnauthorized: true } }),
     },
   };

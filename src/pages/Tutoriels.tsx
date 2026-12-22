@@ -6,6 +6,7 @@ import {
 } from "react-icons/fi";
 import ScrollReveal from "@/components/ScrollReveal";
 import SEO from "@/components/SEO";
+import { SITE_CONFIG } from "@/data/siteData";
 
 const tutorials = [
   {
@@ -228,7 +229,7 @@ export default function Tutoriels() {
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <a
-                href="https://wa.me/243830240073"
+                href={`https://wa.me/${SITE_CONFIG.whatsappNumber.replace(/[+\s]/g, "")}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-8 py-4 bg-[#5a6b4e] text-white font-semibold rounded-xl hover:bg-[#4d5d42] transition-all text-base"

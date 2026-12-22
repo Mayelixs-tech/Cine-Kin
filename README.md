@@ -5,7 +5,7 @@ dashboard d'administration (commandes & clients) protégé par authentification.
 
 ## Stack technique
 
-- **Frontend** : React 19 + TypeScript, Vite 7, React Router 7 (`BrowserRouter`), Tailwind CSS 3, Framer Motion, GSAP, Swiper
+- **Frontend** : React 19 + TypeScript, Vite 7, React Router 7 (`BrowserRouter`), Tailwind CSS 3, Framer Motion, Swiper
 - **Backend** : Hono 4 (Node) + tRPC 11 + Zod 4
 - **Base de données** : MySQL via Drizzle ORM (mode PlanetScale)
 - **Auth** : OAuth2 « Kimi » avec `state` lié au navigateur et PKCE S256, plus connexion administrateur par mot de passe

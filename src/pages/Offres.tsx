@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router";
 import SEO from "@/components/SEO";
 import { motion } from "framer-motion";
 import { FiCheck, FiWifi, FiMonitor, FiHeadphones, FiShield, FiStar } from "react-icons/fi";

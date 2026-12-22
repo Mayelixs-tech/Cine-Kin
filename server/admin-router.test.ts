@@ -17,6 +17,14 @@ vi.mock("./queries/connection", () => {
   return {
     getDb: () => ({
       select: () => ({ from: () => thenableWithWhere }),
+      update: () => ({
+        set: () => ({
+          where: () => Promise.resolve([{ affectedRows: 0 }]),
+        }),
+      }),
+      delete: () => ({
+        where: () => Promise.resolve([{ affectedRows: 0 }]),
+      }),
     }),
   };
 });
@@ -110,6 +118,22 @@ describe("admin router — admin caller passes the authorization guard", () => {
       pending: 0,
       active: 0,
     });
+  });
+
+  it("returns NOT_FOUND when updating or deleting a missing order or customer", async () => {
+    const caller = createCaller(makeCtx(adminUser));
+    await expect(
+      caller.admin.orderUpdateStatus({ id: 999, status: "active" })
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(caller.admin.orderDelete({ id: 999 })).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    await expect(
+      caller.admin.customerUpdateStatus({ id: 999, status: "suspended" })
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(
+      caller.admin.customerDelete({ id: 999 })
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });
 

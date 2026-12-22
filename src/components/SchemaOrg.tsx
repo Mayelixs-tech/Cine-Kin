@@ -1,18 +1,20 @@
 import { Helmet } from "react-helmet-async";
+import { SITE_CONFIG } from "@/data/siteData";
 
 export default function SchemaOrg() {
-  const siteUrl = "https://7a5czmte3r3ri.kimi.page";
+  const siteUrl = SITE_CONFIG.siteUrl;
 
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "Ciné Kin Premium",
+    name: SITE_CONFIG.name,
     url: siteUrl,
     logo: `${siteUrl}/favicon.png`,
-    description: "Service IPTV premium avec 15000+ chaînes TV, films et séries en 4K UHD. Essai gratuit 24h.",
+    description:
+      "Service IPTV premium avec 15000+ chaînes TV, films et séries en 4K UHD. Essai gratuit 24h.",
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: "+243-830-240-073",
+      telephone: SITE_CONFIG.whatsappNumber,
       contactType: "customer service",
       availableLanguage: ["French", "English"],
       areaServed: "CD",
@@ -26,9 +28,10 @@ export default function SchemaOrg() {
     name: "Abonnement IPTV Ciné Kin Premium",
     provider: {
       "@type": "Organization",
-      name: "Ciné Kin Premium",
+      name: SITE_CONFIG.name,
     },
-    description: "Accès à 15000+ chaînes TV, films et séries en 4K UHD. Compatible Smart TV, Android, iPhone, PC.",
+    description:
+      "Accès à 15000+ chaînes TV, films et séries en 4K UHD. Compatible Smart TV, Android, iPhone, PC.",
     areaServed: {
       "@type": "Place",
       name: "Monde entier",
@@ -39,37 +42,25 @@ export default function SchemaOrg() {
       itemListElement: [
         {
           "@type": "Offer",
-          itemOffered: {
-            "@type": "Service",
-            name: "Essai 24h",
-          },
+          itemOffered: { "@type": "Service", name: "Essai 24h" },
           price: "0",
           priceCurrency: "USD",
         },
         {
           "@type": "Offer",
-          itemOffered: {
-            "@type": "Service",
-            name: "1 mois",
-          },
+          itemOffered: { "@type": "Service", name: "1 mois" },
           price: "10",
           priceCurrency: "USD",
         },
         {
           "@type": "Offer",
-          itemOffered: {
-            "@type": "Service",
-            name: "3 mois",
-          },
+          itemOffered: { "@type": "Service", name: "3 mois" },
           price: "25",
           priceCurrency: "USD",
         },
         {
           "@type": "Offer",
-          itemOffered: {
-            "@type": "Service",
-            name: "12 mois",
-          },
+          itemOffered: { "@type": "Service", name: "12 mois" },
           price: "70",
           priceCurrency: "USD",
         },
@@ -80,13 +71,8 @@ export default function SchemaOrg() {
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Ciné Kin Premium",
+    name: SITE_CONFIG.name,
     url: siteUrl,
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${siteUrl}/#/offres`,
-      "query-input": "required name=search_term_string",
-    },
   };
 
   return (
