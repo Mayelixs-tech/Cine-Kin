@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
@@ -91,14 +91,26 @@ function LazyPage({ children }: { children: React.ReactNode }) {
   );
 }
 
+const PORTAL_PREFIXES = ["/admin", "/revendeur", "/espace-client", "/login"];
+
+function isPortalRoute(pathname: string): boolean {
+  return PORTAL_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
 export default function App() {
   const location = useLocation();
   useAnalytics();
-  const [showSplash, setShowSplash] = useState(shouldShowSplash);
+  const [showSplash, setShowSplash] = useState(
+    () => !isPortalRoute(window.location.pathname) && shouldShowSplash(),
+  );
 
   return (
     <>
-      {showSplash && <SplashScreen onFinish={() => setShowSplash(false)} />}
+      {showSplash && !isPortalRoute(location.pathname) && (
+        <SplashScreen onFinish={() => setShowSplash(false)} />
+      )}
       <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         <Route element={<Layout />}>

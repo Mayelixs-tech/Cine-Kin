@@ -72,4 +72,12 @@ describe("Hono authentication perimeter", () => {
     const blocked = await post(url, "198.51.100.12");
     expect(blocked.status).toBe(429);
   });
+
+  it("blocks a batched newsletter.subscribe request", async () => {
+    const response = await post(
+      "http://cine.test/api/trpc/newsletter.subscribe,newsletter.subscribe?batch=1",
+      "198.51.100.13"
+    );
+    expect(response.status).toBe(400);
+  });
 });

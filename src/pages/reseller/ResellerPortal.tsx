@@ -113,6 +113,7 @@ export default function ResellerPortal() {
       <SEO
         title="Espace revendeur — Ciné Kin"
         description="Portail revendeur Ciné Kin"
+        noIndex
       />
       <PortalInner />
     </ToastProvider>

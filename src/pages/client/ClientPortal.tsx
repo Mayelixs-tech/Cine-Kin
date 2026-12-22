@@ -80,7 +80,7 @@ function PortalInner() {
 export default function ClientPortal() {
   return (
     <ToastProvider>
-      <SEO title="Espace client — Ciné Kin" description="Portail client Ciné Kin" />
+      <SEO title="Espace client — Ciné Kin" description="Portail client Ciné Kin" noIndex />
       <PortalInner />
     </ToastProvider>
   );

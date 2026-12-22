@@ -1,38 +1,54 @@
 import { useRef } from "react";
-import gsap from "gsap";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 
 interface MagneticButtonProps {
   children: React.ReactNode;
   className?: string;
   strength?: number;
   onClick?: () => void;
+  type?: "button" | "submit" | "reset";
+  ariaLabel?: string;
 }
 
-export default function MagneticButton({ children, className = "", strength = 0.3, onClick }: MagneticButtonProps) {
+export default function MagneticButton({
+  children,
+  className = "",
+  strength = 0.3,
+  onClick,
+  type = "button",
+  ariaLabel,
+}: MagneticButtonProps) {
   const ref = useRef<HTMLButtonElement>(null);
+  const reduceMotion = useReducedMotion();
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const x = useSpring(rawX, { stiffness: 250, damping: 18, mass: 0.5 });
+  const y = useSpring(rawY, { stiffness: 250, damping: 18, mass: 0.5 });
 
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (!ref.current) return;
+    if (reduceMotion || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left - rect.width / 2) * strength;
-    const y = (e.clientY - rect.top - rect.height / 2) * strength;
-    gsap.to(ref.current, { x, y, duration: 0.3, ease: "power2.out" });
+    rawX.set((e.clientX - rect.left - rect.width / 2) * strength);
+    rawY.set((e.clientY - rect.top - rect.height / 2) * strength);
   };
 
   const handleMouseLeave = () => {
-    if (!ref.current) return;
-    gsap.to(ref.current, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.3)" });
+    rawX.set(0);
+    rawY.set(0);
   };
 
   return (
-    <button
+    <motion.button
       ref={ref}
+      type={type}
+      aria-label={ariaLabel}
+      style={reduceMotion ? undefined : { x, y }}
       className={className}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onClick={onClick}
     >
       {children}
-    </button>
+    </motion.button>
   );
 }

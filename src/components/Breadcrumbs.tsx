@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 import { FiChevronRight, FiHome } from "react-icons/fi";
 
 const routeNames: Record<string, string> = {

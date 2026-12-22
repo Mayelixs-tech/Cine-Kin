@@ -1,9 +1,4 @@
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
+import { motion, useReducedMotion } from "framer-motion";
 
 interface ScrollRevealProps {
   children: React.ReactNode;
@@ -19,38 +14,31 @@ export default function ScrollReveal({
   className = "",
   direction = "up",
   delay = 0,
-  duration = 0.8,
-  distance = 50,
+  duration = 0.6,
+  distance = 40,
 }: ScrollRevealProps) {
-  const ref = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
 
-  useGSAP(() => {
-    if (!ref.current) return;
+  if (reduceMotion) {
+    return <div className={className}>{children}</div>;
+  }
 
-    const directions = {
-      up: { y: distance, x: 0 },
-      down: { y: -distance, x: 0 },
-      left: { x: distance, y: 0 },
-      right: { x: -distance, y: 0 },
-    };
-
-    gsap.from(ref.current, {
-      ...directions[direction],
-      opacity: 0,
-      duration,
-      delay,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: ref.current,
-        start: "top 85%",
-        toggleActions: "play none none none",
-      },
-    });
-  }, { scope: ref });
+  const offset = {
+    up: { y: distance, x: 0 },
+    down: { y: -distance, x: 0 },
+    left: { x: distance, y: 0 },
+    right: { x: -distance, y: 0 },
+  }[direction];
 
   return (
-    <div ref={ref} className={className}>
+    <motion.div
+      initial={{ opacity: 0, ...offset }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
       {children}
-    </div>
+    </motion.div>
   );
 }

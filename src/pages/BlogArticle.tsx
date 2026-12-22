@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "react-router";
 import { motion } from "framer-motion";
 import {
   FiCalendar, FiClock, FiArrowLeft, FiTv, FiShield,

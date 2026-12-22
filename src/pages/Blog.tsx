@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { FiCalendar, FiClock, FiArrowRight, FiTv, FiShield, FiWifi, FiSmartphone } from "react-icons/fi";
 import SEO from "@/components/SEO";
 import ScrollReveal from "@/components/ScrollReveal";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 const articles = [
   {

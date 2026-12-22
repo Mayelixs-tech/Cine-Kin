@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiMenu, FiX, FiLogIn, FiLogOut, FiUser, FiShield } from "react-icons/fi";
-import { useAuth } from "@/hooks/useAuth";
+import { FiMenu, FiX, FiUser } from "react-icons/fi";
 import { NAV_LINKS } from "@/data/siteData";
 import Logo from "./Logo";
 
@@ -17,7 +16,15 @@ const preloadMap: Record<string, () => Promise<unknown>> = {
   "/blog": () => import("@/pages/Blog"),
 };
 
-function PrefetchLink({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) {
+function PrefetchLink({
+  to,
+  children,
+  className,
+}: {
+  to: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   const [prefetched, setPrefetched] = useState(false);
 
   const handleMouseEnter = () => {
@@ -35,27 +42,27 @@ function PrefetchLink({ to, children, className }: { to: string; children: React
 }
 
 export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
-  const { user, isAuthenticated, logout } = useAuth();
-  const isAdmin = user?.role === "admin";
+  const isOpen = menuOpenPath === location.pathname;
+  const toggleMenu = () =>
+    setMenuOpenPath((prev) =>
+      prev === location.pathname ? null : location.pathname,
+    );
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close the mobile menu on route change.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setIsOpen(false); }, [location]);
-
   return (
     <motion.nav
+      aria-label="Navigation principale"
       initial={{ y: -100 }}
       animate={{ y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" as const }}
+      transition={{ duration: 0.5, ease: "easeOut" as const }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled
           ? "bg-[#0a1628]/90 backdrop-blur-xl border-b border-white/[0.03]"
@@ -64,7 +71,7 @@ export default function Navbar() {
     >
       <div className="max-w-6xl mx-auto px-6 sm:px-8">
         <div className="flex items-center justify-between h-16">
-          <Link to="/" className="group">
+          <Link to="/" className="group" aria-label="Accueil Ciné Kin Premium">
             <Logo size={32} variant="full" />
           </Link>
 
@@ -76,66 +83,29 @@ export default function Navbar() {
                 className={`relative px-3.5 py-1.5 text-[13px] font-medium rounded-md transition-all duration-300 tracking-wide ${
                   location.pathname === link.path
                     ? "text-white"
-                    : "text-white/60 hover:text-white/75"
+                    : "text-white/70 hover:text-white"
                 }`}
               >
                 {link.name}
                 {location.pathname === link.path && (
-                  <motion.div layoutId="nav-indicator" className="absolute bottom-0 left-3.5 right-3.5 h-px bg-[#5a6b4e]/40" transition={{ type: "spring", stiffness: 300, damping: 30 }} />
+                  <motion.div
+                    layoutId="nav-indicator"
+                    className="absolute bottom-0 left-3.5 right-3.5 h-px bg-[#5a6b4e]/60"
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                  />
                 )}
               </PrefetchLink>
             ))}
-            {isAdmin && (
-              <Link
-                to="/admin"
-                className={`relative px-3.5 py-1.5 text-[13px] font-medium rounded-md transition-all duration-300 tracking-wide flex items-center gap-1.5 ${
-                  location.pathname === "/admin"
-                    ? "text-[#6b7c5c]"
-                    : "text-white/60 hover:text-white/75"
-                }`}
-              >
-                <FiShield className="w-3.5 h-3.5" />
-                Dashboard
-                {location.pathname === "/admin" && (
-                  <motion.div layoutId="nav-indicator" className="absolute bottom-0 left-3.5 right-3.5 h-px bg-[#5a6b4e]/40" transition={{ type: "spring", stiffness: 300, damping: 30 }} />
-                )}
-              </Link>
-            )}
           </div>
 
           <div className="hidden lg:flex items-center gap-2">
-            {isAuthenticated ? (
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-white/[0.03] rounded-full border border-white/[0.06]">
-                  {user?.avatar ? (
-                    <img src={user.avatar} alt="" className="w-5 h-5 rounded-full" />
-                  ) : (
-                    <FiUser className="w-3.5 h-3.5 text-[#6b7c5c]" />
-                  )}
-                  <span className="text-white/70 text-xs">{user?.name || "User"}</span>
-                  {isAdmin && (
-                    <span className="px-1.5 py-0.5 bg-[#5a6b4e]/15 text-[#6b7c5c] text-[9px] font-bold rounded uppercase">
-                      Admin
-                    </span>
-                  )}
-                </div>
-                <button
-                  onClick={logout}
-                  className="w-8 h-8 flex items-center justify-center rounded-full text-white/55 hover:text-red-400 hover:bg-red-400/10 transition-all"
-                  title="Déconnexion"
-                >
-                  <FiLogOut className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ) : (
-              <Link
-                to="/login"
-                className="px-4 py-2 text-xs font-semibold text-white/60 hover:text-white bg-white/[0.03] hover:bg-white/[0.06] rounded-full transition-all tracking-wide flex items-center gap-1.5 border border-white/[0.06]"
-              >
-                <FiLogIn className="w-3.5 h-3.5" />
-                Connexion
-              </Link>
-            )}
+            <Link
+              to="/espace-client"
+              className="px-4 py-2 text-xs font-semibold text-white/75 hover:text-white bg-white/[0.03] hover:bg-white/[0.08] rounded-full transition-all tracking-wide flex items-center gap-1.5 border border-white/[0.08]"
+            >
+              <FiUser className="w-3.5 h-3.5" />
+              Espace client
+            </Link>
             <Link
               to="/commande"
               className="px-5 py-2.5 text-xs font-semibold text-white bg-[#5a6b4e] rounded-full hover:bg-[#4d5d42] transition-all tracking-wide"
@@ -151,8 +121,18 @@ export default function Navbar() {
             >
               Commander
             </Link>
-            <button onClick={() => setIsOpen(!isOpen)} className="p-2 rounded-lg text-white/55 hover:text-white/65 transition-colors">
-              {isOpen ? <FiX className="w-4 h-4" /> : <FiMenu className="w-4 h-4" />}
+            <button
+              type="button"
+              onClick={toggleMenu}
+              aria-label={isOpen ? "Fermer le menu" : "Ouvrir le menu"}
+              aria-expanded={isOpen}
+              className="p-2 rounded-lg text-white/70 hover:text-white transition-colors"
+            >
+              {isOpen ? (
+                <FiX className="w-4 h-4" />
+              ) : (
+                <FiMenu className="w-4 h-4" />
+              )}
             </button>
           </div>
         </div>
@@ -169,55 +149,27 @@ export default function Navbar() {
           >
             <div className="px-6 py-6 space-y-0.5">
               {NAV_LINKS.map((link) => (
-                <Link key={link.path} to={link.path} className={`block px-4 py-2.5 rounded-lg text-xs font-medium transition-all ${
-                  location.pathname === link.path ? "text-white bg-white/[0.03]" : "text-white/55 hover:text-white/65"
-                }`}>
+                <Link
+                  key={link.path}
+                  to={link.path}
+                  className={`block px-4 py-2.5 rounded-lg text-xs font-medium transition-all ${
+                    location.pathname === link.path
+                      ? "text-white bg-white/[0.05]"
+                      : "text-white/70 hover:text-white"
+                  }`}
+                >
                   {link.name}
                 </Link>
               ))}
-              {isAdmin && (
-                <Link to="/admin" className={`block px-4 py-2.5 rounded-lg text-xs font-medium transition-all flex items-center gap-2 ${
-                  location.pathname === "/admin" ? "text-[#6b7c5c] bg-white/[0.03]" : "text-white/55 hover:text-white/65"
-                }`}>
-                  <FiShield className="w-3.5 h-3.5" />
-                  Dashboard
-                </Link>
-              )}
 
-              {/* Mobile auth section */}
-              <div className="border-t border-white/[0.06] pt-4 mt-4">
-                {isAuthenticated ? (
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2 px-4 py-2">
-                      {user?.avatar ? (
-                        <img src={user.avatar} alt="" className="w-6 h-6 rounded-full" />
-                      ) : (
-                        <FiUser className="w-4 h-4 text-[#6b7c5c]" />
-                      )}
-                      <span className="text-white/70 text-xs">{user?.name || "User"}</span>
-                      {isAdmin && (
-                        <span className="px-1.5 py-0.5 bg-[#5a6b4e]/15 text-[#6b7c5c] text-[9px] font-bold rounded uppercase">
-                          Admin
-                        </span>
-                      )}
-                    </div>
-                    <button
-                      onClick={logout}
-                      className="w-full text-left px-4 py-2.5 rounded-lg text-xs text-red-400/70 hover:text-red-400 hover:bg-red-400/5 transition-all flex items-center gap-2"
-                    >
-                      <FiLogOut className="w-3.5 h-3.5" />
-                      Déconnexion
-                    </button>
-                  </div>
-                ) : (
-                  <Link
-                    to="/login"
-                    className="block px-4 py-2.5 rounded-lg text-xs text-white/60 hover:text-white bg-white/[0.03] transition-all flex items-center gap-2"
-                  >
-                    <FiLogIn className="w-3.5 h-3.5" />
-                    Connexion Admin
-                  </Link>
-                )}
+              <div className="border-t border-white/[0.08] pt-4 mt-4 space-y-1">
+                <Link
+                  to="/espace-client"
+                  className="px-4 py-2.5 rounded-lg text-xs text-white/75 hover:text-white bg-white/[0.03] transition-all flex items-center gap-2"
+                >
+                  <FiUser className="w-3.5 h-3.5" />
+                  Espace client
+                </Link>
               </div>
             </div>
           </motion.div>

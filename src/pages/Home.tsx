@@ -1,5 +1,5 @@
 import { useState, lazy, Suspense } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { motion } from "framer-motion";
 import {
   FiMonitor, FiFilm, FiZap, FiSmartphone, FiShield, FiHeadphones,
@@ -16,7 +16,6 @@ const TestimonialCarousel = lazy(() => import("@/components/TestimonialCarousel"
 import TrustBadges from "@/components/TrustBadges";
 import Gallery from "@/components/Gallery";
 import SavingsCalculator from "@/components/SavingsCalculator";
-import ReferralSection from "@/components/ReferralSection";
 import PromoCode from "@/components/PromoCode";
 import ServerStatus from "@/components/ServerStatus";
 import ParallaxHero from "@/components/ParallaxHero";
@@ -385,7 +384,6 @@ export default function Home() {
       <TestimonialsSection />
       <ServerStatus />
       <FAQSection />
-      <ReferralSection />
       <FinalCTASection />
     </>
   );

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Check, CreditCard, MessageCircle } from "lucide-react";
+import { SITE_CONFIG } from "@/data/siteData";
 
-const WHATSAPP_NUMBER = "243991599600"; // +243 991 599 600
+const WHATSAPP_NUMBER = SITE_CONFIG.whatsappNumber.replace(/[+\s]/g, "");
 
 const LICENSES = [
   { id: "12_months", label: "12 mois", price: "10 $", perks: ["Accès complet 1 an", "Support standard"] },

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { motion } from "framer-motion";
 import { FiHome, FiArrowLeft } from "react-icons/fi";
 import SEO from "@/components/SEO";

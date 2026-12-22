@@ -3,8 +3,14 @@
 // Modifier les valeurs ci-dessous selon vos besoins
 // ============================================
 
+const rawSiteUrl =
+  (typeof import.meta !== "undefined" &&
+    (import.meta as { env?: { VITE_SITE_URL?: string } }).env?.VITE_SITE_URL) ||
+  "https://cinekinpremium.live";
+
 export const SITE_CONFIG = {
   name: "Ciné Kin Premium",
+  siteUrl: rawSiteUrl.replace(/\/+$/, ""),
   tagline: "L'expérience TV ultime, sans limites",
   description: "Accédez à des milliers de chaînes TV, films et séries en haute définition. Une solution premium pour toute la famille.",
   whatsappNumber: "+243830240073", // ← WhatsApp Ciné Kin Premium

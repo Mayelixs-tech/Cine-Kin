@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { createRouter, publicQuery, clientQuery } from "./middleware";
 import { getDb } from "./queries/connection";
 import { appClients, playlists } from "@db/schema";
@@ -22,6 +22,45 @@ import {
   licenseStatus,
 } from "./lib/app-license";
 
+export const MAX_PLAYLISTS_PER_CLIENT = 20;
+
+const BLOCKED_HOSTS = new Set([
+  "localhost",
+  "127.0.0.1",
+  "0.0.0.0",
+  "::1",
+  "[::1]",
+  "169.254.169.254",
+]);
+
+function isSafeHttpUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return false;
+    }
+    const host = parsed.hostname.toLowerCase();
+    if (!host || BLOCKED_HOSTS.has(host) || host.endsWith(".localhost")) {
+      return false;
+    }
+    if (host.startsWith("127.") || host.startsWith("169.254.")) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const httpUrlSchema = z
+  .string()
+  .trim()
+  .url("URL invalide.")
+  .max(2048, "URL trop longue.")
+  .refine(isSafeHttpUrl, {
+    message: "Seules les URLs publiques http:// ou https:// sont autorisées.",
+  });
+
 const parentalPinSchema = z
   .string()
   .regex(/^\d{4}$/, "Le code parental doit faire 4 chiffres.");
@@ -31,9 +70,9 @@ const addPlaylistSchema = z
     name: z.string().trim().min(1).max(255),
     format: z.enum(["m3u", "xtream"]),
     source: z.enum(["cinekin", "external"]),
-    m3uUrl: z.string().url().max(2048).optional(),
-    xtreamServerUrl: z.string().url().max(2048).optional(),
-    xtreamUsername: z.string().min(1).max(255).optional(),
+    m3uUrl: httpUrlSchema.optional(),
+    xtreamServerUrl: httpUrlSchema.optional(),
+    xtreamUsername: z.string().trim().min(1).max(255).optional(),
     xtreamPassword: z.string().min(1).max(255).optional(),
   })
   .superRefine((val, ctx) => {
@@ -152,7 +191,22 @@ export const clientRouter = createRouter({
   addPlaylist: clientQuery
     .input(addPlaylistSchema)
     .mutation(async ({ ctx, input }) => {
-      const result = await getDb()
+      const db = getDb();
+      const existingCount =
+        (
+          await db
+            .select({ total: count() })
+            .from(playlists)
+            .where(eq(playlists.appClientId, ctx.appClient.id))
+        )[0]?.total ?? 0;
+      if (existingCount >= MAX_PLAYLISTS_PER_CLIENT) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: `Vous avez atteint la limite de ${MAX_PLAYLISTS_PER_CLIENT} playlists par appareil.`,
+        });
+      }
+
+      const result = await db
         .insert(playlists)
         .values({
           appClientId: ctx.appClient.id,

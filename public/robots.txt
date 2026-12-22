@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /revendeur
+Disallow: /espace-client
+Disallow: /login
+Disallow: /api/
 
-Sitemap: https://7a5czmte3r3ri.kimi.page/sitemap.xml
+Sitemap: https://cinekinpremium.live/sitemap.xml

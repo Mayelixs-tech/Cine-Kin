@@ -27,6 +27,9 @@ async function main() {
   const values: InsertAppClient = {
     mac,
     pinHash: hashSecret(pinArg),
+    claimedAt: now,
+    claimCodeHash: null,
+    claimCodeExpiresAt: null,
     name: "Client de test",
   };
 
