@@ -11,7 +11,10 @@ vi.mock("../queries/connection", () => ({
   getDb: () => ({ all: shared.all, run: shared.run }),
 }));
 
-import { DatabaseRateLimitStore } from "./database-rate-limit-store";
+import {
+  createRateLimitStore,
+  DatabaseRateLimitStore,
+} from "./database-rate-limit-store";
 
 describe("database rate-limit store (Cloudflare D1 / SQLite)", () => {
   beforeEach(() => {
@@ -45,5 +48,31 @@ describe("database rate-limit store (Cloudflare D1 / SQLite)", () => {
     await store.resetKey("198.51.100.1");
 
     expect(shared.run).toHaveBeenCalledTimes(2);
+  });
+
+  it("initialises without scheduling global timers (Cloudflare Workers compatible)", async () => {
+    const setIntervalSpy = vi.spyOn(globalThis, "setInterval");
+    const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
+    try {
+      const store = createRateLimitStore("workers-safe");
+      store.init?.({ windowMs: 60_000 } as never);
+
+      expect(setIntervalSpy).not.toHaveBeenCalled();
+      expect(setTimeoutSpy).not.toHaveBeenCalled();
+
+      const first = await store.increment("client-1");
+      const second = await store.increment("client-1");
+      expect(first.totalHits).toBe(1);
+      expect(second.totalHits).toBe(2);
+
+      await store.decrement("client-1");
+      expect((await store.get?.("client-1"))?.totalHits).toBe(1);
+
+      await store.resetKey("client-1");
+      expect(await store.get?.("client-1")).toBeUndefined();
+    } finally {
+      setIntervalSpy.mockRestore();
+      setTimeoutSpy.mockRestore();
+    }
   });
 });
