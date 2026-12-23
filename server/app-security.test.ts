@@ -80,4 +80,20 @@ describe("Hono authentication perimeter", () => {
     );
     expect(response.status).toBe(400);
   });
+
+  it("blocks a batched payments.initiate request", async () => {
+    const response = await post(
+      "http://cine.test/api/trpc/payments.initiate,payments.initiate?batch=1",
+      "198.51.100.14"
+    );
+    expect(response.status).toBe(400);
+  });
+
+  it("accepts CinetPay GET availability probe on /api/payments/cinetpay/notify without Origin", async () => {
+    const response = await app.request(
+      "https://cine.test/api/payments/cinetpay/notify"
+    );
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ ok: true });
+  });
 });

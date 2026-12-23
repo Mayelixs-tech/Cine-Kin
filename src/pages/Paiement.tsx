@@ -65,10 +65,13 @@ export default function Paiement() {
                 </div>
                 <div>
                   <h2 className="font-display font-semibold text-[#F6F4EF] mb-1">
-                    Validation simple et accompagnée
+                    Paiement en ligne sécurisé via CinetPay
                   </h2>
                   <p className="text-[#F6F4EF]/70 text-sm leading-relaxed">
-                    Après sélection de votre formule, notre équipe vous transmet les coordonnées de règlement sur WhatsApp. Dès confirmation, vos identifiants sont activés en quelques minutes.
+                    Réglez directement en ligne depuis la page Commande par
+                    Mobile Money (M-Pesa, Airtel Money, Orange Money, Africell
+                    Money) ou par carte bancaire Visa / Mastercard. Vous pouvez
+                    également choisir un règlement accompagné sur WhatsApp.
                   </p>
                 </div>
               </div>
@@ -96,7 +99,7 @@ export default function Paiement() {
                   <p className="text-[#F6F4EF]/62 text-sm mb-4">
                     {method.description}
                   </p>
-                  <div className="inline-flex items-center gap-1.5 text-emerald-400 text-xs font-semibold">
+                  <div className="inline-flex items-center gap-1.5 text-[#8A9E79] text-xs font-semibold">
                     <FiCheck className="w-3.5 h-3.5" />
                     <span>Disponible</span>
                   </div>
@@ -116,19 +119,19 @@ export default function Paiement() {
                   {
                     step: "01",
                     title: "Choisissez votre offre",
-                    desc: "Sélectionnez votre durée et le nombre d'écrans sur la page Commande.",
+                    desc: "Sélectionnez votre abonnement client ou pack revendeur sur la page Commande.",
                   },
                   {
                     step: "02",
-                    title: "Réglez en toute sécurité",
-                    desc: "Recevez les instructions Mobile Money, carte ou crypto via WhatsApp.",
+                    title: "Réglez en ligne ou via WhatsApp",
+                    desc: "Payez instantanément sur CinetPay (Mobile Money ou carte), ou avec notre équipe sur WhatsApp.",
                   },
                   {
                     step: "03",
-                    title: "Accès immédiat",
-                    desc: "Dès réception, votre abonnement est activé sous quelques minutes.",
+                    title: "Reçu vérifié & accès rapide",
+                    desc: "Votre paiement est vérifié automatiquement et vos accès sont activés sous quelques minutes.",
                   },
-                ].map((s) => (
+                ].map(s => (
                   <div key={s.step} className="text-center">
                     <div className="w-11 h-11 rounded-xl bg-[#738564]/15 border border-[#C8AA6E]/25 flex items-center justify-center mx-auto mb-3 font-mono font-bold text-sm text-[#C8AA6E]">
                       {s.step}

@@ -22,6 +22,7 @@ import { env } from "./lib/env";
 import { getTrustedClientIp } from "./lib/client-ip";
 import { createRateLimitStore } from "./lib/database-rate-limit-store";
 import { createReadinessHandler } from "./lib/health";
+import { createCinetPayWebhookHandler } from "./lib/cinetpay-webhook";
 import { errorSummary, logEvent } from "./lib/observability";
 import { runWithBindings, type CloudflareBindings } from "./lib/runtime";
 
@@ -158,6 +159,22 @@ app.get("/api/health/live", c => {
   return c.json({ ok: true });
 });
 app.get("/api/health/ready", createReadinessHandler());
+
+// CinetPay server-to-server webhook (outside /api/trpc/* — no browser Origin check).
+app.use(
+  "/api/payments/cinetpay/*",
+  rateLimiter<AppEnv>({
+    windowMs: 60_000,
+    limit: 120,
+    standardHeaders: "draft-6",
+    keyGenerator: getClientIp,
+    store: createRateLimitStore<AppEnv>("webhook"),
+  })
+);
+const cinetPayWebhookHandler = createCinetPayWebhookHandler();
+app.get("/api/payments/cinetpay/notify", cinetPayWebhookHandler);
+app.post("/api/payments/cinetpay/notify", cinetPayWebhookHandler);
+
 app.get(Paths.oauthStart, createOAuthStartHandler());
 app.get(Paths.oauthCallback, createOAuthCallbackHandler());
 app.use("/api/trpc/*", async c => {

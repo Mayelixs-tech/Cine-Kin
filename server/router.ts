@@ -4,6 +4,7 @@ import { appDeviceRouter } from "./app-device-router";
 import { clientRouter } from "./client-router";
 import { resellerRouter } from "./reseller-router";
 import { newsletterRouter } from "./newsletter-router";
+import { paymentsRouter } from "./payments-router";
 import { createRouter, publicQuery } from "./middleware";
 
 export const appRouter = createRouter({
@@ -16,6 +17,7 @@ export const appRouter = createRouter({
   clientPortal: clientRouter,
   reseller: resellerRouter,
   newsletter: newsletterRouter,
+  payments: paymentsRouter,
 });
 
 export type AppRouter = typeof appRouter;
