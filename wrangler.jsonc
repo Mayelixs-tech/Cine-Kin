@@ -26,6 +26,7 @@
   "triggers": {
     "crons": ["*/10 * * * *"]
   },
+  "keep_vars": true,
   "vars": {
     "NODE_ENV": "production",
     "APP_BASE_URL": "https://cinekinpremium.live",
