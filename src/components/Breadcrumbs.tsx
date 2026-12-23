@@ -19,6 +19,8 @@ const routeNames: Record<string, string> = {
   status: "Statut réseau",
   merci: "Confirmation",
   login: "Connexion",
+  "espace-client": "Gérer les playlists",
+  revendeur: "Connexion",
 };
 
 export default function Breadcrumbs() {
@@ -36,7 +38,7 @@ export default function Breadcrumbs() {
         <li>
           <Link
             to="/"
-            className="text-[#F6F4EF]/50 hover:text-[#E5A93C] transition-colors flex items-center gap-1.5"
+            className="text-white/50 hover:text-white transition-colors flex items-center gap-1.5"
           >
             <FiHome className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Accueil</span>
@@ -47,15 +49,15 @@ export default function Breadcrumbs() {
           const isLast = index === pathnames.length - 1;
           return (
             <li key={name} className="flex items-center gap-2">
-              <FiChevronRight className="w-3 h-3 text-[#F6F4EF]/25" />
+              <FiChevronRight className="w-3 h-3 text-white/25" />
               {isLast ? (
-                <span className="text-[#E5A93C] font-medium">
+                <span className="text-[#C8AA6E] font-medium">
                   {routeNames[name] || name}
                 </span>
               ) : (
                 <Link
                   to={routeTo}
-                  className="text-[#F6F4EF]/55 hover:text-[#F6F4EF] transition-colors"
+                  className="text-white/55 hover:text-white transition-colors"
                 >
                   {routeNames[name] || name}
                 </Link>

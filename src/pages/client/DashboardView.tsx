@@ -53,7 +53,7 @@ export default function DashboardView({
   return (
     <div className="space-y-6">
       {/* Status card */}
-      <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#E5A93C]/12 to-transparent p-6">
+      <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#C8AA6E]/12 to-transparent p-6">
         <div className="flex items-center justify-between">
           <span className="text-sm uppercase tracking-wide text-white/50">Ma formule</span>
           <span className={`rounded-md border px-2 py-0.5 text-xs font-semibold ${statusBadge.className}`}>
@@ -73,9 +73,9 @@ export default function DashboardView({
           <button
             key={t.view}
             onClick={() => onNavigate(t.view)}
-            className="group flex items-center gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 text-left transition-colors hover:border-[#E5A93C]/40 hover:bg-white/[0.04] sm:flex-col sm:items-start"
+            className="group flex items-center gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 text-left transition-colors hover:border-[#C8AA6E]/40 hover:bg-white/[0.04] sm:flex-col sm:items-start"
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E5A93C]/15 text-[#E5A93C]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#738564]/16 text-[#C8AA6E]">
               <t.icon className="h-5 w-5" />
             </div>
             <div className="flex-1">

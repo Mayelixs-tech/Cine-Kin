@@ -69,7 +69,7 @@ export default function ParentalView() {
   if (parental.isLoading) {
     return (
       <div className="flex justify-center py-16">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#E5A93C]/20 border-t-[#E5A93C]" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#C8AA6E]/20 border-t-[#C8AA6E]" />
       </div>
     );
   }
@@ -78,7 +78,7 @@ export default function ParentalView() {
     <div className="mx-auto max-w-md">
       <div className="space-y-6 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E5A93C]/15 text-[#E5A93C]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#738564]/16 text-[#C8AA6E]">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
@@ -95,7 +95,7 @@ export default function ParentalView() {
             <div
               key={s}
               className={`h-1.5 flex-1 rounded-full ${
-                i <= stepIdx ? "bg-[#E5A93C]" : "bg-white/10"
+                i <= stepIdx ? "bg-[#C8AA6E]" : "bg-white/10"
               }`}
             />
           ))}
@@ -112,7 +112,7 @@ export default function ParentalView() {
             inputMode="numeric"
             autoComplete="off"
             placeholder="••••"
-            className="h-14 w-full rounded-lg border border-white/10 bg-white/[0.03] text-center font-mono text-3xl tracking-[0.6em] text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5A93C]"
+            className="h-14 w-full rounded-lg border border-white/10 bg-white/[0.03] text-center font-mono text-3xl tracking-[0.6em] text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8AA6E]"
           />
         </div>
 
@@ -129,7 +129,7 @@ export default function ParentalView() {
           <Button
             onClick={advance}
             disabled={!canAdvance || update.isPending}
-            className="flex-1 bg-[#E5A93C] text-[#08080A] font-semibold hover:bg-[#F2C265]"
+            className="flex-1 bg-white text-[#0A0B0D] font-semibold hover:bg-[#ECECE8]"
           >
             {update.isPending ? "Enregistrement…" : isLast ? "Valider" : "Continuer"}
           </Button>

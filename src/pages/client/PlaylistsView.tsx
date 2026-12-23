@@ -112,7 +112,7 @@ export default function PlaylistsView() {
                   onClick={() => setFormat(f)}
                   className={`rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors ${
                     format === f
-                      ? "border-[#E5A93C] bg-[#E5A93C]/15 text-white"
+                      ? "border-[#C8AA6E] bg-[#738564]/16 text-white"
                       : "border-white/10 bg-white/[0.02] text-white/60 hover:border-white/20"
                   }`}
                 >
@@ -172,7 +172,7 @@ export default function PlaylistsView() {
             <Button
               onClick={submit}
               disabled={!canAdd || add.isPending}
-              className="bg-[#E5A93C] text-[#08080A] font-semibold hover:bg-[#F2C265]"
+              className="bg-white text-[#0A0B0D] font-semibold hover:bg-[#ECECE8]"
             >
               <Plus className="mr-1.5 h-4 w-4" />
               {add.isPending ? "Ajout…" : "Ajouter"}
@@ -196,7 +196,7 @@ export default function PlaylistsView() {
                     variant="outline"
                     className={
                       p.source === "cinekin"
-                        ? "border-[#E5A93C]/40 bg-[#E5A93C]/10 text-[#E5A93C]"
+                        ? "border-[#C8AA6E]/40 bg-[#738564]/14 text-[#C8AA6E]"
                         : "border-white/15 bg-white/5 text-white/60"
                     }
                   >
@@ -245,7 +245,7 @@ export default function PlaylistsView() {
             <Button
               disabled={del.isPending}
               onClick={() => deleteTarget && del.mutate({ id: deleteTarget.id })}
-              className={isCineKin ? "bg-red-600 text-white hover:bg-red-700" : "bg-[#E5A93C] text-[#08080A] font-semibold hover:bg-[#F2C265]"}
+              className={isCineKin ? "bg-red-600 text-white hover:bg-red-700" : "bg-white text-[#0A0B0D] font-semibold hover:bg-[#ECECE8]"}
             >
               {del.isPending ? "Suppression…" : isCineKin ? "Supprimer quand même" : "Supprimer"}
             </Button>

@@ -53,7 +53,7 @@ export default function Status() {
   const isLoading = health.state === "loading";
 
   return (
-    <div className="min-h-screen bg-[#08080A] pb-24">
+    <div className="min-h-screen bg-[#0A0B0D] pb-24">
       <SEO
         title="Statut des services"
         description="Vérifiez en direct la disponibilité de l'API Cloudflare Workers et de la base de données Cloudflare D1 Ciné Kin Premium."
@@ -68,7 +68,7 @@ export default function Status() {
                   ? "border-white/15 bg-white/5 text-[#F6F4EF]/75"
                   : isHealthy
                     ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                    : "border-[#E5A93C]/35 bg-[#E5A93C]/10 text-[#E5A93C]"
+                    : "border-[#C8AA6E]/35 bg-[#738564]/14 text-[#C8AA6E]"
               }`}
             >
               {isLoading ? (
@@ -88,11 +88,11 @@ export default function Status() {
             </div>
 
             <h1 className="font-display font-bold text-4xl sm:text-5xl text-[#F6F4EF] mb-4 tracking-[-0.03em]">
-              Statut des <span className="text-[#E5A93C]">services</span>
+              Statut des <span className="text-[#C8AA6E]">services</span>
             </h1>
             <p className="text-[#F6F4EF]/65 text-base max-w-lg mx-auto">
               État vérifié en direct auprès de la sonde serveur{" "}
-              <code className="font-mono text-xs px-2 py-0.5 rounded bg-white/[0.06] text-[#E5A93C]">
+              <code className="font-mono text-xs px-2 py-0.5 rounded bg-white/[0.06] text-[#C8AA6E]">
                 /api/health/ready
               </code>
               .
@@ -116,8 +116,8 @@ export default function Status() {
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-white/[0.06] last:border-0"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-[#E5A93C]/10 border border-[#E5A93C]/20 flex items-center justify-center shrink-0 mt-0.5">
-                      <Icon className="w-4 h-4 text-[#E5A93C]" />
+                    <div className="w-9 h-9 rounded-lg bg-[#738564]/14 border border-[#C8AA6E]/20 flex items-center justify-center shrink-0 mt-0.5">
+                      <Icon className="w-4 h-4 text-[#C8AA6E]" />
                     </div>
                     <div>
                       <div className="text-[#F6F4EF] text-sm font-medium">
@@ -136,7 +136,7 @@ export default function Status() {
                             ? "bg-white/40"
                             : item.ok
                               ? "bg-emerald-400"
-                              : "bg-[#E5A93C]"
+                              : "bg-[#C8AA6E]"
                         }`}
                       />
                       <span
@@ -145,7 +145,7 @@ export default function Status() {
                             ? "text-[#F6F4EF]/65"
                             : item.ok
                               ? "text-emerald-400"
-                              : "text-[#E5A93C]"
+                              : "text-[#C8AA6E]"
                         }`}
                       >
                         {item.loading
@@ -180,13 +180,13 @@ export default function Status() {
               disabled={refreshing}
               className="btn-obsidian px-4 py-2 rounded-xl text-xs disabled:opacity-50"
             >
-              <FiRefreshCw className={`w-3.5 h-3.5 text-[#E5A93C] ${refreshing ? "animate-spin" : ""}`} />
+              <FiRefreshCw className={`w-3.5 h-3.5 text-[#C8AA6E] ${refreshing ? "animate-spin" : ""}`} />
               Actualiser maintenant
             </button>
           </div>
 
           <div className="pt-2">
-            <Link to="/" className="text-[#E5A93C] text-sm hover:text-[#F2C265] font-medium transition-colors">
+            <Link to="/" className="text-[#C8AA6E] text-sm hover:text-white font-medium transition-colors">
               Retour à l'accueil
             </Link>
           </div>

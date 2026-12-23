@@ -5,7 +5,7 @@ import SEO from "@/components/SEO";
 
 export default function NotFound() {
   return (
-    <div className="min-h-[80vh] bg-[#08080A] flex items-center justify-center px-6 py-24">
+    <div className="min-h-[80vh] bg-[#0A0B0D] flex items-center justify-center px-6 py-24">
       <SEO
         title="Page non trouvée - 404"
         description="La page que vous recherchez n'existe pas ou a été déplacée."
@@ -22,7 +22,7 @@ export default function NotFound() {
             404
           </p>
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-display font-bold text-6xl sm:text-7xl text-[#E5A93C] tabular-nums">
+            <span className="font-display font-bold text-6xl sm:text-7xl text-[#C8AA6E] tabular-nums">
               404
             </span>
           </div>

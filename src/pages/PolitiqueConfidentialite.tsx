@@ -14,22 +14,22 @@ export default function PolitiqueConfidentialite() {
       />
       <section className="relative py-24 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none"
-          style={{ background: "radial-gradient(ellipse at 50% 0%, rgba(229,169,60,0.05) 0%, transparent 50%)" }}
+          style={{ background: "radial-gradient(ellipse at 50% 0%, rgba(200,170,110,0.05) 0%, transparent 50%)" }}
         />
         <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8">
           <ScrollReveal>
             <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.02] mb-8">
-              <FiShield className="w-4 h-4 text-[#E5A93C]" />
+              <FiShield className="w-4 h-4 text-[#C8AA6E]" />
               <span className="text-sm text-white/50">Vos données sont protégées</span>
             </div>
             <h1 className="font-display font-bold text-4xl sm:text-5xl text-white mb-8 tracking-[-0.02em]">
-              Politique de <span className="text-[#E5A93C]">confidentialité</span>
+              Politique de <span className="text-[#C8AA6E]">confidentialité</span>
             </h1>
           </ScrollReveal>
 
           <ScrollReveal>
             <div className="prose prose-invert max-w-none space-y-8">
-              <div className="border border-white/[0.04] rounded-xl p-6 bg-[#131318]/30">
+              <div className="border border-white/[0.04] rounded-xl p-6 bg-[#14161A]/30">
                 <p className="text-white/60 text-base leading-relaxed font-light">
                   Chez {SITE_CONFIG.name}, nous prenons la protection de vos données personnelles très au sérieux. 
                   Cette politique décrit comment nous collectons, utilisons et protégeons vos informations.
@@ -46,7 +46,7 @@ export default function PolitiqueConfidentialite() {
                 { title: "7. Conservation des données", content: `Nous conservons vos données aussi longtemps que nécessaire pour fournir le service et respecter nos obligations légales. Les données de compte sont supprimées 12 mois après la résiliation.` },
                 { title: "8. Modifications de la politique", content: `Nous pouvons modifier cette politique à tout moment. Les modifications seront publiées sur cette page avec la date de mise à jour.` },
               ].map((section, i) => (
-                <div key={i} className="border border-white/[0.04] rounded-xl p-6 bg-[#131318]/30">
+                <div key={i} className="border border-white/[0.04] rounded-xl p-6 bg-[#14161A]/30">
                   <h2 className="font-display font-semibold text-xl text-white mb-3">{section.title}</h2>
                   <p className="text-white/60 text-base leading-relaxed font-light">{section.content}</p>
                 </div>

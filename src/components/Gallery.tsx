@@ -52,10 +52,10 @@ export default function Gallery() {
   }, [selected]);
 
   return (
-    <section className="py-24 bg-[#08080A]">
+    <section className="py-24 bg-[#0A0B0D]">
       <div className="max-w-6xl mx-auto px-6 sm:px-8">
         <ScrollReveal className="mb-12">
-          <p className="text-[#E5A93C] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
+          <p className="text-[#C8AA6E] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
             Aperçu de l'interface
           </p>
           <h2 className="font-display font-bold text-3xl sm:text-5xl text-[#F6F4EF] tracking-[-0.025em] mb-3">
@@ -74,20 +74,20 @@ export default function Gallery() {
                 <button
                   type="button"
                   onClick={() => setSelected(item.id)}
-                  className="group relative w-full text-left cine-card cine-card-hover rounded-2xl overflow-hidden block focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5A93C]"
+                  className="group relative w-full text-left cine-card cine-card-hover rounded-2xl overflow-hidden block focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8AA6E]"
                 >
                   <div className="aspect-video relative">
                     <LazyImage src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#08080A] via-[#08080A]/45 to-transparent" />
-                    <div className="absolute top-3.5 right-3.5 w-8 h-8 rounded-lg bg-[#08080A]/70 border border-white/10 flex items-center justify-center text-[#F6F4EF]/70 group-hover:text-[#E5A93C] group-hover:border-[#E5A93C]/40 transition-colors">
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A0B0D] via-[#0A0B0D]/45 to-transparent" />
+                    <div className="absolute top-3.5 right-3.5 w-8 h-8 rounded-lg bg-[#0A0B0D]/70 border border-white/10 flex items-center justify-center text-[#F6F4EF]/70 group-hover:text-[#C8AA6E] group-hover:border-[#C8AA6E]/40 transition-colors">
                       <FiMaximize2 className="w-3.5 h-3.5" />
                     </div>
                     <div className="absolute bottom-0 left-0 right-0 p-5">
                       <div className="flex items-center gap-2.5 mb-1.5">
-                        <div className="w-8 h-8 rounded-lg bg-[#E5A93C]/15 border border-[#E5A93C]/30 flex items-center justify-center shrink-0">
-                          <Icon className="w-4 h-4 text-[#E5A93C]" />
+                        <div className="w-8 h-8 rounded-lg bg-[#738564]/16 border border-[#C8AA6E]/30 flex items-center justify-center shrink-0">
+                          <Icon className="w-4 h-4 text-[#C8AA6E]" />
                         </div>
-                        <h3 className="font-display font-semibold text-[#F6F4EF] text-base group-hover:text-[#E5A93C] transition-colors">
+                        <h3 className="font-display font-semibold text-[#F6F4EF] text-base group-hover:text-[#C8AA6E] transition-colors">
                           {item.title}
                         </h3>
                       </div>
@@ -126,7 +126,7 @@ export default function Gallery() {
                 type="button"
                 onClick={() => setSelected(null)}
                 aria-label="Fermer"
-                className="absolute -top-11 right-0 w-9 h-9 flex items-center justify-center rounded-full bg-white/10 text-[#F6F4EF] hover:bg-[#E5A93C] hover:text-[#08080A] transition-colors"
+                className="absolute -top-11 right-0 w-9 h-9 flex items-center justify-center rounded-full bg-white/10 text-[#F6F4EF] hover:bg-[#C8AA6E] hover:text-[#0A0B0D] transition-colors"
               >
                 <FiX className="w-4 h-4" />
               </button>

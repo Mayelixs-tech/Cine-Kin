@@ -43,7 +43,7 @@ export default function ThankYou() {
   };
 
   return (
-    <div className="min-h-screen bg-[#08080A] pt-20 flex items-center">
+    <div className="min-h-screen bg-[#0A0B0D] pt-20 flex items-center">
       <SEO
         title="Commande confirmée - Ciné Kin Premium"
         description="Votre commande a été reçue. Notre équipe vous contactera sous 5 minutes via WhatsApp."
@@ -61,13 +61,13 @@ export default function ThankYou() {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.2, type: "spring" }}
-            className="w-20 h-20 rounded-full bg-[#E5A93C]/15 flex items-center justify-center mx-auto mb-6"
+            className="w-20 h-20 rounded-full bg-[#738564]/16 flex items-center justify-center mx-auto mb-6"
           >
-            <FiCheckCircle className="w-10 h-10 text-[#E5A93C]" />
+            <FiCheckCircle className="w-10 h-10 text-[#C8AA6E]" />
           </motion.div>
 
           <h1 className="font-display font-bold text-3xl sm:text-4xl text-white mb-3">
-            Commande <span className="text-[#E5A93C]">confirmée</span> !
+            Commande <span className="text-[#C8AA6E]">confirmée</span> !
           </h1>
           <p className="text-white/60 text-base font-light max-w-md mx-auto mb-8">
             Merci pour votre confiance. Notre équipe prépare vos accès et vous contactera très rapidement.
@@ -89,11 +89,11 @@ export default function ThankYou() {
                 >
                   <div
                     className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                      step.done ? "bg-[#E5A93C]/20" : "bg-white/[0.04]"
+                      step.done ? "bg-[#738564]/20" : "bg-white/[0.04]"
                     }`}
                   >
                     <step.icon
-                      className={`w-4 h-4 ${step.done ? "text-[#E5A93C]" : "text-white/20"}`}
+                      className={`w-4 h-4 ${step.done ? "text-[#C8AA6E]" : "text-white/20"}`}
                     />
                   </div>
                   <span className={`text-sm ${step.done ? "text-white/60" : "text-white/55"}`}>
@@ -105,10 +105,10 @@ export default function ThankYou() {
           </div>
 
           {/* WhatsApp CTA */}
-          <div className="border border-[#E5A93C]/15 rounded-2xl p-6 bg-[#E5A93C]/[0.03] mb-8">
+          <div className="border border-[#C8AA6E]/15 rounded-2xl p-6 bg-[#738564]/[0.06] mb-8">
             <div className="flex items-center justify-center gap-2 mb-3">
-              <FiClock className="w-4 h-4 text-[#E5A93C]" />
-              <span className="text-[#E5A93C] text-sm font-medium">
+              <FiClock className="w-4 h-4 text-[#C8AA6E]" />
+              <span className="text-[#C8AA6E] text-sm font-medium">
                 Temps estimé : {formatTime(countdown)}
               </span>
             </div>

@@ -193,8 +193,8 @@ export default function ActivationsSection() {
           )}
 
           {renewMode && (
-            <div className="flex items-center justify-between rounded-lg border border-[#E5A93C]/30 bg-[#E5A93C]/10 px-4 py-2.5">
-              <span className="text-sm text-[#E5A93C]">
+            <div className="flex items-center justify-between rounded-lg border border-[#C8AA6E]/30 bg-[#738564]/14 px-4 py-2.5">
+              <span className="text-sm text-[#C8AA6E]">
                 Mode renouvellement — client existant, MAC verrouillée.
               </span>
               <Button size="sm" variant="ghost" onClick={resetForm}>
@@ -253,7 +253,7 @@ export default function ActivationsSection() {
             <Button
               onClick={submit}
               disabled={pending || (!renewMode && macInvalid)}
-              className="bg-[#E5A93C] text-[#08080A] font-semibold hover:bg-[#F2C265]"
+              className="bg-white text-[#0A0B0D] font-semibold hover:bg-[#ECECE8]"
             >
               <Zap className="mr-1.5 h-4 w-4" />
               {pending
@@ -295,7 +295,7 @@ export default function ActivationsSection() {
                         className={
                           a.activatedByType === "admin"
                             ? "border-blue-500/30 bg-blue-500/10 text-blue-400"
-                            : "border-[#E5A93C]/30 bg-[#E5A93C]/10 text-[#E5A93C]"
+                            : "border-[#C8AA6E]/30 bg-[#738564]/14 text-[#C8AA6E]"
                         }
                       >
                         {a.activatedByType === "admin" ? "Admin" : "Revendeur"}

@@ -75,7 +75,7 @@ export default function Revendeurs() {
   };
 
   return (
-    <div className="bg-[#08080A]">
+    <div className="bg-[#0A0B0D]">
       <SEO
         title="Devenez Revendeur IPTV - Marge 150%+"
         description="Lancez votre business IPTV avec Ciné Kin Premium. Packs revendeur flexibles et portail dédié."
@@ -90,16 +90,16 @@ export default function Revendeurs() {
             aria-hidden="true"
             className="w-full h-full object-cover opacity-20"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#08080A]/80 via-[#08080A]/85 to-[#08080A]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0A0B0D]/80 via-[#0A0B0D]/85 to-[#0A0B0D]" />
         </div>
 
         <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-8 text-center">
           <ScrollReveal>
-            <p className="text-[#E5A93C] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
+            <p className="text-[#C8AA6E] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
               Programme Revendeur
             </p>
             <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-[#F6F4EF] mb-5 tracking-[-0.03em]">
-              Devenez partenaire <span className="text-[#E5A93C]">Ciné Kin</span>
+              Devenez partenaire <span className="text-[#C8AA6E]">Ciné Kin</span>
             </h1>
             <p className="text-[#F6F4EF]/68 text-base sm:text-lg max-w-2xl mx-auto mb-8">
               Gérez vos propres clients avec un portail autonome, des activations instantanées par crédits et des marges dépassant 150%.
@@ -116,7 +116,7 @@ export default function Revendeurs() {
                 to="/revendeur"
                 className="btn-obsidian px-7 py-3.5 rounded-xl text-sm"
               >
-                Déjà revendeur ? Connexion portail
+                Connexion
               </Link>
             </div>
           </ScrollReveal>
@@ -124,10 +124,10 @@ export default function Revendeurs() {
       </section>
 
       {/* Advantages */}
-      <section className="relative py-20 bg-[#0E0E12] border-y border-white/[0.06]">
+      <section className="relative py-20 bg-[#101215] border-y border-white/[0.06]">
         <div className="max-w-6xl mx-auto px-6 sm:px-8">
           <ScrollReveal className="mb-12">
-            <p className="text-[#E5A93C] text-xs font-semibold tracking-[0.2em] uppercase mb-2">
+            <p className="text-[#C8AA6E] text-xs font-semibold tracking-[0.2em] uppercase mb-2">
               Avantages partenaires
             </p>
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F6F4EF] tracking-[-0.025em]">
@@ -139,8 +139,8 @@ export default function Revendeurs() {
             {advantages.map((adv, i) => (
               <ScrollReveal key={adv.title} delay={i * 0.05}>
                 <div className="cine-card cine-card-hover rounded-2xl p-6 h-full">
-                  <div className="w-10 h-10 rounded-xl bg-[#E5A93C]/12 border border-[#E5A93C]/25 flex items-center justify-center mb-4">
-                    <adv.icon className="w-5 h-5 text-[#E5A93C]" />
+                  <div className="w-10 h-10 rounded-xl bg-[#738564]/15 border border-[#C8AA6E]/25 flex items-center justify-center mb-4">
+                    <adv.icon className="w-5 h-5 text-[#C8AA6E]" />
                   </div>
                   <h3 className="font-display font-semibold text-lg text-[#F6F4EF] mb-2">
                     {adv.title}
@@ -156,10 +156,10 @@ export default function Revendeurs() {
       </section>
 
       {/* Packs */}
-      <section id="packs-revendeur" className="relative py-24 bg-[#08080A]">
+      <section id="packs-revendeur" className="relative py-24 bg-[#0A0B0D]">
         <div className="max-w-6xl mx-auto px-6 sm:px-8">
           <ScrollReveal className="text-center mb-14">
-            <p className="text-[#E5A93C] text-xs font-semibold tracking-[0.2em] uppercase mb-2">
+            <p className="text-[#C8AA6E] text-xs font-semibold tracking-[0.2em] uppercase mb-2">
               Tarifs grossiste
             </p>
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F6F4EF] tracking-[-0.025em]">
@@ -173,24 +173,24 @@ export default function Revendeurs() {
                 key={plan.id}
                 className={`relative rounded-2xl p-6 flex flex-col justify-between ${
                   plan.popular
-                    ? "cine-card border-[#E5A93C]/55 shadow-glow-gold"
+                    ? "cine-card border-[#C8AA6E]/45 shadow-glow-champagne"
                     : "cine-card cine-card-hover"
                 }`}
               >
                 <div>
                   {plan.popular && (
-                    <span className="inline-block mb-3 px-2.5 py-0.5 rounded-md bg-[#E5A93C] text-[10px] font-bold text-[#08080A] uppercase tracking-wider">
+                    <span className="inline-block mb-3 px-2.5 py-0.5 rounded-md bg-[#C8AA6E] text-[10px] font-bold text-[#0A0B0D] uppercase tracking-wider">
                       Recommandé
                     </span>
                   )}
                   <h3 className="font-display font-semibold text-xl text-[#F6F4EF] mb-1">
                     {plan.name}
                   </h3>
-                  <div className="text-[#E5A93C] text-xs font-semibold mb-5">
+                  <div className="text-[#C8AA6E] text-xs font-semibold mb-5">
                     {plan.margin} de marge estimée
                   </div>
 
-                  <div className="rounded-xl bg-[#08080A] border border-white/[0.07] py-3.5 px-4 mb-6 text-center">
+                  <div className="rounded-xl bg-[#0A0B0D] border border-white/[0.07] py-3.5 px-4 mb-6 text-center">
                     <div className="font-display font-bold text-2xl text-[#F6F4EF] tabular-nums">
                       {plan.credits}
                     </div>
@@ -200,7 +200,7 @@ export default function Revendeurs() {
                   <ul className="space-y-2.5 mb-7">
                     {plan.features.map((feature, j) => (
                       <li key={j} className="flex items-start gap-2 text-sm text-[#F6F4EF]/70">
-                        <FiCheck className="w-4 h-4 text-[#E5A93C] shrink-0 mt-0.5" />
+                        <FiCheck className="w-4 h-4 text-[#C8AA6E] shrink-0 mt-0.5" />
                         <span>{feature}</span>
                       </li>
                     ))}
@@ -228,7 +228,7 @@ export default function Revendeurs() {
       </section>
 
       {/* FAQ */}
-      <section className="relative py-20 bg-[#0E0E12] border-y border-white/[0.06]">
+      <section className="relative py-20 bg-[#101215] border-y border-white/[0.06]">
         <div className="max-w-3xl mx-auto px-6 sm:px-8">
           <ScrollReveal className="text-center mb-12">
             <h2 className="font-display font-bold text-3xl text-[#F6F4EF] tracking-[-0.025em]">
@@ -244,7 +244,7 @@ export default function Revendeurs() {
                   key={item.question}
                   className={`rounded-xl border transition-colors ${
                     isOpen
-                      ? "border-[#E5A93C]/35 bg-[#131318]"
+                      ? "border-[#C8AA6E]/35 bg-[#14161A]"
                       : "border-white/[0.07] bg-[#111116]"
                   }`}
                 >
@@ -259,7 +259,7 @@ export default function Revendeurs() {
                     </span>
                     <FiChevronDown
                       className={`w-5 h-5 shrink-0 transition-transform ${
-                        isOpen ? "rotate-180 text-[#E5A93C]" : "text-[#F6F4EF]/50"
+                        isOpen ? "rotate-180 text-[#C8AA6E]" : "text-[#F6F4EF]/50"
                       }`}
                     />
                   </button>
@@ -286,7 +286,7 @@ export default function Revendeurs() {
       </section>
 
       {/* Formulaire */}
-      <section id="devis-form" className="relative py-24 bg-[#08080A]">
+      <section id="devis-form" className="relative py-24 bg-[#0A0B0D]">
         <div className="max-w-2xl mx-auto px-6 sm:px-8">
           <ScrollReveal>
             <div className="cine-card rounded-2xl p-7 sm:p-10">
@@ -304,7 +304,7 @@ export default function Revendeurs() {
                   <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
                       <label className="flex items-center gap-2 text-xs font-medium text-[#F6F4EF]/70 mb-2">
-                        <FiUser className="w-3.5 h-3.5 text-[#E5A93C]" /> Nom complet
+                        <FiUser className="w-3.5 h-3.5 text-[#C8AA6E]" /> Nom complet
                       </label>
                       <input
                         type="text"
@@ -313,14 +313,14 @@ export default function Revendeurs() {
                         onChange={(e) =>
                           setFormData((prev) => ({ ...prev, name: e.target.value }))
                         }
-                        className="w-full px-4 py-3 bg-[#08080A] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/30 focus:outline-none focus:border-[#E5A93C] text-sm"
+                        className="w-full px-4 py-3 bg-[#0A0B0D] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/30 focus:outline-none focus:border-[#C8AA6E] text-sm"
                         placeholder="Votre nom"
                       />
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className="flex items-center gap-2 text-xs font-medium text-[#F6F4EF]/70 mb-2">
-                          <FiMail className="w-3.5 h-3.5 text-[#E5A93C]" /> Email
+                          <FiMail className="w-3.5 h-3.5 text-[#C8AA6E]" /> Email
                         </label>
                         <input
                           type="email"
@@ -329,13 +329,13 @@ export default function Revendeurs() {
                           onChange={(e) =>
                             setFormData((prev) => ({ ...prev, email: e.target.value }))
                           }
-                          className="w-full px-4 py-3 bg-[#08080A] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/30 focus:outline-none focus:border-[#E5A93C] text-sm"
+                          className="w-full px-4 py-3 bg-[#0A0B0D] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/30 focus:outline-none focus:border-[#C8AA6E] text-sm"
                           placeholder="votre@email.com"
                         />
                       </div>
                       <div>
                         <label className="flex items-center gap-2 text-xs font-medium text-[#F6F4EF]/70 mb-2">
-                          <FiPhone className="w-3.5 h-3.5 text-[#E5A93C]" /> WhatsApp
+                          <FiPhone className="w-3.5 h-3.5 text-[#C8AA6E]" /> WhatsApp
                         </label>
                         <input
                           type="tel"
@@ -344,21 +344,21 @@ export default function Revendeurs() {
                           onChange={(e) =>
                             setFormData((prev) => ({ ...prev, phone: e.target.value }))
                           }
-                          className="w-full px-4 py-3 bg-[#08080A] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/30 focus:outline-none focus:border-[#E5A93C] text-sm"
+                          className="w-full px-4 py-3 bg-[#0A0B0D] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/30 focus:outline-none focus:border-[#C8AA6E] text-sm"
                           placeholder="+243 ..."
                         />
                       </div>
                     </div>
                     <div>
                       <label className="flex items-center gap-2 text-xs font-medium text-[#F6F4EF]/70 mb-2">
-                        <FiPackage className="w-3.5 h-3.5 text-[#E5A93C]" /> Pack souhaité
+                        <FiPackage className="w-3.5 h-3.5 text-[#C8AA6E]" /> Pack souhaité
                       </label>
                       <select
                         value={formData.pack}
                         onChange={(e) =>
                           setFormData((prev) => ({ ...prev, pack: e.target.value }))
                         }
-                        className="w-full px-4 py-3 bg-[#08080A] border border-white/[0.12] rounded-xl text-[#F6F4EF] focus:outline-none focus:border-[#E5A93C] text-sm"
+                        className="w-full px-4 py-3 bg-[#0A0B0D] border border-white/[0.12] rounded-xl text-[#F6F4EF] focus:outline-none focus:border-[#C8AA6E] text-sm"
                       >
                         <option value="">Choisir un pack</option>
                         {RESELLER_PLANS.map((plan) => (
@@ -370,7 +370,7 @@ export default function Revendeurs() {
                     </div>
                     <div>
                       <label className="flex items-center gap-2 text-xs font-medium text-[#F6F4EF]/70 mb-2">
-                        <FiMessageSquare className="w-3.5 h-3.5 text-[#E5A93C]" /> Message (optionnel)
+                        <FiMessageSquare className="w-3.5 h-3.5 text-[#C8AA6E]" /> Message (optionnel)
                       </label>
                       <textarea
                         rows={4}
@@ -378,7 +378,7 @@ export default function Revendeurs() {
                         onChange={(e) =>
                           setFormData((prev) => ({ ...prev, message: e.target.value }))
                         }
-                        className="w-full px-4 py-3 bg-[#08080A] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/30 focus:outline-none focus:border-[#E5A93C] resize-none text-sm"
+                        className="w-full px-4 py-3 bg-[#0A0B0D] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/30 focus:outline-none focus:border-[#C8AA6E] resize-none text-sm"
                         placeholder="Parlez-nous de votre projet..."
                       />
                     </div>
@@ -390,8 +390,8 @@ export default function Revendeurs() {
                 </>
               ) : (
                 <div className="text-center py-8">
-                  <div className="w-14 h-14 rounded-2xl bg-[#E5A93C]/15 border border-[#E5A93C]/30 flex items-center justify-center mx-auto mb-4">
-                    <FiCheck className="w-7 h-7 text-[#E5A93C]" />
+                  <div className="w-14 h-14 rounded-2xl bg-[#738564]/16 border border-[#C8AA6E]/30 flex items-center justify-center mx-auto mb-4">
+                    <FiCheck className="w-7 h-7 text-[#C8AA6E]" />
                   </div>
                   <h3 className="font-display font-bold text-2xl text-[#F6F4EF] mb-2">
                     Demande transmise
@@ -401,7 +401,7 @@ export default function Revendeurs() {
                   </p>
                   <Link
                     to="/"
-                    className="inline-flex items-center gap-2 text-[#E5A93C] hover:text-[#F2C265] text-sm font-medium"
+                    className="inline-flex items-center gap-2 text-[#C8AA6E] hover:text-white text-sm font-medium"
                   >
                     Retour à l'accueil
                     <FiArrowRight className="w-4 h-4" />

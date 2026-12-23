@@ -6,7 +6,7 @@ import Logo from "./Logo";
 export default function Footer() {
   const linkGroups = [
     {
-      title: "Service",
+      title: "Navigation",
       links: [
         { name: "Accueil", path: "/" },
         { name: "Nos offres", path: "/offres" },
@@ -16,12 +16,12 @@ export default function Footer() {
       ],
     },
     {
-      title: "Espaces & Aide",
+      title: "Accès & Aide",
       links: [
-        { name: "Espace client", path: "/espace-client" },
-        { name: "Portail revendeur", path: "/revendeur" },
+        { name: "Gérer les playlists", path: "/espace-client" },
+        { name: "Connexion", path: "/revendeur" },
         { name: "Tutoriels d'installation", path: "/tutoriels" },
-        { name: "Centre d'aide & FAQ", path: "/support" },
+        { name: "FAQ & Support", path: "/support" },
         { name: "Nous contacter", path: "/contact" },
       ],
     },
@@ -40,15 +40,15 @@ export default function Footer() {
   const waHref = `https://wa.me/${SITE_CONFIG.whatsappNumber.replace(/[+\s]/g, "")}`;
 
   return (
-    <footer className="relative bg-[#0B0B0F] border-t border-white/[0.06]">
+    <footer className="relative bg-[#0C0D10] border-t border-white/[0.06]">
       <div className="divider-gold" />
       <div className="max-w-6xl mx-auto px-6 sm:px-8 pt-16 pb-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 lg:gap-8">
           <div className="lg:col-span-2">
             <Link to="/" className="mb-5 inline-block" aria-label="Accueil Ciné Kin Premium">
-              <Logo size={34} variant="full" />
+              <Logo size={32} variant="full" />
             </Link>
-            <p className="text-[#F6F4EF]/60 text-sm leading-relaxed mb-6 max-w-sm">
+            <p className="text-white/55 text-sm leading-relaxed mb-6 max-w-sm">
               {SITE_CONFIG.description}
             </p>
             <div className="space-y-2.5 text-sm">
@@ -56,21 +56,21 @@ export default function Footer() {
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2.5 text-[#F6F4EF]/70 hover:text-[#E5A93C] transition-colors"
+                className="flex items-center gap-2.5 text-white/70 hover:text-white transition-colors"
               >
-                <FiPhone className="w-4 h-4 text-[#E5A93C]/80 shrink-0" />
+                <FiPhone className="w-4 h-4 text-[#8A9E79] shrink-0" />
                 <span>WhatsApp : {SITE_CONFIG.whatsappNumber}</span>
                 <FiArrowUpRight className="w-3.5 h-3.5 opacity-60" />
               </a>
               <a
                 href={`mailto:${SITE_CONFIG.email}`}
-                className="flex items-center gap-2.5 text-[#F6F4EF]/70 hover:text-[#E5A93C] transition-colors"
+                className="flex items-center gap-2.5 text-white/70 hover:text-white transition-colors"
               >
-                <FiMail className="w-4 h-4 text-[#E5A93C]/80 shrink-0" />
+                <FiMail className="w-4 h-4 text-[#8A9E79] shrink-0" />
                 <span>{SITE_CONFIG.email}</span>
               </a>
-              <div className="flex items-center gap-2.5 text-[#F6F4EF]/55">
-                <FiClock className="w-4 h-4 text-[#E5A93C]/70 shrink-0" />
+              <div className="flex items-center gap-2.5 text-white/55">
+                <FiClock className="w-4 h-4 text-[#C8AA6E]/80 shrink-0" />
                 <span>Support {SITE_CONFIG.supportHours}</span>
               </div>
             </div>
@@ -78,7 +78,7 @@ export default function Footer() {
 
           {linkGroups.map((group) => (
             <div key={group.title}>
-              <h3 className="font-display font-semibold text-[#F6F4EF]/90 text-xs tracking-[0.14em] uppercase mb-4">
+              <h3 className="font-display font-semibold text-white/85 text-xs tracking-[0.14em] uppercase mb-4">
                 {group.title}
               </h3>
               <ul className="space-y-2.5">
@@ -86,7 +86,7 @@ export default function Footer() {
                   <li key={link.path}>
                     <Link
                       to={link.path}
-                      className="text-[#F6F4EF]/60 hover:text-[#E5A93C] transition-colors text-sm"
+                      className="text-white/60 hover:text-white transition-colors text-sm"
                     >
                       {link.name}
                     </Link>
@@ -98,16 +98,16 @@ export default function Footer() {
         </div>
 
         <div className="mt-14 pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-[#F6F4EF]/40 text-xs tracking-wide text-center sm:text-left">
+          <p className="text-white/40 text-xs tracking-wide text-center sm:text-left">
             &copy; {SITE_CONFIG.year} {SITE_CONFIG.name}. Tous droits réservés.
           </p>
-          <div className="flex items-center gap-4 text-xs text-[#F6F4EF]/45">
-            <Link to="/status" className="inline-flex items-center gap-2 hover:text-[#F6F4EF]/80 transition-colors">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+          <div className="flex items-center gap-4 text-xs text-white/45">
+            <Link to="/status" className="inline-flex items-center gap-2 hover:text-white/80 transition-colors">
+              <span className="h-2 w-2 rounded-full bg-[#8A9E79]" />
               Services opérationnels
             </Link>
             <span className="text-white/15">•</span>
-            <Link to="/admin" className="hover:text-[#E5A93C] transition-colors">
+            <Link to="/admin" className="hover:text-[#C8AA6E] transition-colors">
               Administration
             </Link>
           </div>

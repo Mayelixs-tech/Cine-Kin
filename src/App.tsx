@@ -58,8 +58,8 @@ function LazyPage({ children }: { children: React.ReactNode }) {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#08080A] flex flex-col items-center justify-center gap-4">
-          <div className="w-9 h-9 border-2 border-[#E5A93C]/20 border-t-[#E5A93C] rounded-full animate-spin" />
+        <div className="min-h-screen bg-[#0A0B0D] flex flex-col items-center justify-center gap-4">
+          <div className="w-9 h-9 border-2 border-[#C8AA6E]/20 border-t-[#C8AA6E] rounded-full animate-spin" />
           <span className="text-[#F6F4EF]/50 text-xs tracking-[0.16em] uppercase">Chargement</span>
         </div>
       }

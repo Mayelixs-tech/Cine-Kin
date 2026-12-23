@@ -36,7 +36,7 @@ export default function Faq() {
   });
 
   return (
-    <div className="min-h-screen bg-[#08080A] pt-20">
+    <div className="min-h-screen bg-[#0A0B0D] pt-20">
       <SEO
         title="FAQ - Questions Fréquentes"
         description="Trouvez les réponses à vos questions sur Ciné Kin Premium : installation, paiement, compatibilité, revendeurs."
@@ -45,16 +45,16 @@ export default function Faq() {
       {/* Hero */}
       <section className="relative py-20 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none"
-          style={{ background: "radial-gradient(ellipse at 50% 30%, rgba(229,169,60,0.06) 0%, transparent 50%)" }}
+          style={{ background: "radial-gradient(ellipse at 50% 30%, rgba(200,170,110,0.06) 0%, transparent 50%)" }}
         />
         <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8 text-center">
           <ScrollReveal>
             <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.02] mb-8">
-              <FiHelpCircle className="w-4 h-4 text-[#E5A93C]" />
+              <FiHelpCircle className="w-4 h-4 text-[#C8AA6E]" />
               <span className="text-sm text-white/50">Centre d'aide</span>
             </div>
             <h1 className="font-display font-bold text-4xl sm:text-5xl text-white mb-5 tracking-[-0.02em]">
-              Questions <span className="text-[#E5A93C]">fréquentes</span>
+              Questions <span className="text-[#C8AA6E]">fréquentes</span>
             </h1>
             <p className="text-white/60 text-lg max-w-2xl mx-auto font-light leading-relaxed">
               Trouvez rapidement les réponses à vos questions sur notre service IPTV.
@@ -70,7 +70,7 @@ export default function Faq() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Rechercher une question..."
-                className="w-full pl-12 pr-4 py-4 bg-white/[0.03] border border-white/[0.06] rounded-xl text-white placeholder-white/25 focus:outline-none focus:border-[#E5A93C]/40 transition-all text-base"
+                className="w-full pl-12 pr-4 py-4 bg-white/[0.03] border border-white/[0.06] rounded-xl text-white placeholder-white/25 focus:outline-none focus:border-[#C8AA6E]/40 transition-all text-base"
               />
             </div>
           </ScrollReveal>
@@ -88,7 +88,7 @@ export default function Faq() {
                 onClick={() => setActiveCat(cat)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                   activeCat === cat
-                    ? "bg-[#E5A93C] text-[#08080A]"
+                    ? "bg-white text-[#0A0B0D]"
                     : "bg-white/[0.03] text-white/60 hover:text-white/65 border border-white/[0.06]"
                 }`}
               >
@@ -120,7 +120,7 @@ export default function Faq() {
                   >
                     <span className="text-white font-medium text-base pr-4">{faq.q}</span>
                     {openIndex === i ? (
-                      <FiChevronUp className="w-5 h-5 text-[#E5A93C] flex-shrink-0" />
+                      <FiChevronUp className="w-5 h-5 text-[#C8AA6E] flex-shrink-0" />
                     ) : (
                       <FiChevronDown className="w-5 h-5 text-white/55 flex-shrink-0" />
                     )}
@@ -153,7 +153,7 @@ export default function Faq() {
               <p className="text-white/55 text-base">Aucun résultat pour "{search}"</p>
               <button
                 onClick={() => { setSearch(""); setActiveCat("Tous"); }}
-                className="text-[#E5A93C] text-sm mt-2 hover:underline"
+                className="text-[#C8AA6E] text-sm mt-2 hover:underline"
               >
                 Réinitialiser la recherche
               </button>

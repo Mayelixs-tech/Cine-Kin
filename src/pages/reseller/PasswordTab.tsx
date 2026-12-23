@@ -69,7 +69,7 @@ export default function PasswordTab() {
         <Button
           onClick={() => change.mutate({ currentPassword: current, newPassword: next })}
           disabled={!canSubmit}
-          className="w-full bg-[#E5A93C] text-[#08080A] font-semibold hover:bg-[#F2C265]"
+          className="w-full bg-white text-[#0A0B0D] font-semibold hover:bg-[#ECECE8]"
         >
           {change.isPending ? "Mise à jour…" : "Mettre à jour"}
         </Button>

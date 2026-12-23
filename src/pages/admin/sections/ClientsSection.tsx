@@ -148,7 +148,7 @@ export default function ClientsSection() {
                             variant="outline"
                             disabled={permanent}
                             onClick={() => openRenew(c)}
-                            className="border-[#E5A93C]/40 text-[#E5A93C] hover:bg-[#E5A93C]/10 hover:text-[#E5A93C]"
+                            className="border-[#C8AA6E]/40 text-[#C8AA6E] hover:bg-[#738564]/14 hover:text-[#C8AA6E]"
                           >
                             <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
                             {permanent ? "Licence définitive" : "Renouveler"}
@@ -210,7 +210,7 @@ export default function ClientsSection() {
                   licenseType: renewType,
                 })
               }
-              className="bg-[#E5A93C] text-[#08080A] font-semibold hover:bg-[#F2C265]"
+              className="bg-white text-[#0A0B0D] font-semibold hover:bg-[#ECECE8]"
             >
               {renew.isPending ? "Renouvellement…" : "Renouveler la licence"}
             </Button>

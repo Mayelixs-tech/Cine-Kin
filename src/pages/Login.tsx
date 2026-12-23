@@ -8,7 +8,7 @@ export default function Login() {
   const oauthCancelled = searchParams.get("oauth") === "cancelled";
 
   return (
-    <div className="min-h-screen bg-[#08080A] flex items-center justify-center px-6">
+    <div className="min-h-screen bg-[#0A0B0D] flex items-center justify-center px-6">
       <SEO
         title="Connexion Admin"
         description="Connectez-vous au panneau d'administration Ciné Kin Premium"
@@ -39,7 +39,7 @@ export default function Login() {
         <div className="border border-white/[0.08] rounded-2xl p-8 bg-white/[0.02] space-y-3">
           <Link
             to="/admin"
-            className="w-full py-3.5 bg-[#E5A93C] text-[#08080A] font-semibold rounded-xl hover:bg-[#F2C265] transition-all flex items-center justify-center gap-2.5 text-sm"
+            className="w-full py-3.5 bg-white text-[#0A0B0D] font-semibold rounded-xl hover:bg-[#ECECE8] transition-all flex items-center justify-center gap-2.5 text-sm"
           >
             <FiKey className="w-4 h-4" />
             Connexion par mot de passe
@@ -61,7 +61,7 @@ export default function Login() {
         <div className="text-center mt-6">
           <Link
             to="/"
-            className="text-white/65 hover:text-[#E5A93C] text-sm transition-colors"
+            className="text-white/65 hover:text-[#C8AA6E] text-sm transition-colors"
           >
             Retour à l'accueil
           </Link>

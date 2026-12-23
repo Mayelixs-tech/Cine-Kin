@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { Link, useSearchParams } from "react-router";
 import SEO from "@/components/SEO";
 import { motion } from "framer-motion";
@@ -13,6 +13,9 @@ import {
 } from "react-icons/fi";
 import { CLIENT_PLANS, SITE_CONFIG } from "@/data/siteData";
 import ScrollReveal from "@/components/ScrollReveal";
+import SavingsCalculator from "@/components/SavingsCalculator";
+
+const TestimonialCarousel = lazy(() => import("@/components/TestimonialCarousel"));
 
 const BASELINE_MONTHLY = (() => {
   const oneMonth = CLIENT_PLANS.find((p) => p.months === 1);
@@ -41,7 +44,7 @@ export default function Offres() {
   });
 
   return (
-    <div className="bg-[#08080A]">
+    <div className="bg-[#0A0B0D]">
       <SEO
         title="Nos Offres IPTV - Abonnements à partir de 10 $"
         description="Découvrez nos abonnements IPTV premium : Essai gratuit 24h, 1 mois, 3 mois, 6 mois et 12 mois (1 ou 2 écrans). 15 000+ chaînes en 4K UHD."
@@ -49,27 +52,20 @@ export default function Offres() {
 
       {/* Header */}
       <section className="relative pt-10 pb-12 overflow-hidden">
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(ellipse at 50% 0%, rgba(229,169,60,0.09) 0%, transparent 55%)",
-          }}
-        />
         <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8 text-center">
           <ScrollReveal>
-            <p className="text-[#E5A93C] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
+            <p className="text-[#C8AA6E] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
               Abonnements Ciné Kin Premium
             </p>
-            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-[#F6F4EF] mb-4 tracking-[-0.03em]">
-              Choisissez votre formule <span className="text-[#E5A93C]">4K</span>
+            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-white mb-4 tracking-[-0.03em]">
+              Choisissez votre formule 4K
             </h1>
-            <p className="text-[#F6F4EF]/65 text-base sm:text-lg max-w-2xl mx-auto mb-8">
+            <p className="text-white/60 text-base sm:text-lg max-w-2xl mx-auto mb-8">
               Accès complet à plus de 15 000 chaînes et 50 000 films et séries. Sans engagement, activation rapide.
             </p>
 
-            {/* Mobile-first screen filter */}
-            <div className="inline-flex items-center rounded-full bg-[#131318] border border-white/[0.08] p-1">
+            {/* Screen filter */}
+            <div className="inline-flex items-center rounded-full bg-[#14161A] border border-white/[0.08] p-1">
               {[
                 { key: "all" as const, label: "Toutes les formules" },
                 { key: 1 as const, label: "1 écran" },
@@ -81,8 +77,8 @@ export default function Offres() {
                   onClick={() => setScreenFilter(opt.key)}
                   className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all ${
                     screenFilter === opt.key
-                      ? "bg-[#E5A93C] text-[#08080A] font-semibold"
-                      : "text-[#F6F4EF]/65 hover:text-[#F6F4EF]"
+                      ? "bg-white text-[#0A0B0D] font-semibold"
+                      : "text-white/65 hover:text-white"
                   }`}
                 >
                   {opt.label}
@@ -110,68 +106,67 @@ export default function Offres() {
                   transition={{ delay: i * 0.04, duration: 0.25 }}
                   className={`relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 ${
                     isHighlighted
-                      ? "cine-card border-[#E5A93C]/55 shadow-glow-gold"
+                      ? "cine-card border-[#C8AA6E]/50 shadow-glow-champagne"
                       : "cine-card cine-card-hover"
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-5 min-h-[24px]">
-                      <span className="text-xs font-medium text-[#F6F4EF]/55">
+                      <span className="text-xs font-medium text-white/50">
                         {plan.duration} · {plan.screensLabel}
                       </span>
                       {plan.popular ? (
-                        <span className="px-2.5 py-0.5 rounded-md bg-[#E5A93C] text-[10px] font-bold text-[#08080A] uppercase tracking-wider">
+                        <span className="px-2.5 py-0.5 rounded-md bg-[#C8AA6E]/15 border border-[#C8AA6E]/35 text-[10px] font-semibold text-[#DEC696] uppercase tracking-wider">
                           Populaire
                         </span>
                       ) : plan.bestDeal ? (
-                        <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-semibold text-emerald-400 uppercase tracking-wider">
+                        <span className="px-2.5 py-0.5 rounded-md bg-[#738564]/20 border border-[#8A9E79]/30 text-[10px] font-semibold text-[#A5B796] uppercase tracking-wider">
                           Meilleure offre
                         </span>
                       ) : null}
                     </div>
 
-                    <h2 className="font-display font-semibold text-xl text-[#F6F4EF] mb-2">
+                    <h2 className="font-display font-semibold text-xl text-white mb-2">
                       {plan.name}
                     </h2>
 
                     <div className="flex items-baseline gap-2.5 mb-2">
-                      <span className="font-display font-bold text-4xl text-[#F6F4EF] tabular-nums">
+                      <span className="font-display font-bold text-4xl text-white tabular-nums">
                         {plan.priceLabel}
                       </span>
                       {monthly && (
-                        <span className="text-xs text-[#F6F4EF]/55 tabular-nums">
+                        <span className="text-xs text-white/55 tabular-nums">
                           ≈ {monthly} $/mois
                         </span>
                       )}
                     </div>
 
                     {savings > 0 ? (
-                      <div className="inline-flex items-center gap-1 text-emerald-400 text-xs font-semibold mb-5">
+                      <div className="inline-flex items-center gap-1 text-[#9AB088] text-xs font-semibold mb-5">
                         <FiZap className="w-3.5 h-3.5" />
                         Économisez {savings}% vs mensuel
                       </div>
                     ) : (
-                      <div className="text-xs text-[#F6F4EF]/45 mb-5">
+                      <div className="text-xs text-white/45 mb-5">
                         {plan.price === 0 ? "Testez sans engagement" : "Tarif mensuel standard"}
                       </div>
                     )}
 
-                    {/* Key specs */}
                     <div className="grid grid-cols-2 gap-2 mb-6">
-                      <div className="flex items-center gap-2 text-xs text-[#F6F4EF]/75 bg-[#08080A] border border-white/[0.06] rounded-lg px-3 py-2">
-                        <FiMonitor className="w-3.5 h-3.5 text-[#E5A93C] shrink-0" />
+                      <div className="flex items-center gap-2 text-xs text-white/75 bg-[#0A0B0D] border border-white/[0.06] rounded-lg px-3 py-2">
+                        <FiMonitor className="w-3.5 h-3.5 text-[#8A9E79] shrink-0" />
                         <span className="truncate">{plan.quality}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-[#F6F4EF]/75 bg-[#08080A] border border-white/[0.06] rounded-lg px-3 py-2">
-                        <FiWifi className="w-3.5 h-3.5 text-[#E5A93C] shrink-0" />
+                      <div className="flex items-center gap-2 text-xs text-white/75 bg-[#0A0B0D] border border-white/[0.06] rounded-lg px-3 py-2">
+                        <FiWifi className="w-3.5 h-3.5 text-[#8A9E79] shrink-0" />
                         <span className="truncate">{plan.channels}</span>
                       </div>
                     </div>
 
                     <ul className="space-y-2.5 mb-7">
                       {plan.features.map((feature, j) => (
-                        <li key={j} className="flex items-start gap-2.5 text-sm text-[#F6F4EF]/72">
-                          <FiCheck className="w-4 h-4 text-[#E5A93C] shrink-0 mt-0.5" />
+                        <li key={j} className="flex items-start gap-2.5 text-sm text-white/70">
+                          <FiCheck className="w-4 h-4 text-[#9AB088] shrink-0 mt-0.5" />
                           <span>{feature}</span>
                         </li>
                       ))}
@@ -181,9 +176,7 @@ export default function Offres() {
                   <Link
                     to={`/commande?plan=${plan.id}&type=client`}
                     className={`w-full py-3.5 px-5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
-                      isHighlighted
-                        ? "btn-gold shadow-[0_6px_22px_rgba(229,169,60,0.22)]"
-                        : "btn-obsidian"
+                      isHighlighted ? "btn-gold" : "btn-obsidian"
                     }`}
                   >
                     {plan.price === 0 ? "Demander l'essai 24h" : "Choisir cette formule"}
@@ -196,41 +189,44 @@ export default function Offres() {
         </div>
       </section>
 
-      {/* Reassurance strip */}
-      <section className="relative pb-24">
+      {/* Budget Savings Calculator */}
+      <SavingsCalculator surface="alt" />
+
+      {/* Guarantees */}
+      <section className="relative py-20 bg-[#0A0B0D]">
         <div className="max-w-6xl mx-auto px-6 sm:px-8">
           <ScrollReveal>
-            <div className="cine-card rounded-2xl p-7 sm:p-10">
+            <div className="cine-card rounded-2xl p-7 sm:p-10 mb-16">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div className="flex items-start gap-4">
-                  <div className="w-11 h-11 rounded-xl bg-[#E5A93C]/12 border border-[#E5A93C]/25 flex items-center justify-center shrink-0">
-                    <FiMonitor className="w-5 h-5 text-[#E5A93C]" />
+                  <div className="w-11 h-11 rounded-xl bg-[#738564]/14 border border-[#8A9E79]/25 flex items-center justify-center shrink-0">
+                    <FiMonitor className="w-5 h-5 text-[#9AB088]" />
                   </div>
                   <div>
-                    <h3 className="font-display font-semibold text-[#F6F4EF] mb-1">Qualité 4K & Anti-freeze</h3>
-                    <p className="text-[#F6F4EF]/60 text-sm leading-relaxed">
+                    <h3 className="font-display font-semibold text-white mb-1">Qualité 4K & Anti-freeze</h3>
+                    <p className="text-white/60 text-sm leading-relaxed">
                       Flux stables en HD, Full HD et 4K UHD compatibles Smart TV, Android, iOS et PC.
                     </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
-                  <div className="w-11 h-11 rounded-xl bg-[#E5A93C]/12 border border-[#E5A93C]/25 flex items-center justify-center shrink-0">
-                    <FiShield className="w-5 h-5 text-[#E5A93C]" />
+                  <div className="w-11 h-11 rounded-xl bg-[#738564]/14 border border-[#8A9E79]/25 flex items-center justify-center shrink-0">
+                    <FiShield className="w-5 h-5 text-[#9AB088]" />
                   </div>
                   <div>
-                    <h3 className="font-display font-semibold text-[#F6F4EF] mb-1">Confidentialité & VPN</h3>
-                    <p className="text-[#F6F4EF]/60 text-sm leading-relaxed">
+                    <h3 className="font-display font-semibold text-white mb-1">Confidentialité & VPN</h3>
+                    <p className="text-white/60 text-sm leading-relaxed">
                       Compatible VPN et sans engagement automatique. Vous gardez le contrôle total.
                     </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
-                  <div className="w-11 h-11 rounded-xl bg-[#E5A93C]/12 border border-[#E5A93C]/25 flex items-center justify-center shrink-0">
-                    <FiHeadphones className="w-5 h-5 text-[#E5A93C]" />
+                  <div className="w-11 h-11 rounded-xl bg-[#738564]/14 border border-[#8A9E79]/25 flex items-center justify-center shrink-0">
+                    <FiHeadphones className="w-5 h-5 text-[#9AB088]" />
                   </div>
                   <div>
-                    <h3 className="font-display font-semibold text-[#F6F4EF] mb-1">Support humain réactif</h3>
-                    <p className="text-[#F6F4EF]/60 text-sm leading-relaxed">
+                    <h3 className="font-display font-semibold text-white mb-1">Support humain réactif</h3>
+                    <p className="text-white/60 text-sm leading-relaxed">
                       Accompagnement à l'installation {SITE_CONFIG.supportHours.toLowerCase()} sur WhatsApp.
                     </p>
                   </div>
@@ -238,6 +234,19 @@ export default function Offres() {
               </div>
             </div>
           </ScrollReveal>
+
+          {/* Client reviews live here on /offres rather than cluttering Home */}
+          <ScrollReveal className="mb-8">
+            <p className="text-[#C8AA6E] text-xs font-semibold tracking-[0.2em] uppercase mb-2">
+              Avis clients
+            </p>
+            <h2 className="font-display font-bold text-2xl sm:text-3xl text-white tracking-[-0.02em]">
+              Ils utilisent déjà Ciné Kin
+            </h2>
+          </ScrollReveal>
+          <Suspense fallback={<div className="h-52" />}>
+            <TestimonialCarousel />
+          </Suspense>
         </div>
       </section>
     </div>

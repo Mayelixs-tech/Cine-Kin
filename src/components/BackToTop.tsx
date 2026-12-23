@@ -23,7 +23,7 @@ export default function BackToTop() {
           exit={{ opacity: 0, scale: 0.85 }}
           transition={{ duration: 0.2 }}
           onClick={scrollToTop}
-          className="fixed bottom-24 right-6 z-50 w-11 h-11 glass-card rounded-full flex items-center justify-center text-[#F6F4EF]/70 hover:text-[#E5A93C] hover:border-[#E5A93C]/40 transition-all duration-200 shadow-lg"
+          className="fixed bottom-24 right-6 z-50 w-11 h-11 glass-card rounded-full flex items-center justify-center text-[#F6F4EF]/70 hover:text-[#C8AA6E] hover:border-[#C8AA6E]/40 transition-all duration-200 shadow-lg"
           aria-label="Retour en haut"
         >
           <FiChevronUp className="w-5 h-5" />

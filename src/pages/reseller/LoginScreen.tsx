@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { Store, ArrowLeft } from "lucide-react";
+import { KeyRound, ArrowLeft } from "lucide-react";
 import { trpc } from "@/providers/trpc";
 import { useToast } from "@/components/Toast";
 import { Button } from "@/components/ui/button";
@@ -28,26 +28,19 @@ export default function LoginScreen() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#08080A] px-6 relative overflow-hidden">
-      <div
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-80 w-[560px]"
-        style={{
-          background:
-            "radial-gradient(ellipse, rgba(229,169,60,0.10) 0%, transparent 65%)",
-        }}
-      />
+    <div className="flex min-h-screen items-center justify-center bg-[#0A0B0D] px-6 relative overflow-hidden">
       <div className="relative z-10 w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center text-center">
           <Logo size={36} variant="full" className="mb-5" />
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E5A93C]/12 border border-[#E5A93C]/25 px-3 py-1 text-xs font-semibold text-[#E5A93C]">
-            <Store className="h-3.5 w-3.5" />
-            <span>Portail revendeur</span>
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#738564]/16 border border-[#8A9E79]/30 px-3 py-1 text-xs font-medium text-[#A5B796]">
+            <KeyRound className="h-3.5 w-3.5" />
+            <span>Connexion</span>
           </div>
         </div>
 
         <form onSubmit={submit} className="cine-card space-y-4 rounded-2xl p-6">
           <div className="space-y-2">
-            <Label htmlFor="r-username" className="text-[#F6F4EF]/75 text-xs">
+            <Label htmlFor="r-username" className="text-white/70 text-xs">
               Identifiant
             </Label>
             <Input
@@ -55,11 +48,11 @@ export default function LoginScreen() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
-              className="h-11 rounded-xl border-white/[0.12] bg-[#08080A] text-[#F6F4EF] focus-visible:ring-[#E5A93C]"
+              className="h-11 rounded-xl border-white/[0.12] bg-[#0A0B0D] text-white focus-visible:ring-[#C8AA6E]"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="r-password" className="text-[#F6F4EF]/75 text-xs">
+            <Label htmlFor="r-password" className="text-white/70 text-xs">
               Mot de passe
             </Label>
             <Input
@@ -68,13 +61,13 @@ export default function LoginScreen() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
-              className="h-11 rounded-xl border-white/[0.12] bg-[#08080A] text-[#F6F4EF] focus-visible:ring-[#E5A93C]"
+              className="h-11 rounded-xl border-white/[0.12] bg-[#0A0B0D] text-white focus-visible:ring-[#C8AA6E]"
             />
           </div>
           <Button
             type="submit"
             disabled={login.isPending || !username.trim() || !password}
-            className="h-11 w-full rounded-xl bg-[#E5A93C] text-[#08080A] font-semibold hover:bg-[#F2C265]"
+            className="h-11 w-full rounded-xl bg-white text-[#0A0B0D] font-semibold hover:bg-[#ECECE8]"
           >
             {login.isPending ? "Connexion…" : "Se connecter"}
           </Button>
@@ -82,11 +75,11 @@ export default function LoginScreen() {
 
         <div className="mt-6 text-center">
           <Link
-            to="/revendeurs"
-            className="inline-flex items-center gap-1.5 text-xs text-[#F6F4EF]/50 hover:text-[#E5A93C] transition-colors"
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs text-white/50 hover:text-white transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Découvrir le programme revendeur
+            Retour au site Ciné Kin
           </Link>
         </div>
       </div>
