@@ -16,7 +16,11 @@ import {
   FiLoader,
 } from "react-icons/fi";
 import { CLIENT_PLANS, RESELLER_PLANS, SITE_CONFIG } from "@/data/siteData";
-import { findPayablePlan } from "@contracts/plans";
+import {
+  DEFAULT_USD_TO_CDF_RATE,
+  findPayablePlan,
+  resolveCheckoutCharge,
+} from "@contracts/plans";
 import { trpc } from "@/providers/trpc";
 import ScrollReveal from "@/components/ScrollReveal";
 
@@ -64,6 +68,11 @@ export default function Commande() {
   const plans = planType === "client" ? CLIENT_PLANS : RESELLER_PLANS;
   const selectedPlanData = plans.find(p => p.id === selectedPlan) ?? plans[0];
   const payablePlan = findPayablePlan(planType, selectedPlanData.id);
+  const usdToCdfRate =
+    paymentConfig.data?.usdToCdfRate ?? DEFAULT_USD_TO_CDF_RATE;
+  const checkoutCharge = payablePlan
+    ? resolveCheckoutCharge(payablePlan, usdToCdfRate)
+    : null;
   const isOnlinePayable = Boolean(payablePlan);
   const onlineEnabled = paymentConfig.data?.enabled ?? true;
   const isSandboxMode = paymentConfig.data?.mode === "sandbox";
@@ -411,23 +420,33 @@ export default function Commande() {
                   )}
                 </div>
 
-                <div className="flex items-baseline justify-between gap-3 mt-3 pb-4 border-b border-white/[0.08]">
-                  <div>
-                    <div className="font-display font-bold text-xl text-[#F6F4EF]">
-                      {selectedPlanData.name}
+                <div className="mt-3 pb-4 border-b border-white/[0.08]">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <div>
+                      <div className="font-display font-bold text-xl text-[#F6F4EF]">
+                        {selectedPlanData.name}
+                      </div>
+                      <div className="text-xs text-[#F6F4EF]/55 mt-0.5">
+                        {planType === "client"
+                          ? `${(selectedPlanData as (typeof CLIENT_PLANS)[number]).duration} · ${(selectedPlanData as (typeof CLIENT_PLANS)[number]).screensLabel}`
+                          : `${(selectedPlanData as (typeof RESELLER_PLANS)[number]).credits} codes revendeur`}
+                      </div>
                     </div>
-                    <div className="text-xs text-[#F6F4EF]/55 mt-0.5">
-                      {planType === "client"
-                        ? `${(selectedPlanData as (typeof CLIENT_PLANS)[number]).duration} · ${(selectedPlanData as (typeof CLIENT_PLANS)[number]).screensLabel}`
-                        : `${(selectedPlanData as (typeof RESELLER_PLANS)[number]).credits} codes revendeur`}
+                    <div className="font-display font-bold text-3xl text-[#F6F4EF] tabular-nums">
+                      {payablePlan
+                        ? payablePlan.priceLabel
+                        : (selectedPlanData as (typeof CLIENT_PLANS)[number])
+                            .priceLabel}
                     </div>
                   </div>
-                  <div className="font-display font-bold text-3xl text-[#F6F4EF] tabular-nums">
-                    {payablePlan
-                      ? payablePlan.priceLabel
-                      : (selectedPlanData as (typeof CLIENT_PLANS)[number])
-                          .priceLabel}
-                  </div>
+                  {checkoutCharge?.convertedFromUsd && (
+                    <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-[#9AB088] bg-[#738564]/[0.12] border border-[#738564]/25 rounded-lg px-3 py-2">
+                      <span>Règlement CinetPay (1 $ = {usdToCdfRate.toLocaleString("fr-FR")} CDF)</span>
+                      <span className="font-semibold tabular-nums text-[#F6F4EF]">
+                        {checkoutCharge.amount.toLocaleString("fr-FR")} CDF
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="py-4 space-y-2.5 text-xs text-[#F6F4EF]/65 border-b border-white/[0.08] mb-5">

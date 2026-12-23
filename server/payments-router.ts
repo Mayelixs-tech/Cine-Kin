@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { findPayablePlan } from "@contracts/plans";
+import { findPayablePlan, resolveCheckoutCharge } from "@contracts/plans";
 import { orders, payments } from "@db/schema";
 import { createRouter, publicQuery } from "./middleware";
 import { getDb } from "./queries/connection";
@@ -76,6 +76,7 @@ export function createPaymentsRouter(clientFactory?: () => CinetPayClient) {
         enabled,
         mode: getCinetPayMode(),
         currency: env.cinetpayCurrency,
+        usdToCdfRate: env.cinetpayUsdToCdfRate,
         viaRelay: Boolean(env.cinetpayRelayUrl && env.cinetpayRelaySecret),
       };
     }),
@@ -112,8 +113,9 @@ export function createPaymentsRouter(clientFactory?: () => CinetPayClient) {
         const db = getDb();
         const now = new Date();
         const customerFullName = `${input.firstName} ${input.lastName}`.trim();
-        const currency = env.cinetpayCurrency;
-        const amount = plan.priceUsd;
+        const charge = resolveCheckoutCharge(plan, env.cinetpayUsdToCdfRate);
+        const currency = charge.currency;
+        const amount = charge.amount;
         const merchantTransactionId = generateMerchantTransactionId();
 
         // 1. Create pending order + initiated payment in D1 before calling gateway.
