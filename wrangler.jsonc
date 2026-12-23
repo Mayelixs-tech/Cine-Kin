@@ -23,6 +23,9 @@
       "enabled": true
     }
   },
+  "triggers": {
+    "crons": ["*/10 * * * *"]
+  },
   "vars": {
     "NODE_ENV": "production",
     "APP_BASE_URL": "https://cinekinpremium.live",

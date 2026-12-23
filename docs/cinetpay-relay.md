@@ -29,6 +29,10 @@ Le fichier `relay/cinetpay-relay.mjs` fournit un **micro-relais HTTPS Node.js z�
 
 Dès l’enregistrement sur Cloudflare, le Worker route automatiquement toutes les requêtes CinetPay via le relais (vérifiable sur `/api/trpc/payments.config` → `"viaRelay": true`).
 
+## Maintien éveillé 24h/24 (Cron Trigger Cloudflare)
+
+Le Worker `cine-kin-premium` intègre un **Cron Trigger toutes les 10 minutes** (`*/10 * * * *` dans `wrangler.jsonc` / `server/worker.ts`) qui appelle automatiquement `GET ${CINETPAY_RELAY_URL}/health`. Le service Render Free ne passe donc jamais en veille (les 750 h/mois gratuites couvrent un mois complet de 744 h).
+
 ## Revenir en mode direct plus tard
 
-Si le support technique CinetPay autorise votre domaine Cloudflare Workers sur leur WAF, il suffit de supprimer `CINETPAY_RELAY_URL` et `CINETPAY_RELAY_SECRET` dans Cloudflare : le Worker repasse automatiquement en appel direct sans aucune modification de code.
+Si le support technique CinetPay autorise votre domaine Cloudflare Workers sur leur WAF, il suffit de supprimer `CINETPAY_RELAY_URL` et `CINETPAY_RELAY_SECRET` dans Cloudflare : le Worker repasse automatiquement en appel direct et le cron devient inactif sans aucune modification de code.
