@@ -19,6 +19,10 @@ export type CloudflareBindings = {
   TRUST_PROXY?: string;
   TRUST_PROXY_HOPS?: string;
   RATE_LIMIT_STORE?: string;
+  CINETPAY_API_KEY?: string;
+  CINETPAY_API_PASSWORD?: string;
+  CINETPAY_BASE_URL?: string;
+  CINETPAY_CURRENCY?: string;
 };
 
 const bindingsStorage = new AsyncLocalStorage<CloudflareBindings>();

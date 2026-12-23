@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import SEO from "@/components/SEO";
 import { Link, useSearchParams } from "react-router";
 import {
@@ -9,15 +9,21 @@ import {
   FiShield,
   FiArrowRight,
   FiUser,
+  FiMail,
   FiCreditCard,
+  FiLock,
+  FiAlertCircle,
+  FiLoader,
 } from "react-icons/fi";
 import { CLIENT_PLANS, RESELLER_PLANS, SITE_CONFIG } from "@/data/siteData";
+import { findPayablePlan } from "@contracts/plans";
+import { trpc } from "@/providers/trpc";
 import ScrollReveal from "@/components/ScrollReveal";
 
 const DEFAULT_CLIENT_ID =
-  CLIENT_PLANS.find((p) => p.popular)?.id ?? CLIENT_PLANS[0].id;
+  CLIENT_PLANS.find(p => p.popular)?.id ?? CLIENT_PLANS[0].id;
 const DEFAULT_RESELLER_ID =
-  RESELLER_PLANS.find((p) => p.popular)?.id ?? RESELLER_PLANS[0].id;
+  RESELLER_PLANS.find(p => p.popular)?.id ?? RESELLER_PLANS[0].id;
 
 export default function Commande() {
   const [searchParams] = useSearchParams();
@@ -29,21 +35,54 @@ export default function Commande() {
 
   const [planType, setPlanType] = useState<"client" | "reseller">(initialType);
   const [selectedPlan, setSelectedPlan] = useState(initialPlan);
-  const [formData, setFormData] = useState({ name: "", phone: "" });
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+  });
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const paymentConfig = trpc.payments.config.useQuery(undefined, {
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  const initiatePayment = trpc.payments.initiate.useMutation({
+    onSuccess: data => {
+      setFormError(null);
+      window.location.assign(data.paymentUrl);
+    },
+    onError: error => {
+      setFormError(
+        error.message ||
+          "Impossible de lancer le paiement en ligne. Réessayez ou passez par WhatsApp."
+      );
+    },
+  });
 
   const plans = planType === "client" ? CLIENT_PLANS : RESELLER_PLANS;
-  const selectedPlanData = plans.find((p) => p.id === selectedPlan) ?? plans[0];
+  const selectedPlanData = plans.find(p => p.id === selectedPlan) ?? plans[0];
+  const payablePlan = findPayablePlan(planType, selectedPlanData.id);
+  const isOnlinePayable = Boolean(payablePlan);
+  const onlineEnabled = paymentConfig.data?.enabled ?? true;
+  const isSandboxMode = paymentConfig.data?.mode === "sandbox";
 
   const switchType = (next: "client" | "reseller") => {
     setPlanType(next);
-    setSelectedPlan(next === "client" ? DEFAULT_CLIENT_ID : DEFAULT_RESELLER_ID);
+    setSelectedPlan(
+      next === "client" ? DEFAULT_CLIENT_ID : DEFAULT_RESELLER_ID
+    );
+    setFormError(null);
   };
+
+  const fullName = `${formData.firstName} ${formData.lastName}`.trim();
 
   const getWhatsAppLink = () => {
     const planDetail =
       planType === "client"
         ? `${selectedPlanData.name} (${(selectedPlanData as (typeof CLIENT_PLANS)[number]).duration} · ${(selectedPlanData as (typeof CLIENT_PLANS)[number]).priceLabel})`
-        : `${selectedPlanData.name} (${(selectedPlanData as (typeof RESELLER_PLANS)[number]).credits} codes)`;
+        : `${selectedPlanData.name} (${(selectedPlanData as (typeof RESELLER_PLANS)[number]).credits} codes · ${payablePlan?.priceLabel ?? (selectedPlanData as (typeof RESELLER_PLANS)[number]).priceLabel})`;
 
     const message = [
       "Bonjour Ciné Kin Premium !",
@@ -51,22 +90,58 @@ export default function Commande() {
       "Je souhaite commander :",
       `- Formule : ${planDetail}`,
       `- Profil : ${planType === "client" ? "Client" : "Revendeur"}`,
-      formData.name ? `- Nom : ${formData.name}` : "",
+      fullName ? `- Nom : ${fullName}` : "",
+      formData.email ? `- Email : ${formData.email}` : "",
       formData.phone ? `- WhatsApp : ${formData.phone}` : "",
       "",
       "Merci de m'indiquer la suite pour l'activation.",
     ]
-      .filter((line) => line !== "")
+      .filter(line => line !== "")
       .join("\n");
 
     return `https://wa.me/${SITE_CONFIG.whatsappNumber.replace(/[+\s]/g, "")}?text=${encodeURIComponent(message)}`;
+  };
+
+  const handleOnlinePayment = (event: FormEvent) => {
+    event.preventDefault();
+    setFormError(null);
+
+    if (!payablePlan) return;
+
+    if (formData.firstName.trim().length < 2) {
+      setFormError("Veuillez saisir votre prénom (au moins 2 caractères).");
+      return;
+    }
+    if (formData.lastName.trim().length < 2) {
+      setFormError("Veuillez saisir votre nom (au moins 2 caractères).");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      setFormError("Veuillez saisir une adresse e-mail valide pour le reçu.");
+      return;
+    }
+    if (formData.phone.trim().length < 8) {
+      setFormError(
+        "Veuillez saisir votre numéro WhatsApp / Mobile Money (ex : +243830240073)."
+      );
+      return;
+    }
+
+    initiatePayment.mutate({
+      planType,
+      planId: payablePlan.id,
+      firstName: formData.firstName.trim(),
+      lastName: formData.lastName.trim(),
+      email: formData.email.trim(),
+      phone: formData.phone.trim(),
+    });
   };
 
   return (
     <div className="min-h-screen bg-[#0A0B0D] pb-24">
       <SEO
         title="Commander - Abonnement IPTV Premium"
-        description="Commandez votre abonnement IPTV Ciné Kin Premium en quelques secondes. Activation rapide, support 7j/7."
+        description="Commandez et réglez votre abonnement IPTV Ciné Kin Premium en ligne via Mobile Money ou carte bancaire, ou via WhatsApp."
       />
 
       {/* Header */}
@@ -81,13 +156,14 @@ export default function Commande() {
         <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-8 text-center">
           <ScrollReveal>
             <p className="text-[#C8AA6E] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
-              Commande rapide
+              Commande sécurisée
             </p>
             <h1 className="font-display font-bold text-4xl sm:text-5xl text-[#F6F4EF] mb-3 tracking-[-0.03em]">
               Finalisez votre <span className="text-[#C8AA6E]">abonnement</span>
             </h1>
-            <p className="text-[#F6F4EF]/65 text-base max-w-lg mx-auto">
-              Sélectionnez votre formule puis confirmez sur WhatsApp. Réponse et activation en quelques minutes.
+            <p className="text-[#F6F4EF]/65 text-base max-w-xl mx-auto">
+              Réglez directement en ligne par Mobile Money ou carte bancaire via
+              CinetPay, ou confirmez votre commande sur WhatsApp.
             </p>
           </ScrollReveal>
         </div>
@@ -123,7 +199,11 @@ export default function Commande() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <form
+            onSubmit={handleOnlinePayment}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+            noValidate
+          >
             {/* Left column: Plans & Contact info */}
             <div className="lg:col-span-7 space-y-6">
               <div>
@@ -131,13 +211,23 @@ export default function Commande() {
                   1. Choisissez votre formule
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {plans.map((plan) => {
+                  {plans.map(plan => {
                     const isSelected = selectedPlanData.id === plan.id;
+                    const planPayable = findPayablePlan(planType, plan.id);
+                    const priceText =
+                      planType === "client"
+                        ? (plan as (typeof CLIENT_PLANS)[number]).priceLabel
+                        : planPayable?.priceLabel ??
+                          (plan as (typeof RESELLER_PLANS)[number]).priceLabel;
+
                     return (
                       <button
                         key={plan.id}
                         type="button"
-                        onClick={() => setSelectedPlan(plan.id)}
+                        onClick={() => {
+                          setSelectedPlan(plan.id);
+                          setFormError(null);
+                        }}
                         aria-pressed={isSelected}
                         className={`relative rounded-xl p-4 text-left border transition-all duration-200 ${
                           isSelected
@@ -159,21 +249,27 @@ export default function Commande() {
                             </div>
                             {planType === "client" ? (
                               <div className="text-[#F6F4EF]/55 text-xs mt-1">
-                                {(plan as (typeof CLIENT_PLANS)[number]).duration} ·{" "}
-                                {(plan as (typeof CLIENT_PLANS)[number]).screensLabel}
+                                {(plan as (typeof CLIENT_PLANS)[number]).duration}{" "}
+                                ·{" "}
+                                {
+                                  (plan as (typeof CLIENT_PLANS)[number])
+                                    .screensLabel
+                                }
                               </div>
                             ) : (
-                              <div className="text-[#C8AA6E] text-xs font-medium mt-1">
-                                {(plan as (typeof RESELLER_PLANS)[number]).credits} codes inclus
+                              <div className="text-[#8A9E79] text-xs font-medium mt-1">
+                                {
+                                  (plan as (typeof RESELLER_PLANS)[number])
+                                    .credits
+                                }{" "}
+                                codes inclus
                               </div>
                             )}
                           </div>
                           <div className="text-right shrink-0">
-                            {planType === "client" && (
-                              <div className="font-display font-bold text-lg text-[#F6F4EF] tabular-nums">
-                                {(plan as (typeof CLIENT_PLANS)[number]).priceLabel}
-                              </div>
-                            )}
+                            <div className="font-display font-bold text-lg text-[#F6F4EF] tabular-nums">
+                              {priceText}
+                            </div>
                             {isSelected && (
                               <span className="inline-flex mt-1 w-5 h-5 rounded-full bg-[#C8AA6E] items-center justify-center">
                                 <FiCheck className="w-3 h-3 text-[#0A0B0D]" />
@@ -187,29 +283,90 @@ export default function Commande() {
                 </div>
               </div>
 
-              {/* Quick Info Form */}
+              {/* Customer Info Form */}
               <div className="cine-card rounded-2xl p-6">
-                <h2 className="font-display font-semibold text-sm uppercase tracking-[0.14em] text-[#F6F4EF]/65 mb-4">
-                  2. Vos coordonnées (optionnel)
-                </h2>
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <h2 className="font-display font-semibold text-sm uppercase tracking-[0.14em] text-[#F6F4EF]/65">
+                    2. Vos coordonnées
+                  </h2>
+                  <span className="text-[11px] text-[#F6F4EF]/45">
+                    {isOnlinePayable
+                      ? "Requis pour le paiement en ligne"
+                      : "Optionnel pour WhatsApp"}
+                  </span>
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
-                      htmlFor="order-name"
+                      htmlFor="order-first-name"
                       className="flex items-center gap-2 text-xs font-medium text-[#F6F4EF]/70 mb-2"
                     >
                       <FiUser className="w-3.5 h-3.5 text-[#C8AA6E]" />
-                      Votre nom
+                      Prénom
                     </label>
                     <input
-                      id="order-name"
+                      id="order-first-name"
                       type="text"
-                      value={formData.name}
-                      onChange={(e) =>
-                        setFormData((prev) => ({ ...prev, name: e.target.value }))
+                      autoComplete="given-name"
+                      required={isOnlinePayable}
+                      value={formData.firstName}
+                      onChange={e =>
+                        setFormData(prev => ({
+                          ...prev,
+                          firstName: e.target.value,
+                        }))
                       }
                       className="w-full px-4 py-3 bg-[#0A0B0D] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/30 focus:outline-none focus:border-[#C8AA6E] transition-colors text-sm"
-                      placeholder="Prénom ou nom"
+                      placeholder="Ex : Patrick"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="order-last-name"
+                      className="flex items-center gap-2 text-xs font-medium text-[#F6F4EF]/70 mb-2"
+                    >
+                      <FiUser className="w-3.5 h-3.5 text-[#C8AA6E]" />
+                      Nom
+                    </label>
+                    <input
+                      id="order-last-name"
+                      type="text"
+                      autoComplete="family-name"
+                      required={isOnlinePayable}
+                      value={formData.lastName}
+                      onChange={e =>
+                        setFormData(prev => ({
+                          ...prev,
+                          lastName: e.target.value,
+                        }))
+                      }
+                      className="w-full px-4 py-3 bg-[#0A0B0D] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/30 focus:outline-none focus:border-[#C8AA6E] transition-colors text-sm"
+                      placeholder="Ex : Mukendi"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="order-email"
+                      className="flex items-center gap-2 text-xs font-medium text-[#F6F4EF]/70 mb-2"
+                    >
+                      <FiMail className="w-3.5 h-3.5 text-[#C8AA6E]" />
+                      Adresse e-mail
+                    </label>
+                    <input
+                      id="order-email"
+                      type="email"
+                      autoComplete="email"
+                      required={isOnlinePayable}
+                      value={formData.email}
+                      onChange={e =>
+                        setFormData(prev => ({
+                          ...prev,
+                          email: e.target.value,
+                        }))
+                      }
+                      className="w-full px-4 py-3 bg-[#0A0B0D] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/30 focus:outline-none focus:border-[#C8AA6E] transition-colors text-sm"
+                      placeholder="vous@exemple.com"
                     />
                   </div>
                   <div>
@@ -218,29 +375,42 @@ export default function Commande() {
                       className="flex items-center gap-2 text-xs font-medium text-[#F6F4EF]/70 mb-2"
                     >
                       <FiSmartphone className="w-3.5 h-3.5 text-[#C8AA6E]" />
-                      Numéro WhatsApp
+                      Téléphone / WhatsApp
                     </label>
                     <input
                       id="order-phone"
                       type="tel"
+                      autoComplete="tel"
+                      required={isOnlinePayable}
                       value={formData.phone}
-                      onChange={(e) =>
-                        setFormData((prev) => ({ ...prev, phone: e.target.value }))
+                      onChange={e =>
+                        setFormData(prev => ({
+                          ...prev,
+                          phone: e.target.value,
+                        }))
                       }
                       className="w-full px-4 py-3 bg-[#0A0B0D] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/30 focus:outline-none focus:border-[#C8AA6E] transition-colors text-sm"
-                      placeholder="+243 ..."
+                      placeholder="+243 830 240 073"
                     />
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Right column: Sticky Order Summary (ready for online payment integration) */}
+            {/* Right column: Sticky Order Summary */}
             <div className="lg:col-span-5 lg:sticky lg:top-24">
               <div className="cine-card rounded-2xl p-6 border-t-2 border-t-[#C8AA6E]/70">
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C8AA6E]">
-                  Récapitulatif
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C8AA6E]">
+                    Récapitulatif
+                  </span>
+                  {isSandboxMode && isOnlinePayable && (
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#738564]/20 text-[#9AB088] border border-[#738564]/40">
+                      Mode Sandbox
+                    </span>
+                  )}
+                </div>
+
                 <div className="flex items-baseline justify-between gap-3 mt-3 pb-4 border-b border-white/[0.08]">
                   <div>
                     <div className="font-display font-bold text-xl text-[#F6F4EF]">
@@ -252,21 +422,24 @@ export default function Commande() {
                         : `${(selectedPlanData as (typeof RESELLER_PLANS)[number]).credits} codes revendeur`}
                     </div>
                   </div>
-                  {planType === "client" && (
-                    <div className="font-display font-bold text-3xl text-[#F6F4EF] tabular-nums">
-                      {(selectedPlanData as (typeof CLIENT_PLANS)[number]).priceLabel}
-                    </div>
-                  )}
+                  <div className="font-display font-bold text-3xl text-[#F6F4EF] tabular-nums">
+                    {payablePlan
+                      ? payablePlan.priceLabel
+                      : (selectedPlanData as (typeof CLIENT_PLANS)[number])
+                          .priceLabel}
+                  </div>
                 </div>
 
                 <div className="py-4 space-y-2.5 text-xs text-[#F6F4EF]/65 border-b border-white/[0.08] mb-5">
                   <div className="flex items-center gap-2">
-                    <FiCheck className="w-4 h-4 text-[#C8AA6E] shrink-0" />
-                    <span>Activation rapide en quelques minutes</span>
+                    <FiLock className="w-4 h-4 text-[#8A9E79] shrink-0" />
+                    <span>
+                      Paiement sécurisé via CinetPay (Mobile Money &amp; Carte)
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <FiShield className="w-4 h-4 text-[#C8AA6E] shrink-0" />
-                    <span>Mobile Money, carte bancaire ou crypto</span>
+                    <FiCheck className="w-4 h-4 text-[#C8AA6E] shrink-0" />
+                    <span>Activation rapide dès confirmation du règlement</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <FiMonitor className="w-4 h-4 text-[#C8AA6E] shrink-0" />
@@ -274,27 +447,88 @@ export default function Commande() {
                   </div>
                 </div>
 
-                <a
-                  href={getWhatsAppLink()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-gold w-full py-4 px-5 rounded-xl text-sm shadow-[0_6px_24px_rgba(200,170,110,0.24)] mb-3"
-                >
-                  <FiMessageCircle className="w-4 h-4" />
-                  Confirmer sur WhatsApp
-                  <FiArrowRight className="w-4 h-4" />
-                </a>
+                {formError && (
+                  <div
+                    role="alert"
+                    className="mb-4 p-3.5 rounded-xl bg-red-500/10 border border-red-400/25 text-red-200 text-xs flex items-start gap-2.5"
+                  >
+                    <FiAlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-300" />
+                    <span>{formError}</span>
+                  </div>
+                )}
+
+                {isOnlinePayable ? (
+                  <>
+                    <button
+                      type="submit"
+                      disabled={initiatePayment.isPending || !onlineEnabled}
+                      className="btn-gold w-full py-4 px-5 rounded-xl text-sm shadow-[0_6px_24px_rgba(200,170,110,0.22)] mb-3 disabled:opacity-55 disabled:cursor-not-allowed"
+                    >
+                      {initiatePayment.isPending ? (
+                        <>
+                          <FiLoader className="w-4 h-4 animate-spin" />
+                          Connexion à CinetPay…
+                        </>
+                      ) : (
+                        <>
+                          <FiCreditCard className="w-4 h-4" />
+                          Payer en ligne · {payablePlan?.priceLabel}
+                          <FiArrowRight className="w-4 h-4" />
+                        </>
+                      )}
+                    </button>
+
+                    {!onlineEnabled && (
+                      <p className="text-[11px] text-[#C8AA6E]/80 text-center mb-3">
+                        Passerelle en ligne en cours de finalisation — utilisez
+                        WhatsApp ci-dessous.
+                      </p>
+                    )}
+
+                    <a
+                      href={getWhatsAppLink()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-obsidian w-full py-3.5 px-5 rounded-xl text-sm mb-3"
+                    >
+                      <FiMessageCircle className="w-4 h-4 text-[#8A9E79]" />
+                      Ou commander sur WhatsApp
+                    </a>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-xs text-[#F6F4EF]/60 mb-3">
+                      L’essai gratuit 24h est activé directement avec notre
+                      équipe sur WhatsApp.
+                    </p>
+                    <a
+                      href={getWhatsAppLink()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-gold w-full py-4 px-5 rounded-xl text-sm shadow-[0_6px_24px_rgba(200,170,110,0.22)] mb-3"
+                    >
+                      <FiMessageCircle className="w-4 h-4" />
+                      Demander mon essai 24h sur WhatsApp
+                      <FiArrowRight className="w-4 h-4" />
+                    </a>
+                  </>
+                )}
+
+                <div className="flex items-center justify-center gap-2 text-[11px] text-[#F6F4EF]/45 mb-2">
+                  <FiShield className="w-3.5 h-3.5 text-[#8A9E79]" />
+                  <span>M-Pesa · Airtel Money · Orange Money · Visa · Mastercard</span>
+                </div>
 
                 <Link
                   to="/paiement"
-                  className="w-full py-2.5 text-xs text-[#F6F4EF]/60 hover:text-[#C8AA6E] transition-colors flex items-center justify-center gap-1.5"
+                  className="w-full py-2 text-xs text-[#F6F4EF]/60 hover:text-[#C8AA6E] transition-colors flex items-center justify-center gap-1.5"
                 >
                   <FiCreditCard className="w-3.5 h-3.5" />
                   Voir tous les moyens de paiement acceptés
                 </Link>
               </div>
             </div>
-          </div>
+          </form>
         </div>
       </section>
     </div>

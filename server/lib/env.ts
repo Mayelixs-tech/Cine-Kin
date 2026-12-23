@@ -47,6 +47,10 @@ export type ResolvedEnv = {
   sessionSecret: string;
   encryptionKey: string;
   adminPassword: string;
+  cinetpayApiKey: string;
+  cinetpayApiPassword: string;
+  cinetpayBaseUrl: string;
+  cinetpayCurrency: "USD" | "CDF" | "XOF" | "XAF" | "GNF";
 };
 
 export function resolveEnv(
@@ -120,6 +124,25 @@ export function resolveEnv(
     sessionSecret: sessionSigningSecret,
     encryptionKey: dataEncryptionKey,
     adminPassword: readVar("ADMIN_PASSWORD", override) ?? "",
+    cinetpayApiKey: readVar("CINETPAY_API_KEY", override)?.trim() ?? "",
+    cinetpayApiPassword:
+      readVar("CINETPAY_API_PASSWORD", override)?.trim() ?? "",
+    cinetpayBaseUrl: readVar("CINETPAY_BASE_URL", override)?.trim() ?? "",
+    cinetpayCurrency: (() => {
+      const raw = (
+        readVar("CINETPAY_CURRENCY", override)?.trim() || "USD"
+      ).toUpperCase();
+      if (
+        raw === "USD" ||
+        raw === "CDF" ||
+        raw === "XOF" ||
+        raw === "XAF" ||
+        raw === "GNF"
+      ) {
+        return raw;
+      }
+      throw new Error("CINETPAY_CURRENCY must be one of USD, CDF, XOF, XAF, GNF");
+    })(),
   };
 }
 
@@ -148,4 +171,27 @@ export function isKimiOAuthConfigured(): boolean {
       current.kimiOpenUrl &&
       (!current.isProduction || current.appBaseUrl)
   );
+}
+
+export function isCinetPayConfigured(
+  override?: Record<string, string | undefined>
+): boolean {
+  const current = resolveEnv(override);
+  return Boolean(current.cinetpayApiKey && current.cinetpayApiPassword);
+}
+
+export function getCinetPayMode(
+  override?: Record<string, string | undefined>
+): "sandbox" | "production" | "disabled" {
+  const current = resolveEnv(override);
+  if (!current.cinetpayApiKey || !current.cinetpayApiPassword) {
+    return "disabled";
+  }
+  if (
+    current.cinetpayApiKey.startsWith("sk_test_") ||
+    current.cinetpayBaseUrl.includes("api.cinetpay.net")
+  ) {
+    return "sandbox";
+  }
+  return "production";
 }

@@ -4,6 +4,7 @@ const SENSITIVE_PUBLIC_PROCEDURES = new Set([
   "reseller.login",
   "app.registerDevice",
   "newsletter.subscribe",
+  "payments.initiate",
 ]);
 
 function asUrl(input: string | URL): URL {

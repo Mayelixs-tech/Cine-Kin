@@ -283,3 +283,59 @@ export const newsletterSubscribers = sqliteTable("newsletter_subscribers", {
 export type NewsletterSubscriber = typeof newsletterSubscribers.$inferSelect;
 export type InsertNewsletterSubscriber =
   typeof newsletterSubscribers.$inferInsert;
+
+// Online payment transactions (CinetPay API Direct v1).
+export const payments = sqliteTable(
+  "payments",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    orderId: integer("order_id").notNull(),
+    provider: text("provider", { enum: ["cinetpay"] })
+      .default("cinetpay")
+      .notNull(),
+    // Globally unique merchant reference sent to CinetPay (<= 30 chars).
+    merchantTransactionId: text("merchant_transaction_id").notNull().unique(),
+    // Provider's canonical transaction_id returned at init / status check.
+    providerTransactionId: text("provider_transaction_id"),
+    // Opaque payment token returned by CinetPay.
+    paymentToken: text("payment_token"),
+    // Per-transaction notify_token verified timing-safe on webhook receipt.
+    notifyToken: text("notify_token"),
+    // Hosted checkout URL returned by CinetPay.
+    paymentUrl: text("payment_url"),
+    // Authoritative integer amount computed server-side from the plan catalog.
+    amount: integer("amount").notNull(),
+    currency: text("currency").default("USD").notNull(),
+    status: text("status", {
+      enum: [
+        "initiated",
+        "pending",
+        "accepted",
+        "refused",
+        "expired",
+        "cancelled",
+      ],
+    })
+      .default("initiated")
+      .notNull(),
+    providerStatus: text("provider_status"),
+    providerCode: integer("provider_code"),
+    paidAt: integer("paid_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date())
+      .$onUpdate(() => new Date()),
+  },
+  table => [
+    index("payments_order_id_idx").on(table.orderId),
+    index("payments_provider_tx_idx").on(table.providerTransactionId),
+    index("payments_status_idx").on(table.status),
+  ]
+);
+
+export type Payment = typeof payments.$inferSelect;
+export type InsertPayment = typeof payments.$inferInsert;
+

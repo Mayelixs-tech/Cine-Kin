@@ -8,6 +8,13 @@
       "when": 1797971921431,
       "tag": "0000_initial_d1",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798011412585,
+      "tag": "0001_cinetpay_payments",
+      "breakpoints": true
     }
   ]
 }
