@@ -218,7 +218,7 @@ export default function ThankYou() {
                   <div className="flex items-center justify-between gap-4">
                     <dt className="text-white/55">Montant</dt>
                     <dd className="text-white font-semibold tabular-nums">
-                      {payment.amount} {payment.currency}
+                      {payment.amount.toLocaleString("fr-FR")} {payment.currency}
                     </dd>
                   </div>
                 </dl>

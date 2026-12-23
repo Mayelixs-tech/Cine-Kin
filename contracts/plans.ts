@@ -99,6 +99,43 @@ export const PAYABLE_PLANS: readonly PayablePlan[] = [
   },
 ] as const;
 
+export const DEFAULT_USD_TO_CDF_RATE = 2400;
+export const CINETPAY_MIN_AMOUNT = 100;
+
+export interface ResolvedCheckoutCharge {
+  amount: number;
+  currency: "USD" | "CDF";
+  convertedFromUsd: boolean;
+  rateUsed: number | null;
+}
+
+/**
+ * Computes the exact integer amount and currency to charge on CinetPay API v1.
+ * CinetPay enforces `amount >= 100` in every currency; plans under $100 are
+ * automatically settled in CDF using the configured USD→CDF rate, while plans
+ * >= $100 stay in USD (keeping high-value reseller packs well under CinetPay's
+ * 2,500,000 ceiling).
+ */
+export function resolveCheckoutCharge(
+  plan: PayablePlan,
+  usdToCdfRate = DEFAULT_USD_TO_CDF_RATE
+): ResolvedCheckoutCharge {
+  if (plan.priceUsd < CINETPAY_MIN_AMOUNT) {
+    return {
+      amount: Math.round(plan.priceUsd * usdToCdfRate),
+      currency: "CDF",
+      convertedFromUsd: true,
+      rateUsed: usdToCdfRate,
+    };
+  }
+  return {
+    amount: plan.priceUsd,
+    currency: "USD",
+    convertedFromUsd: false,
+    rateUsed: null,
+  };
+}
+
 export function findPayablePlan(
   type: PayablePlanType,
   planId: string

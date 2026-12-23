@@ -150,7 +150,7 @@ describe("payments router & CinetPay webhook flow", () => {
     };
   });
 
-  it("initiates a client plan payment using authoritative server pricing", async () => {
+  it("initiates a client plan under $100 in CDF using authoritative server rate (2400 CDF/$)", async () => {
     const router = createPaymentsRouter(() => mockClient);
     const caller = createCallerFactory(router)(makeCtx());
 
@@ -163,8 +163,8 @@ describe("payments router & CinetPay webhook flow", () => {
       phone: "0830240073",
     });
 
-    expect(result.amount).toBe(70);
-    expect(result.currency).toBe("USD");
+    expect(result.amount).toBe(168_000);
+    expect(result.currency).toBe("CDF");
     expect(result.paymentUrl).toBe(
       "https://secure.cinetpay.net/checkout/pt_mock_token"
     );
@@ -181,14 +181,14 @@ describe("payments router & CinetPay webhook flow", () => {
 
     expect(shared.payments).toHaveLength(1);
     expect(shared.payments[0]).toMatchObject({
-      amount: 70,
-      currency: "USD",
+      amount: 168_000,
+      currency: "CDF",
       notifyToken: "nt_super_secret_token",
       status: "pending",
     });
   });
 
-  it("initiates a reseller pack payment and rejects the free trial plan", async () => {
+  it("initiates a reseller pack (>= $100) in USD and rejects the free trial plan", async () => {
     const router = createPaymentsRouter(() => mockClient);
     const caller = createCallerFactory(router)(makeCtx());
 
@@ -201,6 +201,7 @@ describe("payments router & CinetPay webhook flow", () => {
       phone: "+243810000001",
     });
     expect(resellerRes.amount).toBe(449);
+    expect(resellerRes.currency).toBe("USD");
 
     await expect(
       caller.initiate({
@@ -286,8 +287,8 @@ describe("payments router & CinetPay webhook flow", () => {
     expect(receipt).toMatchObject({
       transactionId: initiated.merchantTransactionId,
       status: "accepted",
-      amount: 25,
-      currency: "USD",
+      amount: 60_000,
+      currency: "CDF",
       planName: "3 mois",
       customerFirstName: "Aline",
     });
