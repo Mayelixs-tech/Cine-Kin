@@ -31,18 +31,18 @@ export default function PaymentView({ mac }: { mac?: string }) {
               onClick={() => setSelected(l.id)}
               className={`rounded-2xl border p-6 text-left transition-colors ${
                 active
-                  ? "border-[#E5A93C] bg-[#E5A93C]/12"
+                  ? "border-[#C8AA6E] bg-[#738564]/15"
                   : "border-white/[0.08] bg-white/[0.02] hover:border-white/20"
               }`}
             >
               <div className="flex items-baseline justify-between">
                 <span className="font-display text-lg font-semibold text-white">{l.label}</span>
-                <span className="font-display text-2xl font-bold text-[#E5A93C]">{l.price}</span>
+                <span className="font-display text-2xl font-bold text-[#C8AA6E]">{l.price}</span>
               </div>
               <ul className="mt-4 space-y-2">
                 {l.perks.map((p) => (
                   <li key={p} className="flex items-center gap-2 text-sm text-white/60">
-                    <Check className="h-4 w-4 text-[#E5A93C]" />
+                    <Check className="h-4 w-4 text-[#C8AA6E]" />
                     {p}
                   </li>
                 ))}
@@ -85,7 +85,7 @@ export default function PaymentView({ mac }: { mac?: string }) {
             href={waLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-[#08080A] transition-opacity hover:opacity-90"
+            className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-[#0A0B0D] transition-opacity hover:opacity-90"
           >
             <MessageCircle className="h-4 w-4" />
             Contacter le support WhatsApp

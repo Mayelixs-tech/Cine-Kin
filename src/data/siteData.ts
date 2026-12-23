@@ -501,6 +501,8 @@ export const NAV_LINKS = [
   { name: "Revendeurs", path: "/revendeurs" },
   { name: "Tutoriels", path: "/tutoriels" },
   { name: "Contact", path: "/contact" },
+  { name: "Gérer les playlists", path: "/espace-client" },
+  { name: "Connexion", path: "/revendeur" },
 ] as const;
 
 // Pays pour le formulaire

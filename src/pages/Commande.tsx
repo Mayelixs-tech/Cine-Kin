@@ -63,7 +63,7 @@ export default function Commande() {
   };
 
   return (
-    <div className="min-h-screen bg-[#08080A] pb-24">
+    <div className="min-h-screen bg-[#0A0B0D] pb-24">
       <SEO
         title="Commander - Abonnement IPTV Premium"
         description="Commandez votre abonnement IPTV Ciné Kin Premium en quelques secondes. Activation rapide, support 7j/7."
@@ -75,16 +75,16 @@ export default function Commande() {
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "radial-gradient(ellipse at 50% 0%, rgba(229,169,60,0.08) 0%, transparent 55%)",
+              "radial-gradient(ellipse at 50% 0%, rgba(200,170,110,0.08) 0%, transparent 55%)",
           }}
         />
         <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-8 text-center">
           <ScrollReveal>
-            <p className="text-[#E5A93C] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
+            <p className="text-[#C8AA6E] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
               Commande rapide
             </p>
             <h1 className="font-display font-bold text-4xl sm:text-5xl text-[#F6F4EF] mb-3 tracking-[-0.03em]">
-              Finalisez votre <span className="text-[#E5A93C]">abonnement</span>
+              Finalisez votre <span className="text-[#C8AA6E]">abonnement</span>
             </h1>
             <p className="text-[#F6F4EF]/65 text-base max-w-lg mx-auto">
               Sélectionnez votre formule puis confirmez sur WhatsApp. Réponse et activation en quelques minutes.
@@ -97,13 +97,13 @@ export default function Commande() {
         <div className="max-w-5xl mx-auto px-6 sm:px-8">
           {/* Profile Toggle */}
           <div className="flex justify-center mb-8">
-            <div className="inline-flex bg-[#131318] rounded-full p-1 border border-white/[0.08]">
+            <div className="inline-flex bg-[#14161A] rounded-full p-1 border border-white/[0.08]">
               <button
                 type="button"
                 onClick={() => switchType("client")}
                 className={`px-6 py-2.5 rounded-full text-sm font-medium transition-all ${
                   planType === "client"
-                    ? "bg-[#E5A93C] text-[#08080A] font-semibold"
+                    ? "bg-white text-[#0A0B0D] font-semibold"
                     : "text-[#F6F4EF]/65 hover:text-[#F6F4EF]"
                 }`}
               >
@@ -114,7 +114,7 @@ export default function Commande() {
                 onClick={() => switchType("reseller")}
                 className={`px-6 py-2.5 rounded-full text-sm font-medium transition-all ${
                   planType === "reseller"
-                    ? "bg-[#E5A93C] text-[#08080A] font-semibold"
+                    ? "bg-white text-[#0A0B0D] font-semibold"
                     : "text-[#F6F4EF]/65 hover:text-[#F6F4EF]"
                 }`}
               >
@@ -141,8 +141,8 @@ export default function Commande() {
                         aria-pressed={isSelected}
                         className={`relative rounded-xl p-4 text-left border transition-all duration-200 ${
                           isSelected
-                            ? "border-[#E5A93C] bg-[#E5A93C]/[0.10] shadow-[0_0_0_1px_rgba(229,169,60,0.25)]"
-                            : "border-white/[0.07] bg-[#131318] hover:border-white/[0.16]"
+                            ? "border-[#C8AA6E] bg-[#738564]/[0.15] shadow-[0_0_0_1px_rgba(200,170,110,0.25)]"
+                            : "border-white/[0.07] bg-[#14161A] hover:border-white/[0.16]"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -152,7 +152,7 @@ export default function Commande() {
                                 {plan.name}
                               </h3>
                               {plan.popular && (
-                                <span className="px-2 py-0.5 rounded bg-[#E5A93C] text-[9px] font-bold text-[#08080A] uppercase tracking-wider">
+                                <span className="px-2 py-0.5 rounded bg-[#C8AA6E] text-[9px] font-bold text-[#0A0B0D] uppercase tracking-wider">
                                   Populaire
                                 </span>
                               )}
@@ -163,7 +163,7 @@ export default function Commande() {
                                 {(plan as (typeof CLIENT_PLANS)[number]).screensLabel}
                               </div>
                             ) : (
-                              <div className="text-[#E5A93C] text-xs font-medium mt-1">
+                              <div className="text-[#C8AA6E] text-xs font-medium mt-1">
                                 {(plan as (typeof RESELLER_PLANS)[number]).credits} codes inclus
                               </div>
                             )}
@@ -175,8 +175,8 @@ export default function Commande() {
                               </div>
                             )}
                             {isSelected && (
-                              <span className="inline-flex mt-1 w-5 h-5 rounded-full bg-[#E5A93C] items-center justify-center">
-                                <FiCheck className="w-3 h-3 text-[#08080A]" />
+                              <span className="inline-flex mt-1 w-5 h-5 rounded-full bg-[#C8AA6E] items-center justify-center">
+                                <FiCheck className="w-3 h-3 text-[#0A0B0D]" />
                               </span>
                             )}
                           </div>
@@ -198,7 +198,7 @@ export default function Commande() {
                       htmlFor="order-name"
                       className="flex items-center gap-2 text-xs font-medium text-[#F6F4EF]/70 mb-2"
                     >
-                      <FiUser className="w-3.5 h-3.5 text-[#E5A93C]" />
+                      <FiUser className="w-3.5 h-3.5 text-[#C8AA6E]" />
                       Votre nom
                     </label>
                     <input
@@ -208,7 +208,7 @@ export default function Commande() {
                       onChange={(e) =>
                         setFormData((prev) => ({ ...prev, name: e.target.value }))
                       }
-                      className="w-full px-4 py-3 bg-[#08080A] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/30 focus:outline-none focus:border-[#E5A93C] transition-colors text-sm"
+                      className="w-full px-4 py-3 bg-[#0A0B0D] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/30 focus:outline-none focus:border-[#C8AA6E] transition-colors text-sm"
                       placeholder="Prénom ou nom"
                     />
                   </div>
@@ -217,7 +217,7 @@ export default function Commande() {
                       htmlFor="order-phone"
                       className="flex items-center gap-2 text-xs font-medium text-[#F6F4EF]/70 mb-2"
                     >
-                      <FiSmartphone className="w-3.5 h-3.5 text-[#E5A93C]" />
+                      <FiSmartphone className="w-3.5 h-3.5 text-[#C8AA6E]" />
                       Numéro WhatsApp
                     </label>
                     <input
@@ -227,7 +227,7 @@ export default function Commande() {
                       onChange={(e) =>
                         setFormData((prev) => ({ ...prev, phone: e.target.value }))
                       }
-                      className="w-full px-4 py-3 bg-[#08080A] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/30 focus:outline-none focus:border-[#E5A93C] transition-colors text-sm"
+                      className="w-full px-4 py-3 bg-[#0A0B0D] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/30 focus:outline-none focus:border-[#C8AA6E] transition-colors text-sm"
                       placeholder="+243 ..."
                     />
                   </div>
@@ -237,8 +237,8 @@ export default function Commande() {
 
             {/* Right column: Sticky Order Summary (ready for online payment integration) */}
             <div className="lg:col-span-5 lg:sticky lg:top-24">
-              <div className="cine-card rounded-2xl p-6 border-t-2 border-t-[#E5A93C]/70">
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E5A93C]">
+              <div className="cine-card rounded-2xl p-6 border-t-2 border-t-[#C8AA6E]/70">
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C8AA6E]">
                   Récapitulatif
                 </span>
                 <div className="flex items-baseline justify-between gap-3 mt-3 pb-4 border-b border-white/[0.08]">
@@ -261,15 +261,15 @@ export default function Commande() {
 
                 <div className="py-4 space-y-2.5 text-xs text-[#F6F4EF]/65 border-b border-white/[0.08] mb-5">
                   <div className="flex items-center gap-2">
-                    <FiCheck className="w-4 h-4 text-[#E5A93C] shrink-0" />
+                    <FiCheck className="w-4 h-4 text-[#C8AA6E] shrink-0" />
                     <span>Activation rapide en quelques minutes</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <FiShield className="w-4 h-4 text-[#E5A93C] shrink-0" />
+                    <FiShield className="w-4 h-4 text-[#C8AA6E] shrink-0" />
                     <span>Mobile Money, carte bancaire ou crypto</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <FiMonitor className="w-4 h-4 text-[#E5A93C] shrink-0" />
+                    <FiMonitor className="w-4 h-4 text-[#C8AA6E] shrink-0" />
                     <span>Compatible Smart TV, Android, iOS, PC</span>
                   </div>
                 </div>
@@ -278,7 +278,7 @@ export default function Commande() {
                   href={getWhatsAppLink()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-gold w-full py-4 px-5 rounded-xl text-sm shadow-[0_6px_24px_rgba(229,169,60,0.24)] mb-3"
+                  className="btn-gold w-full py-4 px-5 rounded-xl text-sm shadow-[0_6px_24px_rgba(200,170,110,0.24)] mb-3"
                 >
                   <FiMessageCircle className="w-4 h-4" />
                   Confirmer sur WhatsApp
@@ -287,7 +287,7 @@ export default function Commande() {
 
                 <Link
                   to="/paiement"
-                  className="w-full py-2.5 text-xs text-[#F6F4EF]/60 hover:text-[#E5A93C] transition-colors flex items-center justify-center gap-1.5"
+                  className="w-full py-2.5 text-xs text-[#F6F4EF]/60 hover:text-[#C8AA6E] transition-colors flex items-center justify-center gap-1.5"
                 >
                   <FiCreditCard className="w-3.5 h-3.5" />
                   Voir tous les moyens de paiement acceptés

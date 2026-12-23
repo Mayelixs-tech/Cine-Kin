@@ -9,8 +9,6 @@ html {
   color-scheme: dark;
 }
 
-/* Accessibility: honor the OS "reduce motion" setting for CSS-driven
-   animations/transitions (Framer Motion is handled in JS). */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -39,38 +37,39 @@ iframe[src*="kimi"] {
 
 @layer base {
   :root {
-    /* Cinéma Obsidian & Or chaud — Apple TV+ / Canal+ Premium palette */
-    --background: 240 12% 3.5%;        /* #08080A deep cinema obsidian */
-    --foreground: 40 25% 95%;          /* #F6F4EF warm ivory */
-    --card: 240 11% 8%;                /* #131318 smoked obsidian */
-    --card-foreground: 40 25% 95%;
-    --popover: 240 11% 9%;
-    --popover-foreground: 40 25% 95%;
-    --primary: 39 77% 57%;             /* #E5A93C cinema warm gold */
-    --primary-foreground: 240 15% 5%;  /* #0B0B0F crisp obsidian text on gold */
-    --secondary: 240 9% 14%;           /* #202027 elevated dark control */
-    --secondary-foreground: 40 20% 92%;
-    --muted: 240 8% 13%;
-    --muted-foreground: 36 8% 62%;     /* #A4A096 warm stone gray */
-    --accent: 39 77% 57%;
-    --accent-foreground: 240 15% 5%;
-    --destructive: 0 76% 58%;
-    --destructive-foreground: 40 25% 96%;
-    --border: 240 8% 17%;              /* subtle warm-charcoal hairline */
-    --input: 240 9% 17%;
-    --ring: 39 77% 57%;
+    /* Blanc dominant · Or champagne discret (#C8AA6E) · Olive raffiné (#738564) */
+    --background: 220 13% 4.5%;        /* #0A0B0D deep charcoal */
+    --foreground: 60 9% 96%;           /* #F5F5F3 crisp warm white */
+    --card: 220 12% 9%;                /* #14161A elevated dark surface */
+    --card-foreground: 60 9% 96%;
+    --popover: 220 12% 10%;
+    --popover-foreground: 60 9% 96%;
+    --primary: 0 0% 100%;              /* #FFFFFF pure white CTA */
+    --primary-foreground: 220 13% 5%;  /* #0A0B0D crisp dark text */
+    --secondary: 220 10% 15%;
+    --secondary-foreground: 60 9% 94%;
+    --muted: 220 9% 14%;
+    --muted-foreground: 45 5% 63%;     /* warm neutral stone */
+    --accent: 92 14% 46%;              /* #738564 refined olive */
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 74% 58%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 10% 18%;
+    --input: 220 10% 18%;
+    --ring: 40 44% 61%;                /* #C8AA6E subtle champagne ring */
     --radius: 0.75rem;
-    --gold: 39 77% 57%;
+    --gold: 40 44% 61%;                /* #C8AA6E muted champagne gold */
+    --olive: 92 14% 46%;               /* #738564 refined olive */
 
-    /* Unified sidebar tokens (Admin, Reseller, Client portals) */
-    --sidebar: 240 14% 5%;             /* #0B0B0F obsidian rail */
-    --sidebar-foreground: 40 14% 84%;
-    --sidebar-primary: 39 77% 57%;     /* #E5A93C gold active item */
-    --sidebar-primary-foreground: 240 15% 5%;
-    --sidebar-accent: 39 38% 14%;
-    --sidebar-accent-foreground: 40 25% 95%;
-    --sidebar-border: 240 9% 14%;
-    --sidebar-ring: 39 77% 57%;
+    /* Unified portal sidebar tokens */
+    --sidebar: 220 14% 6%;
+    --sidebar-foreground: 60 6% 86%;
+    --sidebar-primary: 0 0% 100%;
+    --sidebar-primary-foreground: 220 13% 5%;
+    --sidebar-accent: 92 15% 18%;
+    --sidebar-accent-foreground: 60 9% 96%;
+    --sidebar-border: 220 10% 15%;
+    --sidebar-ring: 40 44% 61%;
   }
 
   * {
@@ -78,7 +77,7 @@ iframe[src*="kimi"] {
   }
 
   body {
-    @apply bg-[#08080A] text-[#F6F4EF] antialiased;
+    @apply bg-[#0A0B0D] text-[#F5F5F3] antialiased;
     font-family: 'Inter', system-ui, sans-serif;
   }
 
@@ -88,11 +87,11 @@ iframe[src*="kimi"] {
 }
 
 @layer components {
-  /* Elevated smoked-obsidian cinema surface with crisp top specular hairline */
+  /* Elevated dark cinema surface with subtle white top highlight */
   .cine-card {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.012) 100%), #111116;
-    border: 1px solid rgba(255, 255, 255, 0.075);
-    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%), #14161A;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.045);
   }
 
   .cine-card-hover {
@@ -100,22 +99,26 @@ iframe[src*="kimi"] {
   }
 
   .cine-card-hover:hover {
-    border-color: rgba(229, 169, 60, 0.32);
+    border-color: rgba(200, 170, 110, 0.28);
     transform: translateY(-2px);
-    box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(229, 169, 60, 0.1);
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.68);
   }
 
-  /* High-contrast warm gold primary button */
+  /* Primary CTA: Crisp pure white with dark obsidian text — restrained & luxurious */
   .btn-gold {
-    @apply inline-flex items-center justify-center gap-2 font-semibold text-[#08080A] bg-[#E5A93C] hover:bg-[#F2C265] active:bg-[#D49526] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5A93C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08080A];
+    @apply inline-flex items-center justify-center gap-2 font-semibold text-[#0A0B0D] bg-white hover:bg-[#ECECE8] active:bg-[#DFDFDA] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8AA6E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0B0D];
   }
 
-  /* Subtle smoked glass secondary button */
+  /* Signature olive CTA for secondary emphasis */
+  .btn-olive {
+    @apply inline-flex items-center justify-center gap-2 font-semibold text-white bg-[#687959] hover:bg-[#768966] active:bg-[#5B6B4D] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8A9E79] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0B0D];
+  }
+
+  /* Smoked glass secondary button */
   .btn-obsidian {
-    @apply inline-flex items-center justify-center gap-2 font-medium text-[#F6F4EF] bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.12] hover:border-[#E5A93C]/40 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5A93C];
+    @apply inline-flex items-center justify-center gap-2 font-medium text-[#F5F5F3] bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.12] hover:border-[#C8AA6E]/35 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8AA6E];
   }
 
-  /* Subtle film grain texture for cinema sections */
   .cinema-grain {
     position: relative;
   }
@@ -123,7 +126,7 @@ iframe[src*="kimi"] {
     content: '';
     position: absolute;
     inset: 0;
-    opacity: 0.028;
+    opacity: 0.025;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     pointer-events: none;
   }
@@ -135,10 +138,10 @@ iframe[src*="kimi"] {
   }
   .divider-gold {
     height: 1px;
-    background: linear-gradient(90deg, transparent 0%, rgba(229, 169, 60, 0.22) 50%, transparent 100%);
+    background: linear-gradient(90deg, transparent 0%, rgba(200, 170, 110, 0.22) 50%, transparent 100%);
   }
   .glass-card {
-    background: rgba(19, 19, 24, 0.78);
+    background: rgba(20, 22, 26, 0.82);
     backdrop-filter: blur(20px);
     border: 1px solid rgba(255, 255, 255, 0.08);
   }
@@ -150,17 +153,17 @@ iframe[src*="kimi"] {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #08080A;
+  background: #0A0B0D;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(229, 169, 60, 0.25);
+  background: rgba(138, 158, 121, 0.28);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(229, 169, 60, 0.45);
+  background: rgba(200, 170, 110, 0.45);
 }
 
 ::selection {
-  background: rgba(229, 169, 60, 0.28);
-  color: #F6F4EF;
+  background: rgba(115, 133, 100, 0.32);
+  color: #FFFFFF;
 }

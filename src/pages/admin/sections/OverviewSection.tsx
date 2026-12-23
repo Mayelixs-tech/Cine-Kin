@@ -113,7 +113,7 @@ export default function OverviewSection() {
                           className={
                             a.activatedByType === "admin"
                               ? "border-blue-500/30 bg-blue-500/10 text-blue-400"
-                              : "border-[#E5A93C]/30 bg-[#E5A93C]/10 text-[#E5A93C]"
+                              : "border-[#C8AA6E]/30 bg-[#738564]/14 text-[#C8AA6E]"
                           }
                         >
                           {a.activatedByType === "admin" ? "Admin" : "Revendeur"}

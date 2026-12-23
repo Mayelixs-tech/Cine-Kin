@@ -14,7 +14,7 @@ export default function Logo({ className = "", size = 36, variant = "full" }: Lo
         alt="Ciné Kin Premium"
         width={s}
         height={s}
-        className={`rounded-xl object-cover ring-1 ring-[#E5A93C]/30 ${className}`}
+        className={`rounded-xl object-cover ring-1 ring-[#C8AA6E]/30 ${className}`}
         style={{ width: s, height: s }}
       />
     );
@@ -27,7 +27,7 @@ export default function Logo({ className = "", size = 36, variant = "full" }: Lo
         alt=""
         width={s}
         height={s}
-        className="rounded-xl object-cover ring-1 ring-[#E5A93C]/30 shadow-sm"
+        className="rounded-xl object-cover ring-1 ring-[#C8AA6E]/25 shadow-sm"
         style={{ width: s, height: s }}
       />
       <span
@@ -37,8 +37,8 @@ export default function Logo({ className = "", size = 36, variant = "full" }: Lo
           lineHeight: 1,
         }}
       >
-        <span className="text-[#F6F4EF]">Ciné Kin</span>
-        <span className="text-[#E5A93C] font-semibold">Premium</span>
+        <span className="text-white">Ciné Kin</span>
+        <span className="text-[#C8AA6E] font-medium">Premium</span>
       </span>
     </div>
   );

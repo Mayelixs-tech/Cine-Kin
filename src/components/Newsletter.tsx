@@ -35,7 +35,7 @@ export default function Newsletter() {
   };
 
   return (
-    <section className="relative py-20 bg-[#0E0E12] border-t border-white/[0.06]">
+    <section className="relative py-20 bg-[#101215] border-t border-white/[0.06]">
       <div className="max-w-4xl mx-auto px-6 sm:px-8">
         <ScrollReveal>
           <div className="cine-card rounded-2xl p-8 sm:p-12 text-center relative overflow-hidden">
@@ -43,12 +43,12 @@ export default function Newsletter() {
               className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-48 w-96"
               style={{
                 background:
-                  "radial-gradient(ellipse, rgba(229,169,60,0.12) 0%, transparent 70%)",
+                  "radial-gradient(ellipse, rgba(200,170,110,0.12) 0%, transparent 70%)",
               }}
             />
 
             <div className="relative z-10">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#E5A93C] mb-3">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#C8AA6E] mb-3">
                 <FiMail className="w-3.5 h-3.5" />
                 <span>Newsletter Ciné Kin</span>
               </div>
@@ -80,7 +80,7 @@ export default function Newsletter() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="votre@email.com"
                     disabled={subscribe.isPending}
-                    className="flex-1 px-4 py-3.5 bg-[#08080A] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/35 focus:outline-none focus:border-[#E5A93C] transition-colors text-sm disabled:opacity-60"
+                    className="flex-1 px-4 py-3.5 bg-[#0A0B0D] border border-white/[0.12] rounded-xl text-[#F6F4EF] placeholder-[#F6F4EF]/35 focus:outline-none focus:border-[#C8AA6E] transition-colors text-sm disabled:opacity-60"
                   />
                   <button
                     type="submit"

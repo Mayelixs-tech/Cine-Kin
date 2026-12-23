@@ -21,7 +21,7 @@ const iconMap: Record<string, React.ElementType> = {
 
 export default function Paiement() {
   return (
-    <div className="min-h-screen bg-[#08080A] pb-24">
+    <div className="min-h-screen bg-[#0A0B0D] pb-24">
       <SEO
         title="Moyens de paiement"
         description="Découvrez les moyens de paiement acceptés par Ciné Kin Premium : Mobile Money, carte bancaire et crypto."
@@ -33,20 +33,20 @@ export default function Paiement() {
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "radial-gradient(ellipse at 50% 0%, rgba(229,169,60,0.08) 0%, transparent 55%)",
+              "radial-gradient(ellipse at 50% 0%, rgba(200,170,110,0.08) 0%, transparent 55%)",
           }}
         />
         <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-8 text-center">
           <ScrollReveal>
             <Link
               to="/commande"
-              className="inline-flex items-center gap-2 text-[#F6F4EF]/60 hover:text-[#E5A93C] transition-colors text-sm mb-6"
+              className="inline-flex items-center gap-2 text-[#F6F4EF]/60 hover:text-[#C8AA6E] transition-colors text-sm mb-6"
             >
               <FiArrowLeft className="w-4 h-4" />
               Retour à la commande
             </Link>
             <h1 className="font-display font-bold text-4xl sm:text-5xl text-[#F6F4EF] mb-4 tracking-[-0.03em]">
-              Moyens de <span className="text-[#E5A93C]">paiement</span>
+              Moyens de <span className="text-[#C8AA6E]">paiement</span>
             </h1>
             <p className="text-[#F6F4EF]/65 text-base sm:text-lg max-w-2xl mx-auto">
               Réglez facilement en Mobile Money, par carte bancaire ou en crypto-monnaie.
@@ -58,10 +58,10 @@ export default function Paiement() {
       <section className="relative">
         <div className="max-w-5xl mx-auto px-6 sm:px-8">
           <ScrollReveal>
-            <div className="rounded-2xl p-6 border border-[#E5A93C]/25 bg-[#E5A93C]/[0.06] mb-10">
+            <div className="rounded-2xl p-6 border border-[#C8AA6E]/25 bg-[#738564]/[0.10] mb-10">
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-[#E5A93C]/15 flex items-center justify-center shrink-0">
-                  <FiInfo className="w-5 h-5 text-[#E5A93C]" />
+                <div className="w-10 h-10 rounded-xl bg-[#738564]/16 flex items-center justify-center shrink-0">
+                  <FiInfo className="w-5 h-5 text-[#C8AA6E]" />
                 </div>
                 <div>
                   <h2 className="font-display font-semibold text-[#F6F4EF] mb-1">
@@ -87,8 +87,8 @@ export default function Paiement() {
                   transition={{ delay: i * 0.06, duration: 0.35 }}
                   className="cine-card cine-card-hover p-6 rounded-2xl text-center"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-[#E5A93C]/12 border border-[#E5A93C]/25 flex items-center justify-center mx-auto mb-4">
-                    <Icon className="w-6 h-6 text-[#E5A93C]" />
+                  <div className="w-12 h-12 rounded-xl bg-[#738564]/15 border border-[#C8AA6E]/25 flex items-center justify-center mx-auto mb-4">
+                    <Icon className="w-6 h-6 text-[#C8AA6E]" />
                   </div>
                   <h3 className="font-display font-semibold text-lg text-[#F6F4EF] mb-1.5">
                     {method.name}
@@ -130,7 +130,7 @@ export default function Paiement() {
                   },
                 ].map((s) => (
                   <div key={s.step} className="text-center">
-                    <div className="w-11 h-11 rounded-xl bg-[#E5A93C]/12 border border-[#E5A93C]/25 flex items-center justify-center mx-auto mb-3 font-mono font-bold text-sm text-[#E5A93C]">
+                    <div className="w-11 h-11 rounded-xl bg-[#738564]/15 border border-[#C8AA6E]/25 flex items-center justify-center mx-auto mb-3 font-mono font-bold text-sm text-[#C8AA6E]">
                       {s.step}
                     </div>
                     <h3 className="font-display font-semibold text-[#F6F4EF] mb-1">
@@ -154,7 +154,7 @@ export default function Paiement() {
               rel="noopener noreferrer"
               className="btn-obsidian px-7 py-3.5 rounded-xl text-sm"
             >
-              <FiSmartphone className="w-4 h-4 text-[#E5A93C]" />
+              <FiSmartphone className="w-4 h-4 text-[#C8AA6E]" />
               Question sur WhatsApp
             </a>
           </div>

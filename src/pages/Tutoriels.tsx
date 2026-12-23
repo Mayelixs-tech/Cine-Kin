@@ -5,6 +5,7 @@ import {
   FiDownload, FiSettings, FiWifi, FiPlay, FiCheckCircle
 } from "react-icons/fi";
 import ScrollReveal from "@/components/ScrollReveal";
+import Gallery from "@/components/Gallery";
 import SEO from "@/components/SEO";
 import { SITE_CONFIG } from "@/data/siteData";
 
@@ -96,7 +97,7 @@ export default function Tutoriels() {
   const [openTutorial, setOpenTutorial] = useState<string | null>(null);
 
   return (
-    <div className="min-h-screen bg-[#08080A] pt-20">
+    <div className="min-h-screen bg-[#0A0B0D] pt-20">
       <SEO
         title="Guides d'Installation - Tous Appareils"
         description="Guides d'installation étape par étape pour Smart TV, Android TV, Fire Stick, iPhone, iPad, PC et Mac."
@@ -105,16 +106,16 @@ export default function Tutoriels() {
       {/* Hero */}
       <section className="relative py-20 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none"
-          style={{ background: "radial-gradient(ellipse at 50% 30%, rgba(229,169,60,0.06) 0%, transparent 50%)" }}
+          style={{ background: "radial-gradient(ellipse at 50% 30%, rgba(200,170,110,0.06) 0%, transparent 50%)" }}
         />
         <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8 text-center">
           <ScrollReveal>
             <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.02] mb-8">
-              <FiSettings className="w-4 h-4 text-[#E5A93C]" />
+              <FiSettings className="w-4 h-4 text-[#C8AA6E]" />
               <span className="text-sm text-white/50">Guides d'installation</span>
             </div>
             <h1 className="font-display font-bold text-4xl sm:text-5xl text-white mb-5 tracking-[-0.02em]">
-              Comment <span className="text-[#E5A93C]">installer</span> IPTV
+              Comment <span className="text-[#C8AA6E]">installer</span> IPTV
             </h1>
             <p className="text-white/60 text-lg max-w-2xl mx-auto font-light leading-relaxed">
               Suivez nos guides étape par étape pour installer et configurer votre abonnement IPTV sur n'importe quel appareil. L'installation prend moins de 5 minutes.
@@ -127,9 +128,9 @@ export default function Tutoriels() {
       <section className="relative py-8 pb-16">
         <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8">
           <ScrollReveal>
-            <div className="border border-[#E5A93C]/15 rounded-2xl p-6 sm:p-8 bg-[#E5A93C]/5">
+            <div className="border border-[#C8AA6E]/15 rounded-2xl p-6 sm:p-8 bg-[#738564]/10">
               <h2 className="font-display font-semibold text-xl text-white mb-5 flex items-center gap-3">
-                <FiCheckCircle className="w-6 h-6 text-[#E5A93C]" /> Avant de commencer
+                <FiCheckCircle className="w-6 h-6 text-[#C8AA6E]" /> Avant de commencer
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
@@ -138,7 +139,7 @@ export default function Tutoriels() {
                   { icon: FiPlay, text: "L'application IPTV recommandée" },
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-3 p-4 bg-white/[0.02] rounded-xl border border-white/[0.04]">
-                    <item.icon className="w-5 h-5 text-[#E5A93C] flex-shrink-0 mt-0.5" />
+                    <item.icon className="w-5 h-5 text-[#C8AA6E] flex-shrink-0 mt-0.5" />
                     <span className="text-white/60 text-sm">{item.text}</span>
                   </div>
                 ))}
@@ -162,13 +163,13 @@ export default function Tutoriels() {
                   className="w-full flex items-center justify-between p-5 sm:p-6 text-left"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-[#E5A93C]/10 flex items-center justify-center flex-shrink-0">
-                      <tutorial.icon className="w-6 h-6 text-[#E5A93C]" />
+                    <div className="w-12 h-12 rounded-xl bg-[#738564]/14 flex items-center justify-center flex-shrink-0">
+                      <tutorial.icon className="w-6 h-6 text-[#C8AA6E]" />
                     </div>
                     <span className="font-display font-semibold text-lg text-white">{tutorial.name}</span>
                   </div>
                   {openTutorial === tutorial.id ? (
-                    <FiChevronUp className="w-5 h-5 text-[#E5A93C] flex-shrink-0" />
+                    <FiChevronUp className="w-5 h-5 text-[#C8AA6E] flex-shrink-0" />
                   ) : (
                     <FiChevronDown className="w-5 h-5 text-white/55 flex-shrink-0" />
                   )}
@@ -193,7 +194,7 @@ export default function Tutoriels() {
                                 transition={{ delay: i * 0.08 }}
                                 className="flex items-start gap-4"
                               >
-                                <span className="w-7 h-7 rounded-full bg-[#E5A93C]/15 text-[#E5A93C] text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <span className="w-7 h-7 rounded-full bg-[#738564]/16 text-[#C8AA6E] text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
                                   {i + 1}
                                 </span>
                                 <span className="text-white/55 text-sm leading-relaxed">{step}</span>
@@ -201,9 +202,9 @@ export default function Tutoriels() {
                             ))}
                           </ol>
 
-                          <div className="mt-5 p-4 bg-[#E5A93C]/10 rounded-xl border border-[#E5A93C]/10">
-                            <p className="text-[#E5A93C]/80 text-sm">
-                              <strong className="text-[#E5A93C]">Astuce :</strong> {tutorial.tips}
+                          <div className="mt-5 p-4 bg-[#738564]/14 rounded-xl border border-[#C8AA6E]/10">
+                            <p className="text-[#C8AA6E]/80 text-sm">
+                              <strong className="text-[#C8AA6E]">Astuce :</strong> {tutorial.tips}
                             </p>
                           </div>
                         </div>
@@ -217,12 +218,14 @@ export default function Tutoriels() {
         </div>
       </section>
 
-      {/* Video placeholder */}
-      <section className="relative py-16 pb-24 bg-[#131318]/30">
+      <Gallery />
+
+      {/* Support CTA */}
+      <section className="relative py-16 pb-24 bg-[#14161A]/30">
         <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8 text-center">
           <ScrollReveal>
             <h2 className="font-display font-bold text-3xl text-white mb-4">
-              Besoin d'<span className="text-[#E5A93C]">aide</span> ?
+              Besoin d'<span className="text-[#C8AA6E]">aide</span> ?
             </h2>
             <p className="text-white/60 text-lg mb-8 max-w-xl mx-auto font-light">
               Notre équipe de support est disponible 7j/7 pour vous accompagner dans l'installation.
@@ -232,7 +235,7 @@ export default function Tutoriels() {
                 href={`https://wa.me/${SITE_CONFIG.whatsappNumber.replace(/[+\s]/g, "")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-8 py-4 bg-[#E5A93C] text-[#08080A] font-semibold rounded-xl hover:bg-[#F2C265] transition-all text-base"
+                className="px-8 py-4 bg-white text-[#0A0B0D] font-semibold rounded-xl hover:bg-[#ECECE8] transition-all text-base"
               >
                 Contacter le support
               </a>

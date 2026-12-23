@@ -36,7 +36,7 @@ export default function TestimonialCarousel() {
                     key={j}
                     className={`w-3.5 h-3.5 ${
                       j < t.rating
-                        ? "text-[#E5A93C] fill-[#E5A93C]"
+                        ? "text-[#C8AA6E] fill-[#C8AA6E]"
                         : "text-white/15"
                     }`}
                   />
@@ -65,7 +65,7 @@ export default function TestimonialCarousel() {
           transition: all 0.25s !important;
         }
         .testimonial-swiper .swiper-pagination-bullet-active {
-          background: #E5A93C !important;
+          background: #C8AA6E !important;
           width: 24px !important;
           border-radius: 9999px !important;
         }

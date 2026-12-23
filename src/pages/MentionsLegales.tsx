@@ -14,16 +14,16 @@ export default function MentionsLegales() {
       />
       <section className="relative py-24 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none"
-          style={{ background: "radial-gradient(ellipse at 50% 0%, rgba(229,169,60,0.05) 0%, transparent 50%)" }}
+          style={{ background: "radial-gradient(ellipse at 50% 0%, rgba(200,170,110,0.05) 0%, transparent 50%)" }}
         />
         <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8">
           <ScrollReveal>
             <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.02] mb-8">
-              <FiBookOpen className="w-4 h-4 text-[#E5A93C]" />
+              <FiBookOpen className="w-4 h-4 text-[#C8AA6E]" />
               <span className="text-sm text-white/50">Informations légales</span>
             </div>
             <h1 className="font-display font-bold text-4xl sm:text-5xl text-white mb-8 tracking-[-0.02em]">
-              Mentions <span className="text-[#E5A93C]">légales</span>
+              Mentions <span className="text-[#C8AA6E]">légales</span>
             </h1>
           </ScrollReveal>
 
@@ -39,7 +39,7 @@ export default function MentionsLegales() {
                 { title: "Droit applicable", content: `Les présentes mentions légales sont soumises au droit applicable. En cas de litige, une solution amiable sera recherchée avant toute action judiciaire.` },
                 { title: "Crédits", content: `Conception et développement : ${SITE_CONFIG.name}. Visuels et images : Droits réservés ${SITE_CONFIG.name}.` },
               ].map((section, i) => (
-                <div key={i} className="border border-white/[0.04] rounded-xl p-6 bg-[#131318]/30">
+                <div key={i} className="border border-white/[0.04] rounded-xl p-6 bg-[#14161A]/30">
                   <h2 className="font-display font-semibold text-xl text-white mb-3">{section.title}</h2>
                   <p className="text-white/60 text-base leading-relaxed font-light">{section.content}</p>
                 </div>
