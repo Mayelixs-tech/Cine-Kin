@@ -15,6 +15,8 @@ export function getDefaultCinetPayClient(): CinetPayClient {
     apiKey: env.cinetpayApiKey,
     apiPassword: env.cinetpayApiPassword,
     baseUrl: env.cinetpayBaseUrl || undefined,
+    relayUrl: env.cinetpayRelayUrl || undefined,
+    relaySecret: env.cinetpayRelaySecret || undefined,
   });
 }
 

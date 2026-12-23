@@ -1,4 +1,9 @@
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import {
+  createHash,
+  createHmac,
+  randomBytes,
+  timingSafeEqual,
+} from "node:crypto";
 
 export const CINETPAY_SANDBOX_BASE_URL = "https://api.cinetpay.net";
 export const CINETPAY_PRODUCTION_BASE_URL = "https://api.cinetpay.co";
@@ -10,6 +15,7 @@ const ALLOWED_CINETPAY_HOSTS = new Set([
 
 const TOKEN_TTL_MS = 20 * 60 * 60 * 1000; // 20h (< 24h CinetPay JWT lifetime)
 const REQUEST_TIMEOUT_MS = 15_000;
+const RELAY_REQUEST_TIMEOUT_MS = 25_000; // accommodates cold starts on Render Free tier
 
 export type CinetPayCurrency = "USD" | "CDF" | "XOF" | "XAF" | "GNF";
 
@@ -25,6 +31,8 @@ export interface CinetPayConfig {
   apiKey: string;
   apiPassword: string;
   baseUrl?: string;
+  relayUrl?: string;
+  relaySecret?: string;
 }
 
 export interface CinetPayInitRequest {
@@ -236,6 +244,43 @@ export interface CinetPayClient {
   getPaymentStatus(identifier: string): Promise<CinetPayStatusResponse>;
 }
 
+export function resolveCinetPayRelayUrl(relayUrl: string): string {
+  const trimmed = relayUrl.trim().replace(/\/+$/, "");
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new CinetPayError("CINETPAY_RELAY_URL invalide.");
+  }
+
+  const isLocalTest =
+    parsed.protocol === "http:" &&
+    (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost");
+
+  if (parsed.protocol !== "https:" && !isLocalTest) {
+    throw new CinetPayError("CINETPAY_RELAY_URL doit utiliser HTTPS.");
+  }
+
+  return `${parsed.protocol}//${parsed.host}${parsed.pathname.replace(/\/+$/, "")}`;
+}
+
+export function signCinetPayRelayRequest(params: {
+  secret: string;
+  timestamp: string;
+  method: "GET" | "POST";
+  path: string;
+  target: string;
+  body: string;
+}): string {
+  const bodyHash = createHash("sha256")
+    .update(params.body, "utf8")
+    .digest("hex");
+  const canonical = `${params.timestamp}.${params.method}.${params.path}.${params.target}.${bodyHash}`;
+  return createHmac("sha256", params.secret)
+    .update(canonical, "utf8")
+    .digest("hex");
+}
+
 export function createCinetPayClient(
   config: CinetPayConfig,
   fetchImpl: typeof globalThis.fetch = globalThis.fetch
@@ -247,8 +292,22 @@ export function createCinetPayClient(
   }
 
   const baseUrl = resolveCinetPayBaseUrl(config.apiKey, config.baseUrl);
+
+  let relayUrl: string | undefined;
+  let relaySecret: string | undefined;
+  if (config.relayUrl?.trim()) {
+    relayUrl = resolveCinetPayRelayUrl(config.relayUrl);
+    const secret = config.relaySecret?.trim() ?? "";
+    if (secret.length < 32) {
+      throw new CinetPayError(
+        "CINETPAY_RELAY_SECRET manquant ou trop court (32 caractères minimum) pour utiliser le relais."
+      );
+    }
+    relaySecret = secret;
+  }
+
   const cacheKey = createHash("sha256")
-    .update(`${baseUrl}:${config.apiKey}`)
+    .update(`${baseUrl}:${relayUrl ?? "direct"}:${config.apiKey}`)
     .digest("hex");
 
   async function requestJson(
@@ -258,9 +317,11 @@ export function createCinetPayClient(
     bearerToken?: string
   ): Promise<Record<string, unknown>> {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    const timeoutMs = relayUrl ? RELAY_REQUEST_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
+      const serializedBody = body ? JSON.stringify(body) : "";
       const headers: Record<string, string> = {
         Accept: "application/json",
         "Content-Type": "application/json",
@@ -270,10 +331,26 @@ export function createCinetPayClient(
         headers.Authorization = `Bearer ${bearerToken}`;
       }
 
-      const response = await fetchImpl(`${baseUrl}${path}`, {
+      let requestUrl = `${baseUrl}${path}`;
+      if (relayUrl && relaySecret) {
+        const timestamp = String(Date.now());
+        headers["X-Relay-Target"] = baseUrl;
+        headers["X-Relay-Timestamp"] = timestamp;
+        headers["X-Relay-Signature"] = signCinetPayRelayRequest({
+          secret: relaySecret,
+          timestamp,
+          method,
+          path,
+          target: baseUrl,
+          body: serializedBody,
+        });
+        requestUrl = `${relayUrl}${path}`;
+      }
+
+      const response = await fetchImpl(requestUrl, {
         method,
         headers,
-        body: body ? JSON.stringify(body) : undefined,
+        body: body ? serializedBody : undefined,
         signal: controller.signal,
       });
 
