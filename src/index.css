@@ -1,17 +1,16 @@
-/* Fonts are loaded non-render-blocking from index.html (preload + onload
-   swap) instead of a render-blocking CSS @import. */
+/* Fonts are loaded non-render-blocking from index.html. */
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Smooth scroll */
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 /* Accessibility: honor the OS "reduce motion" setting for CSS-driven
-   animations/transitions (Framer Motion & GSAP are handled in JS). */
+   animations/transitions (Framer Motion is handled in JS). */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -26,12 +25,6 @@ html {
   }
 }
 
-/* Selection color */
-::selection {
-  background: rgba(90, 107, 78, 0.4);
-  color: white;
-}
-
 /* Hide Kimi Agent floating widget */
 [class*="kimi-agent"],
 [class*="kimi-widget"],
@@ -44,248 +37,130 @@ iframe[src*="kimi"] {
   display: none !important;
 }
 
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #0a1628;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(90, 107, 78, 0.3);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(90, 107, 78, 0.5);
-}
-
 @layer base {
   :root {
-    --background: 240 20% 4%;
-    --foreground: 210 40% 96%;
-    --card: 240 15% 6%;
-    --card-foreground: 210 40% 96%;
-    --popover: 240 15% 6%;
-    --popover-foreground: 210 40% 96%;
-    --primary: 195 100% 50%;
-    --primary-foreground: 240 20% 4%;
-    --secondary: 263 70% 50%;
-    --secondary-foreground: 210 40% 96%;
-    --muted: 240 10% 12%;
-    --muted-foreground: 215 20% 55%;
-    --accent: 263 70% 50%;
-    --accent-foreground: 210 40% 96%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 96%;
-    --border: 240 10% 15%;
-    --input: 240 10% 15%;
-    --ring: 195 100% 50%;
+    /* Cinéma Obsidian & Or chaud — Apple TV+ / Canal+ Premium palette */
+    --background: 240 12% 3.5%;        /* #08080A deep cinema obsidian */
+    --foreground: 40 25% 95%;          /* #F6F4EF warm ivory */
+    --card: 240 11% 8%;                /* #131318 smoked obsidian */
+    --card-foreground: 40 25% 95%;
+    --popover: 240 11% 9%;
+    --popover-foreground: 40 25% 95%;
+    --primary: 39 77% 57%;             /* #E5A93C cinema warm gold */
+    --primary-foreground: 240 15% 5%;  /* #0B0B0F crisp obsidian text on gold */
+    --secondary: 240 9% 14%;           /* #202027 elevated dark control */
+    --secondary-foreground: 40 20% 92%;
+    --muted: 240 8% 13%;
+    --muted-foreground: 36 8% 62%;     /* #A4A096 warm stone gray */
+    --accent: 39 77% 57%;
+    --accent-foreground: 240 15% 5%;
+    --destructive: 0 76% 58%;
+    --destructive-foreground: 40 25% 96%;
+    --border: 240 8% 17%;              /* subtle warm-charcoal hairline */
+    --input: 240 9% 17%;
+    --ring: 39 77% 57%;
     --radius: 0.75rem;
-    --gold: 43 96% 56%;
-    --cyan: 195 100% 50%;
-    --violet: 263 70% 58%;
-    /* Admin panel sidebar — Ciné-Kin marine/olive palette */
-    --sidebar: 216 55% 9%;
-    --sidebar-foreground: 210 25% 82%;
-    --sidebar-primary: 84 16% 42%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 84 14% 20%;
-    --sidebar-accent-foreground: 210 30% 92%;
-    --sidebar-border: 216 28% 17%;
-    --sidebar-ring: 84 20% 45%;
-  }
-}
+    --gold: 39 77% 57%;
 
-@layer base {
+    /* Unified sidebar tokens (Admin, Reseller, Client portals) */
+    --sidebar: 240 14% 5%;             /* #0B0B0F obsidian rail */
+    --sidebar-foreground: 40 14% 84%;
+    --sidebar-primary: 39 77% 57%;     /* #E5A93C gold active item */
+    --sidebar-primary-foreground: 240 15% 5%;
+    --sidebar-accent: 39 38% 14%;
+    --sidebar-accent-foreground: 40 25% 95%;
+    --sidebar-border: 240 9% 14%;
+    --sidebar-ring: 39 77% 57%;
+  }
+
   * {
     @apply border-border;
   }
-  html {
-    scroll-behavior: smooth;
-  }
+
   body {
-    @apply bg-background text-foreground antialiased;
-    font-family: 'Inter', sans-serif;
+    @apply bg-[#08080A] text-[#F6F4EF] antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
   }
+
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Outfit', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  /* Elevated smoked-obsidian cinema surface with crisp top specular hairline */
+  .cine-card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.012) 100%), #111116;
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .cine-card-hover {
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .cine-card-hover:hover {
+    border-color: rgba(229, 169, 60, 0.32);
+    transform: translateY(-2px);
+    box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(229, 169, 60, 0.1);
+  }
+
+  /* High-contrast warm gold primary button */
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 font-semibold text-[#08080A] bg-[#E5A93C] hover:bg-[#F2C265] active:bg-[#D49526] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5A93C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08080A];
+  }
+
+  /* Subtle smoked glass secondary button */
+  .btn-obsidian {
+    @apply inline-flex items-center justify-center gap-2 font-medium text-[#F6F4EF] bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.12] hover:border-[#E5A93C]/40 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5A93C];
+  }
+
+  /* Subtle film grain texture for cinema sections */
+  .cinema-grain {
+    position: relative;
+  }
+  .cinema-grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
   }
 }
 
 @layer utilities {
-  .text-gradient-cyan {
-    @apply bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent;
-  }
-  .text-gradient-gold {
-    @apply bg-gradient-to-r from-amber-400 to-yellow-500 bg-clip-text text-transparent;
-  }
-  .text-gradient-violet {
-    @apply bg-gradient-to-r from-violet-400 to-purple-500 bg-clip-text text-transparent;
-  }
-  .bg-gradient-dark {
-    background: linear-gradient(180deg, #0a0a0f 0%, #0d0d1a 50%, #0a0a0f 100%);
-  }
-  .bg-gradient-card {
-    background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
-  }
-  .border-gradient {
-    border-image: linear-gradient(135deg, rgba(0,212,255,0.3), rgba(139,92,246,0.3)) 1;
-  }
-  .glow-cyan {
-    box-shadow: 0 0 20px rgba(0,212,255,0.15), 0 0 40px rgba(0,212,255,0.05);
-  }
-  .glow-violet {
-    box-shadow: 0 0 20px rgba(139,92,246,0.15), 0 0 40px rgba(139,92,246,0.05);
-  }
-  .glow-gold {
-    box-shadow: 0 0 20px rgba(245,158,11,0.15), 0 0 40px rgba(245,158,11,0.05);
-  }
-  .backdrop-blur-card {
-    backdrop-filter: blur(20px);
-    background: rgba(255,255,255,0.02);
-  }
-  .glass-card {
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-  }
-  .glass-card-hover {
-    transition: all 0.3s ease;
-  }
-  .glass-card-hover:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(0, 212, 255, 0.2);
-    transform: translateY(-4px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 30px rgba(0, 212, 255, 0.1);
-  }
-  .text-shadow-glow {
-    text-shadow: 0 0 30px rgba(0,212,255,0.3);
-  }
-  .bg-gradient-radial {
-    background: radial-gradient(circle at center, var(--tw-gradient-from), var(--tw-gradient-to));
-  }
-
-  /* ─── Section Backgrounds — richer color system ─── */
-  .bg-section-dark {
-    background-color: #08080d;
-  }
-  .bg-section-base {
-    background-color: #0a0a12;
-  }
-  .bg-section-cyan {
-    background-color: #060d12;
-  }
-  .bg-section-violet {
-    background-color: #0d0815;
-  }
-  .bg-section-gold {
-    background-color: #110e08;
-  }
-  .bg-section-warm {
-    background-color: #0f0a0a;
-  }
-  .bg-section-cool {
-    background-color: #080a12;
-  }
-  .bg-card-solid {
-    background-color: #11111a;
-  }
-
-  /* ─── Section dividers ─── */
-  .divider-cyan {
-    height: 1px;
-    background: linear-gradient(90deg, transparent 0%, rgba(0,212,255,0.12) 50%, transparent 100%);
-  }
-  .divider-violet {
-    height: 1px;
-    background: linear-gradient(90deg, transparent 0%, rgba(139,92,246,0.12) 50%, transparent 100%);
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
   .divider-gold {
     height: 1px;
-    background: linear-gradient(90deg, transparent 0%, rgba(245,158,11,0.1) 50%, transparent 100%);
+    background: linear-gradient(90deg, transparent 0%, rgba(229, 169, 60, 0.22) 50%, transparent 100%);
   }
-
-  /* ─── Subtle ambient glows per section ─── */
-  .glow-ambient-cyan {
-    position: relative;
-  }
-  .glow-ambient-cyan::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 70%;
-    height: 60%;
-    background: radial-gradient(ellipse, rgba(0,212,255,0.025) 0%, transparent 70%);
-    pointer-events: none;
-  }
-  .glow-ambient-violet {
-    position: relative;
-  }
-  .glow-ambient-violet::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 70%;
-    height: 60%;
-    background: radial-gradient(ellipse, rgba(139,92,246,0.025) 0%, transparent 70%);
-    pointer-events: none;
-  }
-  .glow-ambient-gold {
-    position: relative;
-  }
-  .glow-ambient-gold::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 70%;
-    height: 60%;
-    background: radial-gradient(ellipse, rgba(245,158,11,0.02) 0%, transparent 70%);
-    pointer-events: none;
-  }
-
-  .grid-pattern {
-    background-image: 
-      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-    background-size: 60px 60px;
-  }
-  .noise-overlay {
-    position: relative;
-  }
-  .noise-overlay::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    opacity: 0.03;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-    pointer-events: none;
+  .glass-card {
+    background: rgba(19, 19, 24, 0.78);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
   }
 }
 
+/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
-
 ::-webkit-scrollbar-track {
-  background: hsl(var(--background));
+  background: #08080A;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted));
-  border-radius: 3px;
+  background: rgba(229, 169, 60, 0.25);
+  border-radius: 9999px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground));
+  background: rgba(229, 169, 60, 0.45);
 }
 
 ::selection {
-  background: rgba(0, 212, 255, 0.2);
-  color: hsl(var(--foreground));
+  background: rgba(229, 169, 60, 0.28);
+  color: #F6F4EF;
 }

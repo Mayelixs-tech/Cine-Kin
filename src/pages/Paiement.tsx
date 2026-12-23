@@ -6,6 +6,7 @@ import {
   FiInfo,
   FiCheck,
   FiArrowLeft,
+  FiArrowRight,
 } from "react-icons/fi";
 import { Link } from "react-router";
 import { PAYMENT_METHODS, SITE_CONFIG } from "@/data/siteData";
@@ -20,87 +21,82 @@ const iconMap: Record<string, React.ElementType> = {
 
 export default function Paiement() {
   return (
-    <div className="min-h-screen bg-[#0a1628] pt-24">
+    <div className="min-h-screen bg-[#08080A] pb-24">
       <SEO
         title="Moyens de paiement"
         description="Découvrez les moyens de paiement acceptés par Ciné Kin Premium : Mobile Money, carte bancaire et crypto."
       />
 
-      {/* Hero */}
-      <section className="relative py-16 overflow-hidden">
+      {/* Header */}
+      <section className="relative pt-10 pb-12 overflow-hidden">
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "radial-gradient(ellipse at 50% 0%, rgba(90,107,78,0.08) 0%, transparent 55%)",
+              "radial-gradient(ellipse at 50% 0%, rgba(229,169,60,0.08) 0%, transparent 55%)",
           }}
         />
         <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-8 text-center">
           <ScrollReveal>
             <Link
               to="/commande"
-              className="inline-flex items-center gap-2 text-white/65 hover:text-[#8ba26f] transition-colors text-sm mb-6"
+              className="inline-flex items-center gap-2 text-[#F6F4EF]/60 hover:text-[#E5A93C] transition-colors text-sm mb-6"
             >
               <FiArrowLeft className="w-4 h-4" />
               Retour à la commande
             </Link>
-            <h1 className="font-display font-bold text-4xl sm:text-5xl text-white mb-4 tracking-[-0.02em]">
-              Moyens de <span className="text-[#6b7c5c]">paiement</span>
+            <h1 className="font-display font-bold text-4xl sm:text-5xl text-[#F6F4EF] mb-4 tracking-[-0.03em]">
+              Moyens de <span className="text-[#E5A93C]">paiement</span>
             </h1>
-            <p className="text-white/70 text-lg max-w-2xl mx-auto font-light">
-              Choisissez le mode de paiement qui vous convient le mieux.
+            <p className="text-[#F6F4EF]/65 text-base sm:text-lg max-w-2xl mx-auto">
+              Réglez facilement en Mobile Money, par carte bancaire ou en crypto-monnaie.
             </p>
           </ScrollReveal>
         </div>
       </section>
 
-      {/* Payment Methods */}
-      <section className="relative py-12 pb-24">
+      <section className="relative">
         <div className="max-w-5xl mx-auto px-6 sm:px-8">
-          {/* Info message */}
           <ScrollReveal>
-            <div className="rounded-2xl p-6 border border-[#5a6b4e]/25 bg-[#5a6b4e]/[0.06] mb-12">
+            <div className="rounded-2xl p-6 border border-[#E5A93C]/25 bg-[#E5A93C]/[0.06] mb-10">
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-[#5a6b4e]/20 flex items-center justify-center flex-shrink-0">
-                  <FiInfo className="w-5 h-5 text-[#8ba26f]" />
+                <div className="w-10 h-10 rounded-xl bg-[#E5A93C]/15 flex items-center justify-center shrink-0">
+                  <FiInfo className="w-5 h-5 text-[#E5A93C]" />
                 </div>
                 <div>
-                  <h2 className="font-display font-semibold text-white mb-1">
-                    Processus de paiement
+                  <h2 className="font-display font-semibold text-[#F6F4EF] mb-1">
+                    Validation simple et accompagnée
                   </h2>
-                  <p className="text-white/70 text-sm leading-relaxed font-light">
-                    Après validation de votre commande, notre équipe vous envoie
-                    les instructions de paiement détaillées via WhatsApp. Une
-                    fois le paiement confirmé, votre accès est activé sous
-                    quelques minutes.
+                  <p className="text-[#F6F4EF]/70 text-sm leading-relaxed">
+                    Après sélection de votre formule, notre équipe vous transmet les coordonnées de règlement sur WhatsApp. Dès confirmation, vos identifiants sont activés en quelques minutes.
                   </p>
                 </div>
               </div>
             </div>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {PAYMENT_METHODS.map((method, i) => {
               const Icon = iconMap[method.icon] || FiDollarSign;
               return (
                 <motion.div
                   key={method.id}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.08, duration: 0.45 }}
-                  className="p-6 rounded-2xl border border-white/[0.08] bg-white/[0.02] hover:border-[#5a6b4e]/40 transition-colors text-center"
+                  transition={{ delay: i * 0.06, duration: 0.35 }}
+                  className="cine-card cine-card-hover p-6 rounded-2xl text-center"
                 >
-                  <div className="w-14 h-14 rounded-2xl bg-[#5a6b4e]/15 flex items-center justify-center mx-auto mb-4">
-                    <Icon className="w-7 h-7 text-[#8ba26f]" />
+                  <div className="w-12 h-12 rounded-xl bg-[#E5A93C]/12 border border-[#E5A93C]/25 flex items-center justify-center mx-auto mb-4">
+                    <Icon className="w-6 h-6 text-[#E5A93C]" />
                   </div>
-                  <h3 className="font-display font-semibold text-lg text-white mb-1">
+                  <h3 className="font-display font-semibold text-lg text-[#F6F4EF] mb-1.5">
                     {method.name}
                   </h3>
-                  <p className="text-white/65 text-sm mb-4 font-light">
+                  <p className="text-[#F6F4EF]/62 text-sm mb-4">
                     {method.description}
                   </p>
-                  <div className="flex items-center justify-center gap-1.5 text-[#8ba26f] text-xs font-medium">
+                  <div className="inline-flex items-center gap-1.5 text-emerald-400 text-xs font-semibold">
                     <FiCheck className="w-3.5 h-3.5" />
                     <span>Disponible</span>
                   </div>
@@ -111,57 +107,55 @@ export default function Paiement() {
 
           {/* Steps */}
           <ScrollReveal>
-            <div className="mt-16 rounded-2xl p-8 border border-white/[0.08] bg-[#111d32]/40">
-              <h2 className="font-display font-semibold text-xl text-white mb-6 text-center">
-                Comment ça marche ?
+            <div className="mt-12 cine-card rounded-2xl p-8">
+              <h2 className="font-display font-semibold text-xl text-[#F6F4EF] mb-6 text-center">
+                Comment se déroule l'activation ?
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 {[
                   {
-                    step: "1",
-                    title: "Commandez",
-                    desc: "Remplissez le formulaire de commande avec vos informations.",
+                    step: "01",
+                    title: "Choisissez votre offre",
+                    desc: "Sélectionnez votre durée et le nombre d'écrans sur la page Commande.",
                   },
                   {
-                    step: "2",
-                    title: "Recevez les instructions",
-                    desc: "Notre équipe vous contacte sur WhatsApp avec les détails de paiement.",
+                    step: "02",
+                    title: "Réglez en toute sécurité",
+                    desc: "Recevez les instructions Mobile Money, carte ou crypto via WhatsApp.",
                   },
                   {
-                    step: "3",
-                    title: "Accès activé",
-                    desc: "Après confirmation du paiement, vos identifiants sont envoyés.",
+                    step: "03",
+                    title: "Accès immédiat",
+                    desc: "Dès réception, votre abonnement est activé sous quelques minutes.",
                   },
                 ].map((s) => (
                   <div key={s.step} className="text-center">
-                    <div className="w-12 h-12 rounded-full bg-[#5a6b4e]/20 flex items-center justify-center mx-auto mb-3">
-                      <span className="font-display font-bold text-[#8ba26f]">
-                        {s.step}
-                      </span>
+                    <div className="w-11 h-11 rounded-xl bg-[#E5A93C]/12 border border-[#E5A93C]/25 flex items-center justify-center mx-auto mb-3 font-mono font-bold text-sm text-[#E5A93C]">
+                      {s.step}
                     </div>
-                    <h3 className="font-display font-medium text-white mb-1">
+                    <h3 className="font-display font-semibold text-[#F6F4EF] mb-1">
                       {s.title}
                     </h3>
-                    <p className="text-white/65 text-sm font-light">{s.desc}</p>
+                    <p className="text-[#F6F4EF]/60 text-sm">{s.desc}</p>
                   </div>
                 ))}
               </div>
             </div>
           </ScrollReveal>
 
-          {/* Contact CTA */}
-          <div className="mt-12 text-center">
-            <p className="text-white/65 text-sm mb-4">
-              Une question concernant le paiement ?
-            </p>
+          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link to="/commande" className="btn-gold px-7 py-3.5 rounded-xl text-sm">
+              Passer commande
+              <FiArrowRight className="w-4 h-4" />
+            </Link>
             <a
               href={`https://wa.me/${SITE_CONFIG.whatsappNumber.replace(/[+\s]/g, "")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#5a6b4e] rounded-xl hover:bg-[#4d5d42] transition-all"
+              className="btn-obsidian px-7 py-3.5 rounded-xl text-sm"
             >
-              <FiSmartphone className="w-4 h-4" />
-              Nous contacter sur WhatsApp
+              <FiSmartphone className="w-4 h-4 text-[#E5A93C]" />
+              Question sur WhatsApp
             </a>
           </div>
         </div>

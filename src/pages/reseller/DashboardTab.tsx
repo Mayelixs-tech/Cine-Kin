@@ -97,8 +97,8 @@ export default function DashboardTab({ credits }: { credits: number }) {
       )}
 
       {/* Credit balance */}
-      <div className="rounded-2xl border border-[#5a6b4e]/25 bg-gradient-to-br from-[#5a6b4e]/15 to-transparent p-6">
-        <div className="flex items-center gap-2 text-[#8ba26f]">
+      <div className="rounded-2xl border border-[#E5A93C]/25 bg-gradient-to-br from-[#E5A93C]/15 to-transparent p-6">
+        <div className="flex items-center gap-2 text-[#E5A93C]">
           <Coins className="h-5 w-5" />
           <span className="text-sm font-medium uppercase tracking-wide">
             Solde de crédits
@@ -171,7 +171,7 @@ export default function DashboardTab({ credits }: { credits: number }) {
                   onClick={() => setLicenseType(lt)}
                   className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors ${
                     selected
-                      ? "border-[#5a6b4e] bg-[#5a6b4e]/15"
+                      ? "border-[#E5A93C] bg-[#E5A93C]/15"
                       : "border-white/10 bg-white/[0.02] hover:border-white/20"
                   }`}
                 >
@@ -179,7 +179,7 @@ export default function DashboardTab({ credits }: { credits: number }) {
                   <span
                     className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
                       selected
-                        ? "bg-[#5a6b4e] text-white"
+                        ? "bg-[#E5A93C] text-[#08080A] font-semibold"
                         : "bg-white/5 text-white/60"
                     }`}
                   >
@@ -209,7 +209,7 @@ export default function DashboardTab({ credits }: { credits: number }) {
               })
             }
             disabled={activate.isPending || insufficient || macInvalid}
-            className="bg-[#5a6b4e] text-white hover:bg-[#4d5d42]"
+            className="bg-[#E5A93C] text-[#08080A] font-semibold hover:bg-[#F2C265]"
           >
             <Zap className="mr-1.5 h-4 w-4" />
             {activate.isPending

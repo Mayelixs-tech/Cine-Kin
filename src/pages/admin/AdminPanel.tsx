@@ -46,7 +46,7 @@ function AdminPanelInner() {
           </p>
           <button
             onClick={() => navigate("/")}
-            className="mt-6 rounded-xl bg-[#5a6b4e] px-6 py-3 text-white transition-colors hover:bg-[#4d5d42]"
+            className="mt-6 rounded-xl bg-[#E5A93C] px-6 py-3 text-[#08080A] font-semibold transition-colors hover:bg-[#F2C265]"
           >
             Retour à l'accueil
           </button>

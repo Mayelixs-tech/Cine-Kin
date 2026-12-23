@@ -202,9 +202,9 @@ export default function BlogArticle() {
 
   if (!article) {
     return (
-      <div className="min-h-screen bg-[#0a1628] pt-32 text-center">
+      <div className="min-h-screen bg-[#08080A] pt-32 text-center">
         <h1 className="text-white text-2xl font-bold mb-4">Article non trouvé</h1>
-        <Link to="/blog" className="text-[#6b7c5c] hover:underline">
+        <Link to="/blog" className="text-[#E5A93C] hover:underline">
           Retour au blog
         </Link>
       </div>
@@ -216,7 +216,7 @@ export default function BlogArticle() {
     .slice(0, 2);
 
   return (
-    <div className="min-h-screen bg-[#0a1628] pt-20">
+    <div className="min-h-screen bg-[#08080A] pt-20">
       <SEO
         title={`${article.title} - Blog Ciné Kin Premium`}
         description={article.excerpt}
@@ -227,21 +227,21 @@ export default function BlogArticle() {
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            background: "radial-gradient(ellipse at 50% 30%, rgba(90,107,78,0.06) 0%, transparent 50%)",
+            background: "radial-gradient(ellipse at 50% 30%, rgba(229,169,60,0.06) 0%, transparent 50%)",
           }}
         />
         <div className="relative z-10 max-w-3xl mx-auto px-6 sm:px-8">
           <ScrollReveal>
             <Link
               to="/blog"
-              className="inline-flex items-center gap-2 text-white/60 hover:text-[#6b7c5c] transition-colors text-sm mb-8"
+              className="inline-flex items-center gap-2 text-white/60 hover:text-[#E5A93C] transition-colors text-sm mb-8"
             >
               <FiArrowLeft className="w-4 h-4" />
               Retour au blog
             </Link>
 
             <div className="flex items-center gap-3 mb-6">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#5a6b4e]/15 text-[#6b7c5c] text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5A93C]/15 text-[#E5A93C] text-xs font-semibold">
                 <FiTag className="w-3 h-3" />
                 {article.category}
               </span>
@@ -260,8 +260,8 @@ export default function BlogArticle() {
             </h1>
 
             <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 rounded-full bg-[#5a6b4e]/15 flex items-center justify-center">
-                <FiUser className="w-5 h-5 text-[#6b7c5c]" />
+              <div className="w-10 h-10 rounded-full bg-[#E5A93C]/15 flex items-center justify-center">
+                <FiUser className="w-5 h-5 text-[#E5A93C]" />
               </div>
               <div>
                 <div className="text-white text-sm font-medium">{article.author}</div>
@@ -282,7 +282,7 @@ export default function BlogArticle() {
                 alt={article.title}
                 className="w-full h-64 sm:h-80 object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0a1628]/60 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#08080A]/60 to-transparent" />
             </div>
           </ScrollReveal>
         </div>
@@ -331,7 +331,7 @@ export default function BlogArticle() {
                 </div>
                 <Link
                   to="/blog"
-                  className="inline-flex items-center gap-2 text-[#6b7c5c] hover:text-[#7a8f6a] transition-colors text-sm"
+                  className="inline-flex items-center gap-2 text-[#E5A93C] hover:text-[#E5A93C] transition-colors text-sm"
                 >
                   <FiArrowLeft className="w-4 h-4" />
                   Tous les articles
@@ -344,11 +344,11 @@ export default function BlogArticle() {
 
       {/* Related Articles */}
       {relatedArticles.length > 0 && (
-        <section className="relative py-16 bg-[#111d32]/30">
+        <section className="relative py-16 bg-[#131318]/30">
           <div className="max-w-4xl mx-auto px-6 sm:px-8">
             <ScrollReveal>
               <h2 className="font-display font-bold text-2xl text-white mb-8">
-                Articles <span className="text-[#6b7c5c]">similaires</span>
+                Articles <span className="text-[#E5A93C]">similaires</span>
               </h2>
             </ScrollReveal>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -364,14 +364,14 @@ export default function BlogArticle() {
                   >
                     <Link to={`/blog/${related.id}`}>
                       <div className="flex items-center gap-3 mb-3">
-                        <div className="w-9 h-9 rounded-lg bg-[#5a6b4e]/10 flex items-center justify-center">
-                          <RelatedIcon className="w-4 h-4 text-[#6b7c5c]" />
+                        <div className="w-9 h-9 rounded-lg bg-[#E5A93C]/10 flex items-center justify-center">
+                          <RelatedIcon className="w-4 h-4 text-[#E5A93C]" />
                         </div>
-                        <span className="text-[#6b7c5c] text-xs font-semibold uppercase tracking-wider">
+                        <span className="text-[#E5A93C] text-xs font-semibold uppercase tracking-wider">
                           {related.category}
                         </span>
                       </div>
-                      <h3 className="font-display font-semibold text-base text-white mb-2 group-hover:text-[#6b7c5c] transition-colors">
+                      <h3 className="font-display font-semibold text-base text-white mb-2 group-hover:text-[#E5A93C] transition-colors">
                         {related.title}
                       </h3>
                       <p className="text-white/60 text-sm line-clamp-2">{related.excerpt}</p>
@@ -389,7 +389,7 @@ export default function BlogArticle() {
         <div className="max-w-4xl mx-auto px-6 sm:px-8 text-center">
           <ScrollReveal>
             <h2 className="font-display font-bold text-3xl text-white mb-4">
-              Prêt à <span className="text-[#6b7c5c]">commencer</span> ?
+              Prêt à <span className="text-[#E5A93C]">commencer</span> ?
             </h2>
             <p className="text-white/60 text-lg mb-8 max-w-xl mx-auto font-light">
               Essayez notre service gratuitement pendant 24h. Aucun engagement.
@@ -397,7 +397,7 @@ export default function BlogArticle() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 to="/offres"
-                className="px-8 py-4 bg-[#5a6b4e] text-white font-semibold rounded-xl hover:bg-[#4d5d42] transition-all text-base"
+                className="px-8 py-4 bg-[#E5A93C] text-[#08080A] font-semibold rounded-xl hover:bg-[#F2C265] transition-all text-base"
               >
                 Découvrir nos offres
               </Link>

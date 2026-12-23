@@ -41,9 +41,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   };
 
   const colors = {
-    success: "border-green-500/30 bg-green-500/10 text-green-400",
-    error: "border-red-500/30 bg-red-500/10 text-red-400",
-    info: "border-cyan-500/30 bg-cyan-500/10 text-cyan-400",
+    success: "border-emerald-500/35 bg-[#131318]/95 text-emerald-400",
+    error: "border-red-500/35 bg-[#131318]/95 text-red-400",
+    info: "border-[#E5A93C]/35 bg-[#131318]/95 text-[#E5A93C]",
   };
 
   return (

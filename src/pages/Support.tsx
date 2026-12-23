@@ -39,16 +39,16 @@ export default function Support() {
       {/* Hero */}
       <section className="relative py-24 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none"
-          style={{ background: "radial-gradient(ellipse at 50% 30%, rgba(90,107,78,0.06) 0%, transparent 50%)" }}
+          style={{ background: "radial-gradient(ellipse at 50% 30%, rgba(229,169,60,0.06) 0%, transparent 50%)" }}
         />
         <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8 text-center">
           <ScrollReveal>
             <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.02] mb-8">
-              <FiHeadphones className="w-4 h-4 text-[#6b7c5c]" />
+              <FiHeadphones className="w-4 h-4 text-[#E5A93C]" />
               <span className="text-sm text-white/50">Nous sommes là pour vous aider</span>
             </div>
             <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-white mb-5 tracking-[-0.02em]">
-              Centre de <span className="text-[#6b7c5c]">support</span>
+              Centre de <span className="text-[#E5A93C]">support</span>
             </h1>
             <p className="text-white/60 text-lg max-w-2xl mx-auto font-light">
               Trouvez des réponses à vos questions ou contactez notre équipe.
@@ -58,7 +58,7 @@ export default function Support() {
       </section>
 
       {/* Contact Cards */}
-      <section className="relative py-16 bg-[#111d32]/30">
+      <section className="relative py-16 bg-[#131318]/30">
         <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-8">
           <motion.div
             initial="hidden"
@@ -76,10 +76,10 @@ export default function Support() {
                 key={i}
                 variants={fadeInUp}
                 custom={i}
-                className="border border-white/[0.04] rounded-2xl p-6 text-center bg-[#0a1628]/50 hover:border-white/[0.08] transition-all duration-300"
+                className="border border-white/[0.04] rounded-2xl p-6 text-center bg-[#08080A]/50 hover:border-white/[0.08] transition-all duration-300"
               >
-                <div className="w-12 h-12 rounded-xl bg-[#5a6b4e]/10 flex items-center justify-center mx-auto mb-4">
-                  <contact.icon className="w-6 h-6 text-[#6b7c5c]" />
+                <div className="w-12 h-12 rounded-xl bg-[#E5A93C]/10 flex items-center justify-center mx-auto mb-4">
+                  <contact.icon className="w-6 h-6 text-[#E5A93C]" />
                 </div>
                 <h3 className="font-display font-semibold text-lg text-white mb-1">{contact.title}</h3>
                 <p className="text-white/60 text-base mb-3">{contact.value}</p>
@@ -88,7 +88,7 @@ export default function Support() {
                     href={contact.action}
                     target={contact.action.startsWith("http") ? "_blank" : undefined}
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-base text-[#6b7c5c] hover:text-[#8aaf8a] transition-colors"
+                    className="inline-flex items-center gap-1 text-base text-[#E5A93C] hover:text-[#F2C265] transition-colors"
                   >
                     Contacter
                   </a>
@@ -104,20 +104,20 @@ export default function Support() {
         <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8">
           <ScrollReveal className="text-center mb-12">
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-white mb-4 tracking-[-0.02em]">
-              Questions <span className="text-[#6b7c5c]">fréquentes</span>
+              Questions <span className="text-[#E5A93C]">fréquentes</span>
             </h2>
           </ScrollReveal>
 
           <div className="space-y-3">
             {FAQ.map((item, i) => (
-              <div key={i} className="border border-white/[0.03] rounded-xl overflow-hidden bg-[#111d32]/30">
+              <div key={i} className="border border-white/[0.03] rounded-xl overflow-hidden bg-[#131318]/30">
                 <button
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
                   className="w-full flex items-center justify-between p-5 text-left"
                 >
                   <span className="font-display font-medium text-white/65 text-base pr-4">{item.question}</span>
                   {openFaq === i ? (
-                    <FiChevronUp className="w-5 h-5 text-[#5a6b4e] flex-shrink-0" />
+                    <FiChevronUp className="w-5 h-5 text-[#E5A93C] flex-shrink-0" />
                   ) : (
                     <FiChevronDown className="w-5 h-5 text-white/55 flex-shrink-0" />
                   )}
@@ -139,30 +139,30 @@ export default function Support() {
       </section>
 
       {/* Installation Guides */}
-      <section id="guides" className="relative py-20 bg-[#111d32]/30">
+      <section id="guides" className="relative py-20 bg-[#131318]/30">
         <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8">
           <ScrollReveal className="text-center mb-12">
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-white mb-4 tracking-[-0.02em]">
-              Guides d'<span className="text-[#6b7c5c]">installation</span>
+              Guides d'<span className="text-[#E5A93C]">installation</span>
             </h2>
             <p className="text-white/60 text-base font-light">Suivez les étapes selon votre appareil.</p>
           </ScrollReveal>
 
           <div className="space-y-4">
             {INSTALL_GUIDES.map((guide, i) => (
-              <div key={i} className="border border-white/[0.03] rounded-xl overflow-hidden bg-[#0a1628]/50">
+              <div key={i} className="border border-white/[0.03] rounded-xl overflow-hidden bg-[#08080A]/50">
                 <button
                   onClick={() => setOpenGuide(openGuide === i ? null : i)}
                   className="w-full flex items-center justify-between p-5 text-left"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-[#5a6b4e]/10 flex items-center justify-center">
-                      <FiMonitor className="w-5 h-5 text-[#6b7c5c]" />
+                    <div className="w-10 h-10 rounded-lg bg-[#E5A93C]/10 flex items-center justify-center">
+                      <FiMonitor className="w-5 h-5 text-[#E5A93C]" />
                     </div>
                     <span className="font-display font-medium text-base text-white">{guide.device}</span>
                   </div>
                   {openGuide === i ? (
-                    <FiChevronUp className="w-5 h-5 text-[#5a6b4e] flex-shrink-0" />
+                    <FiChevronUp className="w-5 h-5 text-[#E5A93C] flex-shrink-0" />
                   ) : (
                     <FiChevronDown className="w-5 h-5 text-white/55 flex-shrink-0" />
                   )}
@@ -177,7 +177,7 @@ export default function Support() {
                     <ol className="space-y-3 ml-4">
                       {guide.steps.map((step, j) => (
                         <li key={j} className="flex items-start gap-3 text-base text-white/50">
-                          <span className="w-6 h-6 rounded-full bg-[#5a6b4e]/10 flex items-center justify-center flex-shrink-0 text-xs text-[#6b7c5c] font-medium">
+                          <span className="w-6 h-6 rounded-full bg-[#E5A93C]/10 flex items-center justify-center flex-shrink-0 text-xs text-[#E5A93C] font-medium">
                             {j + 1}
                           </span>
                           {step}
@@ -197,26 +197,26 @@ export default function Support() {
         <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8">
           <ScrollReveal className="text-center mb-12">
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-white mb-4 tracking-[-0.02em]">
-              Problèmes <span className="text-[#6b7c5c]">fréquents</span>
+              Problèmes <span className="text-[#E5A93C]">fréquents</span>
             </h2>
             <p className="text-white/60 text-base font-light">Solutions aux problèmes les plus courants.</p>
           </ScrollReveal>
 
           <div className="space-y-3">
             {COMMON_ISSUES.map((issue, i) => (
-              <div key={i} className="border border-white/[0.03] rounded-xl overflow-hidden bg-[#111d32]/30">
+              <div key={i} className="border border-white/[0.03] rounded-xl overflow-hidden bg-[#131318]/30">
                 <button
                   onClick={() => setOpenIssue(openIssue === i ? null : i)}
                   className="w-full flex items-center justify-between p-5 text-left"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-[#5a6b4e]/10 flex items-center justify-center">
-                      <FiAlertTriangle className="w-5 h-5 text-[#7a8f6a]" />
+                    <div className="w-10 h-10 rounded-lg bg-[#E5A93C]/10 flex items-center justify-center">
+                      <FiAlertTriangle className="w-5 h-5 text-[#E5A93C]" />
                     </div>
                     <span className="font-display font-medium text-base text-white">{issue.problem}</span>
                   </div>
                   {openIssue === i ? (
-                    <FiChevronUp className="w-5 h-5 text-[#5a6b4e] flex-shrink-0" />
+                    <FiChevronUp className="w-5 h-5 text-[#E5A93C] flex-shrink-0" />
                   ) : (
                     <FiChevronDown className="w-5 h-5 text-white/55 flex-shrink-0" />
                   )}
@@ -229,7 +229,7 @@ export default function Support() {
                     className="px-5 pb-5"
                   >
                     <div className="flex items-start gap-2">
-                      <FiCheck className="w-4 h-4 text-[#6b7c5c] flex-shrink-0 mt-0.5" />
+                      <FiCheck className="w-4 h-4 text-[#E5A93C] flex-shrink-0 mt-0.5" />
                       <p className="text-white/50 text-base leading-relaxed font-light">{issue.solution}</p>
                     </div>
                   </motion.div>
@@ -240,7 +240,7 @@ export default function Support() {
 
           {/* Contact CTA */}
           <ScrollReveal>
-            <div className="mt-12 text-center border border-white/[0.04] rounded-2xl p-8 bg-[#0a1628]/50">
+            <div className="mt-12 text-center border border-white/[0.04] rounded-2xl p-8 bg-[#08080A]/50">
               <h3 className="font-display font-semibold text-xl text-white mb-2">
                 Toujours besoin d'aide ?
               </h3>
@@ -251,7 +251,7 @@ export default function Support() {
                 href={`https://wa.me/${SITE_CONFIG.whatsappNumber.replace(/[+\s]/g, "")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-8 py-4 text-base font-semibold text-white bg-[#5a6b4e] rounded-xl hover:bg-[#4d5d42] transition-all shadow-lg shadow-[#5a6b4e]/15"
+                className="inline-flex items-center gap-2 px-8 py-4 text-base font-semibold text-[#08080A] bg-[#E5A93C] rounded-xl hover:bg-[#F2C265] transition-all shadow-lg shadow-[#E5A93C]/15"
               >
                 <FiMessageCircle className="w-5 h-5" />
                 Contacter le support

@@ -14,16 +14,16 @@ export default function Conditions() {
       />
       <section className="relative py-24 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none"
-          style={{ background: "radial-gradient(ellipse at 50% 0%, rgba(90,107,78,0.05) 0%, transparent 50%)" }}
+          style={{ background: "radial-gradient(ellipse at 50% 0%, rgba(229,169,60,0.05) 0%, transparent 50%)" }}
         />
         <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8">
           <ScrollReveal>
             <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.02] mb-8">
-              <FiFileText className="w-4 h-4 text-[#6b7c5c]" />
+              <FiFileText className="w-4 h-4 text-[#E5A93C]" />
               <span className="text-sm text-white/50">Mise à jour : 2024</span>
             </div>
             <h1 className="font-display font-bold text-4xl sm:text-5xl text-white mb-8 tracking-[-0.02em]">
-              Conditions d'<span className="text-[#6b7c5c]">utilisation</span>
+              Conditions d'<span className="text-[#E5A93C]">utilisation</span>
             </h1>
           </ScrollReveal>
 
@@ -39,7 +39,7 @@ export default function Conditions() {
                 { title: "7. Propriété intellectuelle", content: `Tous les droits de propriété intellectuelle relatifs au service et à son contenu appartiennent à ${SITE_CONFIG.name} ou à ses concédants de licence. Vous n'acquérez aucun droit sur le contenu en utilisant le service.` },
                 { title: "8. Modification des conditions", content: `Nous nous réservons le droit de modifier ces conditions à tout moment. Les modifications prennent effet dès leur publication. Il est de votre responsabilité de consulter régulièrement les présentes conditions.` },
               ].map((section, i) => (
-                <div key={i} className="border border-white/[0.04] rounded-xl p-6 bg-[#111d32]/30">
+                <div key={i} className="border border-white/[0.04] rounded-xl p-6 bg-[#131318]/30">
                   <h2 className="font-display font-semibold text-xl text-white mb-3">{section.title}</h2>
                   <p className="text-white/60 text-base leading-relaxed font-light">{section.content}</p>
                 </div>

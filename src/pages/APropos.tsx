@@ -41,19 +41,19 @@ export default function APropos() {
       <section className="relative py-24 overflow-hidden">
         <div className="absolute inset-0">
           <img src="/images/about-hero.jpg" alt="" className="w-full h-full object-cover opacity-15" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0a1628]/80 via-[#0a1628]/60 to-[#0a1628]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#08080A]/80 via-[#08080A]/60 to-[#08080A]" />
         </div>
         <div className="absolute inset-0 pointer-events-none"
-          style={{ background: "radial-gradient(ellipse at 50% 30%, rgba(90,107,78,0.08) 0%, transparent 50%)" }}
+          style={{ background: "radial-gradient(ellipse at 50% 30%, rgba(229,169,60,0.08) 0%, transparent 50%)" }}
         />
         <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8 text-center">
           <ScrollReveal>
             <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.02] mb-8">
-              <FiAward className="w-4 h-4 text-[#6b7c5c]" />
+              <FiAward className="w-4 h-4 text-[#E5A93C]" />
               <span className="text-sm text-white/50">Notre histoire</span>
             </div>
             <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-white mb-5 tracking-[-0.02em]">
-              À propos de <span className="text-[#6b7c5c]">{SITE_CONFIG.name}</span>
+              À propos de <span className="text-[#E5A93C]">{SITE_CONFIG.name}</span>
             </h1>
             <p className="text-white/60 text-lg max-w-3xl mx-auto font-light leading-relaxed">
               Depuis 2020, nous redéfinissons l'expérience de télévision avec une technologie de pointe et un catalogue exceptionnel.
@@ -63,7 +63,7 @@ export default function APropos() {
       </section>
 
       {/* Stats */}
-      <section className="relative py-16 bg-[#111d32]/30">
+      <section className="relative py-16 bg-[#131318]/30">
         <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8">
           <ScrollReveal>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
@@ -83,7 +83,7 @@ export default function APropos() {
         <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8 text-center">
           <ScrollReveal>
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-white mb-6 tracking-[-0.02em]">
-              Notre <span className="text-[#6b7c5c]">mission</span>
+              Notre <span className="text-[#E5A93C]">mission</span>
             </h2>
             <p className="text-white/60 text-lg leading-relaxed font-light">
               {SITE_CONFIG.name} a été fondé avec une conviction simple : le divertissement devrait être accessible, de qualité et sans limites. 
@@ -95,11 +95,11 @@ export default function APropos() {
       </section>
 
       {/* Values */}
-      <section className="relative py-24 bg-[#111d32]/30">
+      <section className="relative py-24 bg-[#131318]/30">
         <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8">
           <ScrollReveal className="text-center mb-12">
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-white mb-4 tracking-[-0.02em]">
-              Nos <span className="text-[#6b7c5c]">valeurs</span>
+              Nos <span className="text-[#E5A93C]">valeurs</span>
             </h2>
           </ScrollReveal>
 
@@ -112,9 +112,9 @@ export default function APropos() {
           >
             {values.map((val, i) => (
               <motion.div key={i} variants={{ hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { delay: i * 0.1, duration: 0.6 } } }}
-                className="border border-white/[0.04] rounded-2xl p-6 bg-[#0a1628]/50 hover:border-white/[0.08] transition-all">
-                <div className="w-12 h-12 rounded-xl bg-[#5a6b4e]/10 flex items-center justify-center mb-4">
-                  <val.icon className="w-6 h-6 text-[#6b7c5c]" />
+                className="border border-white/[0.04] rounded-2xl p-6 bg-[#08080A]/50 hover:border-white/[0.08] transition-all">
+                <div className="w-12 h-12 rounded-xl bg-[#E5A93C]/10 flex items-center justify-center mb-4">
+                  <val.icon className="w-6 h-6 text-[#E5A93C]" />
                 </div>
                 <h3 className="font-display font-semibold text-lg text-white mb-2">{val.title}</h3>
                 <p className="text-white/60 text-base leading-relaxed font-light">{val.desc}</p>
@@ -129,7 +129,7 @@ export default function APropos() {
         <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8">
           <ScrollReveal className="text-center mb-12">
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-white mb-4 tracking-[-0.02em]">
-              Notre <span className="text-[#6b7c5c]">parcours</span>
+              Notre <span className="text-[#E5A93C]">parcours</span>
             </h2>
           </ScrollReveal>
 
@@ -140,12 +140,12 @@ export default function APropos() {
                 <div className={`relative flex items-start gap-6 mb-10 ${i % 2 === 0 ? "sm:flex-row" : "sm:flex-row-reverse"}`}>
                   <div className={`flex-1 ${i % 2 === 0 ? "sm:text-right" : "sm:text-left"}`}>
                     <div className="ml-12 sm:ml-0">
-                      <div className="font-display font-bold text-xl text-[#6b7c5c] mb-1">{milestone.year}</div>
+                      <div className="font-display font-bold text-xl text-[#E5A93C] mb-1">{milestone.year}</div>
                       <h3 className="font-display font-semibold text-lg text-white mb-1">{milestone.title}</h3>
                       <p className="text-white/60 text-base font-light leading-relaxed">{milestone.desc}</p>
                     </div>
                   </div>
-                  <div className="absolute left-4 sm:left-1/2 w-3 h-3 rounded-full bg-[#5a6b4e] -translate-x-1/2 mt-2 ring-4 ring-[#0a1628]" />
+                  <div className="absolute left-4 sm:left-1/2 w-3 h-3 rounded-full bg-[#E5A93C] -translate-x-1/2 mt-2 ring-4 ring-[#08080A]" />
                   <div className="hidden sm:block flex-1" />
                 </div>
               </ScrollReveal>

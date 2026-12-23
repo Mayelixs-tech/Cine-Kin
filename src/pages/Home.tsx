@@ -2,31 +2,48 @@ import { useState, lazy, Suspense } from "react";
 import { Link } from "react-router";
 import { motion } from "framer-motion";
 import {
-  FiMonitor, FiFilm, FiZap, FiSmartphone, FiShield, FiHeadphones,
-  FiChevronDown, FiChevronUp, FiArrowRight, FiUsers,
-  FiTv, FiAirplay, FiTablet, FiCpu, FiCast, FiWifi, FiPlay
+  FiMonitor,
+  FiFilm,
+  FiZap,
+  FiSmartphone,
+  FiShield,
+  FiHeadphones,
+  FiChevronDown,
+  FiArrowRight,
+  FiUsers,
+  FiTv,
+  FiAirplay,
+  FiTablet,
+  FiCpu,
+  FiCast,
+  FiWifi,
+  FiPlay,
 } from "react-icons/fi";
-import {
-  ADVANTAGES, HOW_IT_WORKS, FAQ
-} from "@/data/siteData";
+import { ADVANTAGES, HOW_IT_WORKS, FAQ } from "@/data/siteData";
 import ScrollReveal from "@/components/ScrollReveal";
-import MagneticButton from "@/components/MagneticButton";
-import AnimatedCounter from "@/components/AnimatedCounter";
-const TestimonialCarousel = lazy(() => import("@/components/TestimonialCarousel"));
-import TrustBadges from "@/components/TrustBadges";
 import Gallery from "@/components/Gallery";
-import SavingsCalculator from "@/components/SavingsCalculator";
-import PromoCode from "@/components/PromoCode";
-import ServerStatus from "@/components/ServerStatus";
-import ParallaxHero from "@/components/ParallaxHero";
 import HeroSection from "@/components/HeroSection";
 import OffersSection from "@/components/OffersSection";
 import SEO from "@/components/SEO";
 import SchemaOrg from "@/components/SchemaOrg";
 
+const TestimonialCarousel = lazy(() => import("@/components/TestimonialCarousel"));
+
 const iconMap: Record<string, React.ElementType> = {
-  FiMonitor, FiFilm, FiZap, FiSmartphone, FiShield, FiHeadphones,
-  FiTv, FiAirplay, FiTablet, FiCpu, FiCast, FiWifi, FiUsers, FiPlay,
+  FiMonitor,
+  FiFilm,
+  FiZap,
+  FiSmartphone,
+  FiShield,
+  FiHeadphones,
+  FiTv,
+  FiAirplay,
+  FiTablet,
+  FiCpu,
+  FiCast,
+  FiWifi,
+  FiUsers,
+  FiPlay,
 };
 
 const featureImages = [
@@ -38,92 +55,47 @@ const featureImages = [
   "/images/feature-support.jpg",
 ];
 
-/* ─── Color tokens ───
-   bg-night:      #0a1628  (bleu de nuit profond)
-   bg-night-alt:  #111d32  (bleu de nuit plus clair)
-   text-white:    #ffffff
-   text-cream:    #e8e6e1  (blanc cassé)
-   accent-olive:  #5a6b4e  (vert olive)
-   accent-light:  #6b7c5c  (vert olive clair)
-   text-muted:    white/45
-   border-light:  white/[0.06]
-*/
-
-
-/* ═══════════════════════════════════════════
-   STATS BAR — Bleu de nuit alt
-   ═══════════════════════════════════════════ */
-function StatsBar() {
-  const stats = [
-    { target: 15000, suffix: "+", label: "Chaînes TV" },
-    { target: 50000, suffix: "+", label: "Films & Séries" },
-    { target: 99, suffix: "%", label: "Uptime SLA" },
-    { target: 24, suffix: "/7", label: "Support" },
-  ];
-
-  return (
-    <section className="relative py-14 bg-[#111d32] border-y border-white/[0.03]">
-      <div className="max-w-5xl mx-auto px-6 sm:px-8">
-        <ScrollReveal>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-10">
-            {stats.map((stat, i) => (
-              <div key={i} className="text-center">
-                <div className="font-display font-bold text-2xl sm:text-3xl text-white tracking-tight mb-1">
-                  <AnimatedCounter end={stat.target} suffix={stat.suffix} />
-                </div>
-                <div className="text-white/60 text-[11px] tracking-[0.15em] uppercase">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </ScrollReveal>
-      </div>
-    </section>
-  );
-}
-
-/* ═══════════════════════════════════════════
-   ADVANTAGES SECTION
-   ═══════════════════════════════════════════ */
 function AdvantagesSection() {
   return (
-    <section className="relative py-32 bg-[#0a1628] overflow-hidden">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] pointer-events-none"
-        style={{ background: "radial-gradient(ellipse, rgba(90,107,78,0.06) 0%, transparent 60%)" }}
-      />
-
+    <section className="relative py-24 bg-[#08080A] overflow-hidden">
       <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8">
-        <ScrollReveal className="text-center mb-20">
-          <p className="text-[#6b7c5c]/50 text-sm font-medium tracking-[0.2em] uppercase mb-5">
-            Pourquoi nous choisir
+        <ScrollReveal className="mb-14">
+          <p className="text-[#E5A93C] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
+            Pourquoi Ciné Kin
           </p>
-          <h2 className="font-display font-bold text-4xl sm:text-5xl md:text-6xl text-white tracking-[-0.02em] mb-5 leading-tight">
-            Sans <span className="text-white/55">compromis</span>
+          <h2 className="font-display font-bold text-3xl sm:text-5xl text-[#F6F4EF] tracking-[-0.025em] mb-4 leading-tight">
+            La qualité cinéma, sans compromis
           </h2>
-          <p className="text-white/60 text-base max-w-md mx-auto font-light">
-            Tout ce dont vous avez besoin pour un divertissement illimité.
+          <p className="text-[#F6F4EF]/65 text-base max-w-xl">
+            Serveurs haute disponibilité, catalogue international et assistance humaine 7j/7.
           </p>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {ADVANTAGES.map((adv, i) => {
             const Icon = iconMap[adv.icon] || FiMonitor;
             return (
-              <ScrollReveal key={i} delay={i * 0.08} direction="up" distance={30}>
-                <div className="group border border-white/[0.04] rounded-xl overflow-hidden hover:border-[#5a6b4e]/20 transition-all duration-500 hover:-translate-y-1 bg-[#111d32]/50">
-                  <div className="h-32 overflow-hidden relative">
+              <ScrollReveal key={adv.title} delay={i * 0.05} direction="up" distance={20}>
+                <div className="group cine-card cine-card-hover rounded-2xl overflow-hidden h-full flex flex-col">
+                  <div className="h-36 overflow-hidden relative bg-[#0E0E12]">
                     <img
                       src={featureImages[i]}
                       alt={adv.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-75"
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#111d32] via-[#111d32]/40 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#111116] via-[#111116]/35 to-transparent" />
                   </div>
-                  <div className="p-5">
-                    <div className="w-8 h-8 rounded-lg border border-white/[0.06] flex items-center justify-center mb-3 group-hover:border-[#5a6b4e]/25 group-hover:bg-[#5a6b4e]/10 transition-colors">
-                      <Icon className="w-3.5 h-3.5 text-[#6b7c5c]" />
+                  <div className="p-6 flex-1 flex flex-col">
+                    <div className="w-9 h-9 rounded-lg bg-[#E5A93C]/12 border border-[#E5A93C]/25 flex items-center justify-center mb-4">
+                      <Icon className="w-4 h-4 text-[#E5A93C]" />
                     </div>
-                    <h3 className="font-display font-semibold text-base text-white mb-2">{adv.title}</h3>
-                    <p className="text-white/60 text-sm leading-relaxed font-light">{adv.description}</p>
+                    <h3 className="font-display font-semibold text-lg text-[#F6F4EF] mb-2">
+                      {adv.title}
+                    </h3>
+                    <p className="text-[#F6F4EF]/62 text-sm leading-relaxed">
+                      {adv.description}
+                    </p>
                   </div>
                 </div>
               </ScrollReveal>
@@ -135,36 +107,34 @@ function AdvantagesSection() {
   );
 }
 
-/* ═══════════════════════════════════════════
-   HOW IT WORKS
-   ═══════════════════════════════════════════ */
 function HowItWorksSection() {
   return (
-    <section className="relative py-32 bg-[#111d32] overflow-hidden">
-      <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-8">
-        <ScrollReveal className="text-center mb-20">
-          <p className="text-[#6b7c5c]/50 text-sm font-medium tracking-[0.2em] uppercase mb-5">
-            Comment ça marche
+    <section className="relative py-24 bg-[#0E0E12] border-y border-white/[0.06]">
+      <div className="max-w-5xl mx-auto px-6 sm:px-8">
+        <ScrollReveal className="text-center mb-16">
+          <p className="text-[#E5A93C] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
+            Mise en route rapide
           </p>
-          <h2 className="font-display font-bold text-4xl sm:text-5xl md:text-6xl text-white tracking-[-0.02em] leading-tight">
-            En <span className="text-white/55">3 étapes</span>
+          <h2 className="font-display font-bold text-3xl sm:text-5xl text-[#F6F4EF] tracking-[-0.025em]">
+            Prêt à regarder en 3 étapes
           </h2>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-          <div className="hidden md:block absolute top-8 left-[25%] right-[25%] h-px bg-white/[0.03]" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+          <div className="hidden md:block absolute top-10 left-[20%] right-[20%] h-px bg-gradient-to-r from-transparent via-[#E5A93C]/30 to-transparent" />
 
           {HOW_IT_WORKS.map((step, i) => (
-            <ScrollReveal key={i} delay={i * 0.15} direction="up" distance={30}>
-              <div className="relative text-center group">
-                <div className="relative inline-flex items-center justify-center w-16 h-16 mb-6">
-                  <div className="absolute inset-0 rounded-xl border border-white/[0.06] group-hover:border-[#5a6b4e]/20 transition-colors bg-[#0a1628]" />
-                  <div className="relative font-display font-bold text-2xl text-white/50">
-                    {String(step.step).padStart(2, "0")}
-                  </div>
+            <ScrollReveal key={step.step} delay={i * 0.08} direction="up" distance={20}>
+              <div className="cine-card rounded-2xl p-6 text-center relative h-full">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#E5A93C]/12 border border-[#E5A93C]/30 font-mono font-bold text-base text-[#E5A93C] mb-5">
+                  {String(step.step).padStart(2, "0")}
                 </div>
-                <h3 className="font-display font-semibold text-lg text-white mb-2">{step.title}</h3>
-                <p className="text-white/60 text-sm leading-relaxed max-w-[16rem] mx-auto font-light">{step.description}</p>
+                <h3 className="font-display font-semibold text-lg text-[#F6F4EF] mb-2">
+                  {step.title}
+                </h3>
+                <p className="text-[#F6F4EF]/62 text-sm leading-relaxed">
+                  {step.description}
+                </p>
               </div>
             </ScrollReveal>
           ))}
@@ -174,56 +144,58 @@ function HowItWorksSection() {
   );
 }
 
-
-/* ═══════════════════════════════════════════
-   RESELLER CTA
-   ═══════════════════════════════════════════ */
 function ResellerCTASection() {
   return (
-    <section className="relative py-32 bg-[#111d32] overflow-hidden">
-      <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-8">
+    <section className="relative py-24 bg-[#0E0E12] border-y border-white/[0.06] overflow-hidden">
+      <div className="max-w-6xl mx-auto px-6 sm:px-8">
         <ScrollReveal>
-          <div className="border border-white/[0.03] rounded-2xl p-10 sm:p-14 lg:p-16 text-center relative overflow-hidden hover:border-[#5a6b4e]/10 transition-colors duration-500 bg-[#0a1628]/60">
-            <div className="absolute top-0 right-0 w-64 h-64 pointer-events-none"
-              style={{ background: "radial-gradient(circle, rgba(90,107,78,0.08) 0%, transparent 60%)" }}
+          <div className="cine-card rounded-3xl p-8 sm:p-12 lg:p-14 relative overflow-hidden">
+            <div
+              className="absolute -top-24 -right-24 w-80 h-80 pointer-events-none"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(229,169,60,0.14) 0%, transparent 65%)",
+              }}
             />
-            <div className="absolute bottom-0 left-0 w-64 h-64 pointer-events-none"
-              style={{ background: "radial-gradient(circle, rgba(107,124,92,0.04) 0%, transparent 60%)" }}
-            />
-
-            <div className="relative max-w-xl mx-auto">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#5a6b4e]/12 bg-white/[0.02] mb-8">
-                <FiUsers className="w-4 h-4 text-[#6b7c5c]/60" />
-                <span className="text-xs text-[#6b7c5c]/60 font-medium tracking-[0.15em] uppercase">Programme Revendeur</span>
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-7">
+                <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#E5A93C] mb-4">
+                  <FiUsers className="w-4 h-4" />
+                  <span>Programme Revendeur</span>
+                </div>
+                <h2 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-[#F6F4EF] tracking-[-0.025em] leading-tight mb-4">
+                  Développez votre activité avec Ciné Kin
+                </h2>
+                <p className="text-[#F6F4EF]/68 text-base leading-relaxed max-w-xl mb-8">
+                  Profitez d'un portail revendeur dédié, d'activations instantanées
+                  par crédits et de marges attractives avec un accompagnement prioritaire.
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link to="/revendeurs" className="btn-gold px-6 py-3.5 rounded-xl text-sm">
+                    Voir les packs revendeurs
+                    <FiArrowRight className="w-4 h-4" />
+                  </Link>
+                  <Link to="/revendeur" className="btn-obsidian px-6 py-3.5 rounded-xl text-sm">
+                    Accéder au portail revendeur
+                  </Link>
+                </div>
               </div>
 
-              <h2 className="font-display font-bold text-4xl sm:text-5xl text-white mb-5 tracking-[-0.02em] leading-tight">
-                Devenez <span className="text-white/55">revendeur</span>
-              </h2>
-              <p className="text-white/50 text-base mb-10 leading-relaxed max-w-md mx-auto font-light">
-                Rejoignez notre réseau et bénéficiez de marges de plus de 150%.
-              </p>
-
-              <Link to="/revendeurs">
-                <MagneticButton
-                  className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-semibold text-white border border-[#5a6b4e]/15 rounded-full hover:bg-[#5a6b4e]/10 hover:border-[#5a6b4e]/25 transition-all tracking-wide bg-white/[0.02]"
-                  strength={0.15}
-                >
-                  Découvrir
-                  <FiArrowRight className="w-3.5 h-3.5" />
-                </MagneticButton>
-              </Link>
-
-              <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-8">
+              <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
                 {[
-                  { value: "150%+", label: "Marge" },
-                  { value: "1 000+", label: "Revendeurs" },
-                  { value: "Instantané", label: "Activation" },
-                  { value: "24/7", label: "Support" },
-                ].map((stat, i) => (
-                  <div key={i} className="text-center">
-                    <div className="font-display font-bold text-xl text-white/70">{stat.value}</div>
-                    <div className="text-white/60 text-xs mt-1 tracking-[0.1em] uppercase">{stat.label}</div>
+                  { value: "150%+", label: "Marge potentielle" },
+                  { value: "Instantané", label: "Activation MAC" },
+                  { value: "Portail", label: "Gestion autonome" },
+                  { value: "7j/7", label: "Support dédié" },
+                ].map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-xl bg-[#08080A] border border-white/[0.07] p-5"
+                  >
+                    <div className="font-display font-bold text-xl text-[#E5A93C]">
+                      {stat.value}
+                    </div>
+                    <div className="text-[#F6F4EF]/60 text-xs mt-1">{stat.label}</div>
                   </div>
                 ))}
               </div>
@@ -235,121 +207,136 @@ function ResellerCTASection() {
   );
 }
 
-/* ═══════════════════════════════════════════
-   TESTIMONIALS
-   ═══════════════════════════════════════════ */
 function TestimonialsSection() {
   return (
-    <section className="relative py-32 bg-[#0a1628] overflow-hidden">
-      <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8">
-        <ScrollReveal className="text-center mb-16">
-          <p className="text-[#6b7c5c]/50 text-sm font-medium tracking-[0.2em] uppercase mb-5">
-            Témoignages
+    <section className="relative py-24 bg-[#08080A] overflow-hidden">
+      <div className="max-w-6xl mx-auto px-6 sm:px-8">
+        <ScrollReveal className="mb-12">
+          <p className="text-[#E5A93C] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
+            Avis clients
           </p>
-          <h2 className="font-display font-bold text-4xl sm:text-5xl md:text-6xl text-white tracking-[-0.02em] leading-tight">
-            Ils nous <span className="text-white/55">font confiance</span>
+          <h2 className="font-display font-bold text-3xl sm:text-5xl text-[#F6F4EF] tracking-[-0.025em]">
+            Ils regardent déjà avec Ciné Kin
           </h2>
         </ScrollReveal>
 
-        <ScrollReveal delay={0.15}>
-          <Suspense fallback={<div className="h-64" />}>
-            <TestimonialCarousel />
-          </Suspense>
-        </ScrollReveal>
+        <Suspense fallback={<div className="h-56" />}>
+          <TestimonialCarousel />
+        </Suspense>
       </div>
     </section>
   );
 }
 
-/* ═══════════════════════════════════════════
-   FAQ SECTION
-   ═══════════════════════════════════════════ */
 function FAQSection() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const featuredFaq = FAQ.slice(0, 6);
 
   return (
-    <section className="relative py-32 bg-[#111d32] overflow-hidden">
-      <div className="relative z-10 max-w-2xl mx-auto px-6 sm:px-8">
-        <ScrollReveal className="text-center mb-16">
-          <p className="text-white/60 text-sm font-medium tracking-[0.2em] uppercase mb-5">
-            FAQ
+    <section className="relative py-24 bg-[#0E0E12] border-t border-white/[0.06]">
+      <div className="max-w-3xl mx-auto px-6 sm:px-8">
+        <ScrollReveal className="text-center mb-12">
+          <p className="text-[#E5A93C] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
+            Questions fréquentes
           </p>
-          <h2 className="font-display font-bold text-4xl sm:text-5xl md:text-6xl text-white tracking-[-0.02em] leading-tight">
-            Questions <span className="text-white/55">fréquentes</span>
+          <h2 className="font-display font-bold text-3xl sm:text-5xl text-[#F6F4EF] tracking-[-0.025em]">
+            Tout savoir avant de démarrer
           </h2>
         </ScrollReveal>
 
-        <div className="space-y-2">
-          {FAQ.map((item, i) => (
-            <ScrollReveal key={i} delay={i * 0.04} direction="up" distance={15}>
-              <div className="border border-white/[0.03] rounded-lg overflow-hidden hover:border-white/[0.06] transition-colors bg-[#0a1628]/50">
+        <div className="space-y-2.5">
+          {featuredFaq.map((item, i) => {
+            const isOpen = openIndex === i;
+            return (
+              <div
+                key={item.question}
+                className={`rounded-xl border transition-colors ${
+                  isOpen
+                    ? "border-[#E5A93C]/35 bg-[#131318]"
+                    : "border-white/[0.07] bg-[#111116] hover:border-white/[0.14]"
+                }`}
+              >
                 <button
-                  onClick={() => setOpenIndex(openIndex === i ? null : i)}
-                  className="w-full flex items-center justify-between p-4 text-left"
+                  type="button"
+                  onClick={() => setOpenIndex(isOpen ? null : i)}
+                  aria-expanded={isOpen}
+                  className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
                 >
-                  <span className="font-display font-medium text-white/65 text-base pr-4">{item.question}</span>
-                  {openIndex === i ? (
-                    <FiChevronUp className="w-5 h-5 text-[#5a6b4e] flex-shrink-0" />
-                  ) : (
-                    <FiChevronDown className="w-5 h-5 text-white/55 flex-shrink-0" />
-                  )}
+                  <span className="font-display font-medium text-[#F6F4EF] text-base">
+                    {item.question}
+                  </span>
+                  <FiChevronDown
+                    className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
+                      isOpen ? "rotate-180 text-[#E5A93C]" : "text-[#F6F4EF]/50"
+                    }`}
+                  />
                 </button>
-                {openIndex === i && (
+                {isOpen && (
                   <motion.div
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
-                    transition={{ duration: 0.3 }}
-                    className="px-4 pb-4"
+                    transition={{ duration: 0.2 }}
+                    className="px-5 pb-5"
                   >
-                    <p className="text-white/50 text-base leading-relaxed font-light">{item.answer}</p>
+                    <p className="text-[#F6F4EF]/68 text-sm leading-relaxed">
+                      {item.answer}
+                    </p>
                   </motion.div>
                 )}
               </div>
-            </ScrollReveal>
-          ))}
+            );
+          })}
+        </div>
+
+        <div className="text-center mt-8">
+          <Link
+            to="/faq"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#E5A93C] hover:text-[#F2C265] transition-colors"
+          >
+            Voir toutes les questions
+            <FiArrowRight className="w-4 h-4" />
+          </Link>
         </div>
       </div>
     </section>
   );
 }
 
-/* ═══════════════════════════════════════════
-   FINAL CTA
-   ═══════════════════════════════════════════ */
 function FinalCTASection() {
   return (
-    <section className="relative py-32 bg-[#0a1628] overflow-hidden">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] pointer-events-none"
+    <section className="relative py-24 bg-[#08080A] overflow-hidden">
+      <div
+        className="absolute inset-0 pointer-events-none"
         style={{
-          background: "radial-gradient(ellipse, rgba(90,107,78,0.06) 0%, rgba(107,124,92,0.03) 50%, transparent 70%)",
+          background:
+            "radial-gradient(ellipse at 50% 50%, rgba(229,169,60,0.09) 0%, transparent 60%)",
         }}
       />
 
-      <div className="relative z-10 max-w-2xl mx-auto px-6 sm:px-8 text-center">
+      <div className="relative z-10 max-w-3xl mx-auto px-6 sm:px-8 text-center">
         <ScrollReveal>
-          <h2 className="font-display font-bold text-5xl sm:text-6xl text-white mb-6 tracking-[-0.02em] leading-tight">
-            Prêt à <span className="text-white/55">commencer</span> ?
-          </h2>
-          <p className="text-white/50 text-base mb-10 max-w-md mx-auto font-light">
-            Essayez gratuitement pendant 24h ou choisissez l'offre qui vous convient.
+          <p className="text-[#E5A93C] text-xs font-semibold tracking-[0.2em] uppercase mb-4">
+            Essai immédiat
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link to="/commande?plan=trial">
-              <MagneticButton
-                className="px-8 py-4 text-base font-medium text-white/55 border border-white/[0.10] rounded-full hover:border-[#5a6b4e]/20 hover:text-white/75 transition-all tracking-wide bg-white/[0.02]"
-                strength={0.15}
-              >
-                Essai gratuit 24h
-              </MagneticButton>
+          <h2 className="font-display font-bold text-4xl sm:text-5xl text-[#F6F4EF] mb-5 tracking-[-0.025em] leading-tight">
+            Testez Ciné Kin gratuitement pendant 24h
+          </h2>
+          <p className="text-[#F6F4EF]/65 text-base mb-9 max-w-lg mx-auto">
+            Vérifiez la qualité 4K et la fluidité sur votre propre écran avant de choisir votre abonnement.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+            <Link
+              to="/offres"
+              className="btn-gold px-8 py-4 rounded-xl text-base shadow-[0_8px_28px_rgba(229,169,60,0.28)]"
+            >
+              Choisir mon abonnement
+              <FiArrowRight className="w-4 h-4" />
             </Link>
-            <Link to="/offres">
-              <MagneticButton
-                className="px-8 py-4 text-base font-semibold text-white bg-[#5a6b4e] rounded-full hover:bg-[#4d5d42] transition-all flex items-center gap-2.5 tracking-wide shadow-lg shadow-[#5a6b4e]/15"
-                strength={0.15}
-              >
-                Voir les offres
-                <FiArrowRight className="w-4 h-4" />
-              </MagneticButton>
+            <Link
+              to="/commande?plan=trial&type=client"
+              className="btn-obsidian px-8 py-4 rounded-xl text-base"
+            >
+              Démarrer l'essai 24h
             </Link>
           </div>
         </ScrollReveal>
@@ -358,31 +345,21 @@ function FinalCTASection() {
   );
 }
 
-/* ═══════════════════════════════════════════
-   HOME PAGE
-   ═══════════════════════════════════════════ */
 export default function Home() {
   return (
     <>
       <SchemaOrg />
       <SEO
-        title="Abonnement IPTV Premium - 15000+ Chaînes en 4K"
-        description="Ciné Kin Premium offre le meilleur service IPTV avec 15000+ chaînes, films et séries en 4K UHD. Essai gratuit 24h. Compatible tous appareils."
+        title="Abonnement IPTV Premium - 15 000+ Chaînes en 4K"
+        description="Ciné Kin Premium offre le meilleur service IPTV avec 15 000+ chaînes, films et séries en 4K UHD. Essai gratuit 24h. Compatible tous appareils."
       />
-      <ParallaxHero>
-        <HeroSection />
-      </ParallaxHero>
-      <TrustBadges />
-      <StatsBar />
+      <HeroSection />
+      <OffersSection />
       <AdvantagesSection />
       <HowItWorksSection />
-      <OffersSection />
-      <PromoCode />
-      <SavingsCalculator />
       <Gallery />
       <ResellerCTASection />
       <TestimonialsSection />
-      <ServerStatus />
       <FAQSection />
       <FinalCTASection />
     </>
