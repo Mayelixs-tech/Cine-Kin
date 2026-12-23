@@ -482,7 +482,7 @@ export function createCinetPayClient(
         success_url: req.successUrl,
         failed_url: req.failedUrl,
         notify_url: req.notifyUrl,
-        direct_pay: false,
+        channel: "PUSH",
       };
       if (req.clientPhoneNumber) {
         payload.client_phone_number = req.clientPhoneNumber;
@@ -492,22 +492,48 @@ export function createCinetPayClient(
         requestJson("POST", "/v1/payment", payload, token)
       );
 
-      const paymentUrl =
-        typeof raw.payment_url === "string" ? raw.payment_url.trim() : "";
-      const paymentToken =
-        typeof raw.payment_token === "string" ? raw.payment_token.trim() : "";
-      const notifyToken =
-        typeof raw.notify_token === "string" ? raw.notify_token.trim() : "";
-      const transactionId =
-        typeof raw.transaction_id === "string" ? raw.transaction_id.trim() : "";
+      const nested =
+        raw.data && typeof raw.data === "object"
+          ? (raw.data as Record<string, unknown>)
+          : undefined;
+      const detailsObj =
+        raw.details && typeof raw.details === "object"
+          ? (raw.details as Record<string, unknown>)
+          : undefined;
+
+      const pickString = (...vals: unknown[]): string => {
+        for (const v of vals) {
+          if (typeof v === "string" && v.trim()) return v.trim();
+        }
+        return "";
+      };
+
+      const paymentUrl = pickString(raw.payment_url, nested?.payment_url);
+      const paymentToken = pickString(raw.payment_token, nested?.payment_token);
+      const notifyToken = pickString(raw.notify_token, nested?.notify_token);
+      const transactionId = pickString(
+        raw.transaction_id,
+        nested?.transaction_id
+      );
       const merchantTransactionId =
-        typeof raw.merchant_transaction_id === "string"
-          ? raw.merchant_transaction_id.trim()
-          : req.merchantTransactionId;
+        pickString(raw.merchant_transaction_id, nested?.merchant_transaction_id) ||
+        req.merchantTransactionId;
 
       if (!paymentUrl || !paymentUrl.startsWith("https://")) {
+        const reason = pickString(
+          raw.description,
+          raw.message,
+          detailsObj?.message,
+          detailsObj?.status,
+          raw.status
+        );
+        const codePart =
+          typeof raw.code === "number" ? `code=${raw.code}` : null;
+        const summary = [codePart, reason].filter(Boolean).join(" · ");
         throw new CinetPayError(
-          "CinetPay n'a pas renvoyé d'URL de paiement valide.",
+          summary
+            ? `CinetPay n'a pas renvoyé d'URL de paiement (${summary}).`
+            : "CinetPay n'a pas renvoyé d'URL de paiement valide.",
           typeof raw.code === "number" ? raw.code : undefined,
           typeof raw.status === "string" ? raw.status : undefined
         );
