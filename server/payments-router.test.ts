@@ -150,7 +150,7 @@ describe("payments router & CinetPay webhook flow", () => {
     };
   });
 
-  it("initiates a client plan under $100 in CDF using authoritative server rate (2400 CDF/$)", async () => {
+  it("initiates a client plan in direct USD using authoritative server pricing", async () => {
     const router = createPaymentsRouter(() => mockClient);
     const caller = createCallerFactory(router)(makeCtx());
 
@@ -163,8 +163,8 @@ describe("payments router & CinetPay webhook flow", () => {
       phone: "0830240073",
     });
 
-    expect(result.amount).toBe(168_000);
-    expect(result.currency).toBe("CDF");
+    expect(result.amount).toBe(70);
+    expect(result.currency).toBe("USD");
     expect(result.paymentUrl).toBe(
       "https://secure.cinetpay.net/checkout/pt_mock_token"
     );
@@ -181,8 +181,8 @@ describe("payments router & CinetPay webhook flow", () => {
 
     expect(shared.payments).toHaveLength(1);
     expect(shared.payments[0]).toMatchObject({
-      amount: 168_000,
-      currency: "CDF",
+      amount: 70,
+      currency: "USD",
       notifyToken: "nt_super_secret_token",
       status: "pending",
     });
@@ -287,8 +287,8 @@ describe("payments router & CinetPay webhook flow", () => {
     expect(receipt).toMatchObject({
       transactionId: initiated.merchantTransactionId,
       status: "accepted",
-      amount: 60_000,
-      currency: "CDF",
+      amount: 25,
+      currency: "USD",
       planName: "3 mois",
       customerFirstName: "Aline",
     });
