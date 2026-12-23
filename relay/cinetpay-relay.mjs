@@ -1,6 +1,11 @@
+import dns from "node:dns";
 import http from "node:http";
+import https from "node:https";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { pathToFileURL } from "node:url";
+
+// Prefer IPv4 DNS results globally (matches CinetPay SDK's forceIPv4 guidance).
+dns.setDefaultResultOrder("ipv4first");
 
 export const ALLOWED_TARGETS = new Set([
   "https://api.cinetpay.net",
@@ -10,6 +15,83 @@ export const ALLOWED_TARGETS = new Set([
 const MAX_BODY_BYTES = 64 * 1024; // 64 KiB
 const MAX_CLOCK_SKEW_MS = 60_000; // ±60s replay protection
 const UPSTREAM_TIMEOUT_MS = 15_000;
+
+/**
+ * Performs an HTTPS request strictly over IPv4 (`family: 4`) so CinetPay's
+ * IPv4 IP whitelist always matches the host's documented static IPv4 egress.
+ */
+export function ipv4HttpsFetch(urlString, options = {}) {
+  return new Promise((resolve, reject) => {
+    const parsed = new URL(urlString);
+    const method = (options.method || "GET").toUpperCase();
+    const headers = { ...(options.headers || {}) };
+    const body = options.body;
+
+    if (body !== undefined && body !== null) {
+      headers["Content-Length"] = String(Buffer.byteLength(body, "utf8"));
+    }
+
+    const req = https.request(
+      {
+        protocol: parsed.protocol,
+        hostname: parsed.hostname,
+        port: parsed.port || 443,
+        path: `${parsed.pathname}${parsed.search}`,
+        method,
+        headers,
+        family: 4,
+      },
+      res => {
+        const chunks = [];
+        res.on("data", chunk => chunks.push(chunk));
+        res.on("end", () => {
+          const textBody = Buffer.concat(chunks).toString("utf8");
+          const responseHeaders = new Headers();
+          for (const [k, v] of Object.entries(res.headers)) {
+            if (Array.isArray(v)) {
+              for (const item of v) responseHeaders.append(k, item);
+            } else if (typeof v === "string") {
+              responseHeaders.set(k, v);
+            }
+          }
+          resolve({
+            status: res.statusCode || 502,
+            headers: responseHeaders,
+            text: async () => textBody,
+          });
+        });
+      }
+    );
+
+    const onAbort = () => {
+      const err = new Error("Aborted");
+      err.name = "AbortError";
+      req.destroy(err);
+    };
+
+    if (options.signal) {
+      if (options.signal.aborted) {
+        onAbort();
+        return;
+      }
+      options.signal.addEventListener("abort", onAbort, { once: true });
+    }
+
+    req.on("error", err => {
+      if (options.signal) options.signal.removeEventListener("abort", onAbort);
+      reject(err);
+    });
+
+    req.on("close", () => {
+      if (options.signal) options.signal.removeEventListener("abort", onAbort);
+    });
+
+    if (body !== undefined && body !== null) {
+      req.write(body, "utf8");
+    }
+    req.end();
+  });
+}
 
 export function isAllowedCinetPayRoute(method, pathname) {
   const upper = String(method || "").toUpperCase();
@@ -80,7 +162,7 @@ async function readBody(req) {
  */
 export function createRelayHandler({
   secret,
-  fetchImpl = globalThis.fetch,
+  fetchImpl = ipv4HttpsFetch,
   now = () => Date.now(),
 } = {}) {
   if (!secret || secret.length < 32) {
@@ -209,8 +291,24 @@ export function startRelayServer() {
         event: "cinetpay_relay_started",
         host,
         port,
+        ipv4Only: true,
       })
     );
+    ipv4HttpsFetch("https://api4.ipify.org?format=json", { method: "GET" })
+      .then(async res => {
+        if (res.status === 200) {
+          const info = JSON.parse(await res.text());
+          console.log(
+            JSON.stringify({
+              timestamp: new Date().toISOString(),
+              level: "info",
+              event: "cinetpay_relay_egress_ipv4",
+              egressIpv4: info.ip,
+            })
+          );
+        }
+      })
+      .catch(() => {});
   });
 
   return server;
