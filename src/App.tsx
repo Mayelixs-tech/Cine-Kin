@@ -3,8 +3,8 @@ import { Routes, Route, useLocation } from "react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
-import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
+import ComingSoonPortal from "./pages/ComingSoonPortal";
 import { useAnalytics } from "./hooks/useAnalytics";
 
 // Lazy load pages for performance
@@ -19,14 +19,16 @@ const Contact = lazy(() => import("./pages/Contact"));
 const PolitiqueConfidentialite = lazy(() => import("./pages/PolitiqueConfidentialite"));
 const MentionsLegales = lazy(() => import("./pages/MentionsLegales"));
 const Tutoriels = lazy(() => import("./pages/Tutoriels"));
-const AdminPanel = lazy(() => import("./pages/admin/AdminPanel"));
 const Blog = lazy(() => import("./pages/Blog"));
 const BlogArticle = lazy(() => import("./pages/BlogArticle"));
 const Faq = lazy(() => import("./pages/Faq"));
 const ThankYou = lazy(() => import("./pages/ThankYou"));
 const Status = lazy(() => import("./pages/Status"));
-const ResellerPortal = lazy(() => import("./pages/reseller/ResellerPortal"));
-const ClientPortal = lazy(() => import("./pages/client/ClientPortal"));
+
+// Note : AdminPanel (`./pages/admin/AdminPanel`), ResellerPortal
+// (`./pages/reseller/ResellerPortal`) et ClientPortal
+// (`./pages/client/ClientPortal`) restent conservés dans le dépôt et seront
+// réactivés ici dès la finalisation de l'application lecteur IPTV.
 
 const pageVariants = {
   initial: { opacity: 0, y: 10 },
@@ -94,13 +96,24 @@ export default function App() {
           <Route path="/faq" element={<LazyPage><AnimatedPage><Faq /></AnimatedPage></LazyPage>} />
           <Route path="/merci" element={<LazyPage><AnimatedPage><ThankYou /></AnimatedPage></LazyPage>} />
           <Route path="/status" element={<LazyPage><AnimatedPage><Status /></AnimatedPage></LazyPage>} />
+          <Route
+            path="/espace-client"
+            element={<AnimatedPage><ComingSoonPortal kind="playlists" /></AnimatedPage>}
+          />
+          <Route
+            path="/revendeur"
+            element={<AnimatedPage><ComingSoonPortal kind="login" /></AnimatedPage>}
+          />
+          <Route
+            path="/login"
+            element={<AnimatedPage><ComingSoonPortal kind="login" /></AnimatedPage>}
+          />
+          <Route
+            path="/admin"
+            element={<AnimatedPage><ComingSoonPortal kind="admin" /></AnimatedPage>}
+          />
           <Route path="*" element={<LazyPage><AnimatedPage><NotFound /></AnimatedPage></LazyPage>} />
         </Route>
-        <Route path="/admin" element={<LazyPage><AdminPanel /></LazyPage>} />
-        <Route path="/revendeur" element={<LazyPage><ResellerPortal /></LazyPage>} />
-        <Route path="/espace-client" element={<LazyPage><ClientPortal /></LazyPage>} />
-        <Route path="/login" element={<Login />} />
-        <Route path="*" element={<NotFound />} />
       </Routes>
     </AnimatePresence>
   );
