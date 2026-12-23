@@ -21,6 +21,7 @@ const routeNames: Record<string, string> = {
   login: "Connexion",
   "espace-client": "Gérer les playlists",
   revendeur: "Connexion",
+  admin: "Administration",
 };
 
 export default function Breadcrumbs() {
