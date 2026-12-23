@@ -264,6 +264,7 @@ export function createCinetPayClient(
       const headers: Record<string, string> = {
         Accept: "application/json",
         "Content-Type": "application/json",
+        "User-Agent": "CineKinPremium/1.0 (+https://cinekinpremium.live)",
       };
       if (bearerToken) {
         headers.Authorization = `Bearer ${bearerToken}`;
@@ -281,10 +282,22 @@ export function createCinetPayClient(
       try {
         data = text ? (JSON.parse(text) as Record<string, unknown>) : {};
       } catch {
+        const cfMitigated = response.headers.get("cf-mitigated");
+        const cfRay = response.headers.get("cf-ray");
+        const titleMatch = text.match(/<title[^>]*>([^<]{1,80})<\/title>/i);
+        const title = titleMatch?.[1]?.trim();
+        const details = [
+          `HTTP ${response.status}`,
+          cfMitigated ? `cf-mitigated=${cfMitigated}` : null,
+          title ? `title=${title}` : null,
+          cfRay ? `cf-ray=${cfRay}` : null,
+        ]
+          .filter(Boolean)
+          .join(", ");
         throw new CinetPayError(
-          `Réponse CinetPay non-JSON (HTTP ${response.status}).`,
+          `Réponse CinetPay non-JSON (${details}).`,
           undefined,
-          undefined,
+          cfMitigated ? "WAF_BLOCKED" : "NON_JSON_RESPONSE",
           response.status
         );
       }
