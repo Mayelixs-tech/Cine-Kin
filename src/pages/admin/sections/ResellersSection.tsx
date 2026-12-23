@@ -180,7 +180,7 @@ export default function ResellersSection() {
                   ),
                 })
               }
-              className="w-full bg-[#5a6b4e] text-white hover:bg-[#4d5d42]"
+              className="w-full bg-[#E5A93C] text-[#08080A] font-semibold hover:bg-[#F2C265]"
             >
               <Plus className="mr-1.5 h-4 w-4" />
               {create.isPending ? "Création…" : "Créer le revendeur"}
@@ -236,7 +236,7 @@ export default function ResellersSection() {
           <DialogFooter>
             <Button
               onClick={() => setCreatedCredential(null)}
-              className="bg-[#5a6b4e] text-white hover:bg-[#4d5d42]"
+              className="bg-[#E5A93C] text-[#08080A] font-semibold hover:bg-[#F2C265]"
             >
               J'ai copié, fermer
             </Button>
@@ -330,7 +330,7 @@ function ResellerCard({
     <div className="rounded-xl border border-border bg-card">
       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#5a6b4e]/15 text-[#8ba26f]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E5A93C]/15 text-[#E5A93C]">
             <Store className="h-5 w-5" />
           </div>
           <div>
@@ -403,7 +403,7 @@ function ResellerCard({
         <CollapsibleContent>
           <div className="overflow-x-auto border-t border-border">
             <div className="flex items-center gap-2 px-5 py-3 text-sm font-medium text-foreground">
-              <KeyRound className="h-4 w-4 text-[#8ba26f]" />
+              <KeyRound className="h-4 w-4 text-[#E5A93C]" />
               Activations
             </div>
             <Table>

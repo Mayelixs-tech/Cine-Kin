@@ -63,7 +63,7 @@ const articles = [
 
 export default function Blog() {
   return (
-    <div className="min-h-screen bg-[#0a1628] pt-20">
+    <div className="min-h-screen bg-[#08080A] pt-20">
       <SEO
         title="Blog - Actualités et Guides IPTV"
         description="Guides, actualités et conseils sur l'IPTV. Découvrez nos articles sur les chaînes 4K, la sécurité, le matériel et les nouveautés."
@@ -72,16 +72,16 @@ export default function Blog() {
       {/* Hero */}
       <section className="relative py-20 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none"
-          style={{ background: "radial-gradient(ellipse at 50% 30%, rgba(90,107,78,0.06) 0%, transparent 50%)" }}
+          style={{ background: "radial-gradient(ellipse at 50% 30%, rgba(229,169,60,0.06) 0%, transparent 50%)" }}
         />
         <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8 text-center">
           <ScrollReveal>
             <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.02] mb-8">
-              <FiCalendar className="w-4 h-4 text-[#6b7c5c]" />
+              <FiCalendar className="w-4 h-4 text-[#E5A93C]" />
               <span className="text-sm text-white/50">Blog & Actualités</span>
             </div>
             <h1 className="font-display font-bold text-4xl sm:text-5xl text-white mb-5 tracking-[-0.02em]">
-              Le <span className="text-[#6b7c5c]">blog</span> Ciné Kin
+              Le <span className="text-[#E5A93C]">blog</span> Ciné Kin
             </h1>
             <p className="text-white/60 text-lg max-w-2xl mx-auto font-light leading-relaxed">
               Guides, conseils et actualités sur l'IPTV et le streaming. Tout ce qu'il faut savoir pour profiter pleinement de votre abonnement.
@@ -105,13 +105,13 @@ export default function Blog() {
                 onClick={() => window.location.href = `/blog/${article.id}`}
               >
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-[#5a6b4e]/10 flex items-center justify-center">
-                    <article.icon className="w-5 h-5 text-[#6b7c5c]" />
+                  <div className="w-10 h-10 rounded-xl bg-[#E5A93C]/10 flex items-center justify-center">
+                    <article.icon className="w-5 h-5 text-[#E5A93C]" />
                   </div>
-                  <span className="text-[#6b7c5c] text-xs font-semibold uppercase tracking-wider">{article.category}</span>
+                  <span className="text-[#E5A93C] text-xs font-semibold uppercase tracking-wider">{article.category}</span>
                 </div>
 
-                <h2 className="font-display font-semibold text-lg text-white mb-3 group-hover:text-[#6b7c5c] transition-colors">
+                <h2 className="font-display font-semibold text-lg text-white mb-3 group-hover:text-[#E5A93C] transition-colors">
                   {article.title}
                 </h2>
 
@@ -130,7 +130,7 @@ export default function Blog() {
                       {article.readTime}
                     </span>
                   </div>
-                  <FiArrowRight className="w-4 h-4 text-white/20 group-hover:text-[#6b7c5c] group-hover:translate-x-1 transition-all" />
+                  <FiArrowRight className="w-4 h-4 text-white/20 group-hover:text-[#E5A93C] group-hover:translate-x-1 transition-all" />
                 </div>
               </motion.article>
             ))}
@@ -139,11 +139,11 @@ export default function Blog() {
       </section>
 
       {/* CTA */}
-      <section className="relative py-16 pb-24 bg-[#111d32]/30">
+      <section className="relative py-16 pb-24 bg-[#131318]/30">
         <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8 text-center">
           <ScrollReveal>
             <h2 className="font-display font-bold text-3xl text-white mb-4">
-              Prêt à <span className="text-[#6b7c5c]">commencer</span> ?
+              Prêt à <span className="text-[#E5A93C]">commencer</span> ?
             </h2>
             <p className="text-white/60 text-lg mb-8 max-w-xl mx-auto font-light">
               Essayez notre service gratuitement pendant 24h. Aucun engagement.
@@ -151,7 +151,7 @@ export default function Blog() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 to="/offres"
-                className="px-8 py-4 bg-[#5a6b4e] text-white font-semibold rounded-xl hover:bg-[#4d5d42] transition-all text-base"
+                className="px-8 py-4 bg-[#E5A93C] text-[#08080A] font-semibold rounded-xl hover:bg-[#F2C265] transition-all text-base"
               >
                 Découvrir nos offres
               </Link>

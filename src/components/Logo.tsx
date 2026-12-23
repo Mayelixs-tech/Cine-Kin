@@ -4,7 +4,7 @@ interface LogoProps {
   variant?: "full" | "icon";
 }
 
-export default function Logo({ className = "", size = 40, variant = "full" }: LogoProps) {
+export default function Logo({ className = "", size = 36, variant = "full" }: LogoProps) {
   const s = size;
 
   if (variant === "icon") {
@@ -14,7 +14,7 @@ export default function Logo({ className = "", size = 40, variant = "full" }: Lo
         alt="Ciné Kin Premium"
         width={s}
         height={s}
-        className={`rounded-xl object-cover ${className}`}
+        className={`rounded-xl object-cover ring-1 ring-[#E5A93C]/30 ${className}`}
         style={{ width: s, height: s }}
       />
     );
@@ -27,20 +27,18 @@ export default function Logo({ className = "", size = 40, variant = "full" }: Lo
         alt=""
         width={s}
         height={s}
-        className="rounded-xl object-cover"
+        className="rounded-xl object-cover ring-1 ring-[#E5A93C]/30 shadow-sm"
         style={{ width: s, height: s }}
       />
       <span
-        className="font-display font-bold tracking-tight"
+        className="font-display font-bold tracking-[-0.02em] flex items-baseline gap-1.5"
         style={{
-          fontSize: s * 0.45,
+          fontSize: Math.max(15, s * 0.48),
           lineHeight: 1,
         }}
       >
-        <span className="text-white">Ciné Kin</span>{" "}
-        <span className="bg-gradient-to-r from-[#5a6b4e] to-[#8aaf8a] bg-clip-text text-transparent">
-          Premium
-        </span>
+        <span className="text-[#F6F4EF]">Ciné Kin</span>
+        <span className="text-[#E5A93C] font-semibold">Premium</span>
       </span>
     </div>
   );

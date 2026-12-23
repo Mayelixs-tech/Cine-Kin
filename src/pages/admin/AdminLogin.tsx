@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import { Link } from "react-router";
+import { ShieldCheck, ArrowLeft } from "lucide-react";
 import { trpc } from "@/providers/trpc";
 import { useToast } from "@/components/Toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import Logo from "@/components/Logo";
 
 export default function AdminLogin() {
   const { toast } = useToast();
@@ -25,27 +27,26 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0a1628] px-6">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#5a6b4e]/15 text-[#8ba26f]">
-            <ShieldCheck className="h-6 w-6" />
+    <div className="flex min-h-screen items-center justify-center bg-[#08080A] px-6 relative overflow-hidden">
+      <div
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-80 w-[560px]"
+        style={{
+          background:
+            "radial-gradient(ellipse, rgba(229,169,60,0.10) 0%, transparent 65%)",
+        }}
+      />
+      <div className="relative z-10 w-full max-w-sm">
+        <div className="mb-8 flex flex-col items-center text-center">
+          <Logo size={36} variant="full" className="mb-5" />
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E5A93C]/12 border border-[#E5A93C]/25 px-3 py-1 text-xs font-semibold text-[#E5A93C]">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span>Administration</span>
           </div>
-          <h1
-            className="text-2xl font-bold tracking-wide text-white"
-            style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
-          >
-            Ciné<span className="font-light text-[#6b7c5c]">Kin</span>
-          </h1>
-          <p className="mt-1 text-sm text-white/50">Administration</p>
         </div>
 
-        <form
-          onSubmit={submit}
-          className="space-y-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6"
-        >
+        <form onSubmit={submit} className="cine-card space-y-5 rounded-2xl p-6">
           <div className="space-y-2">
-            <Label htmlFor="admin-password" className="text-white/70">
+            <Label htmlFor="admin-password" className="text-[#F6F4EF]/75 text-xs">
               Mot de passe administrateur
             </Label>
             <Input
@@ -54,17 +55,27 @@ export default function AdminLogin() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
-              className="border-white/10 bg-white/[0.03] text-white"
+              className="h-11 rounded-xl border-white/[0.12] bg-[#08080A] text-[#F6F4EF] focus-visible:ring-[#E5A93C]"
             />
           </div>
           <Button
             type="submit"
             disabled={login.isPending || !password}
-            className="w-full bg-[#5a6b4e] text-white hover:bg-[#4d5d42]"
+            className="h-11 w-full rounded-xl bg-[#E5A93C] text-[#08080A] font-semibold hover:bg-[#F2C265]"
           >
             {login.isPending ? "Connexion…" : "Se connecter"}
           </Button>
         </form>
+
+        <div className="mt-6 text-center">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs text-[#F6F4EF]/50 hover:text-[#E5A93C] transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Retour au site Ciné Kin
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -6,29 +6,39 @@ const routeNames: Record<string, string> = {
   offres: "Offres",
   revendeurs: "Revendeurs",
   commande: "Commande",
+  paiement: "Paiement",
   support: "Support",
   contact: "Contact",
-  "a-propos": "À Propos",
+  "a-propos": "À propos",
   conditions: "Conditions",
   "politique-confidentialite": "Confidentialité",
   "mentions-legales": "Mentions légales",
   tutoriels: "Tutoriels",
   blog: "Blog",
+  faq: "FAQ",
+  status: "Statut réseau",
+  merci: "Confirmation",
   login: "Connexion",
 };
 
 export default function Breadcrumbs() {
   const location = useLocation();
-  const pathnames = location.pathname.split("/").filter((x) => x);
+  const pathnames = location.pathname.split("/").filter(Boolean);
 
   if (pathnames.length === 0) return null;
 
   return (
-    <nav className="py-4 px-6 sm:px-8" aria-label="Breadcrumb">
+    <nav
+      className="pt-20 pb-2 px-6 sm:px-8 max-w-6xl mx-auto"
+      aria-label="Fil d'Ariane"
+    >
       <ol className="flex items-center gap-2 text-xs">
         <li>
-          <Link to="/" className="text-white/55 hover:text-white/60 transition-colors flex items-center gap-1">
-            <FiHome className="w-3 h-3" />
+          <Link
+            to="/"
+            className="text-[#F6F4EF]/50 hover:text-[#E5A93C] transition-colors flex items-center gap-1.5"
+          >
+            <FiHome className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Accueil</span>
           </Link>
         </li>
@@ -37,11 +47,16 @@ export default function Breadcrumbs() {
           const isLast = index === pathnames.length - 1;
           return (
             <li key={name} className="flex items-center gap-2">
-              <FiChevronRight className="w-3 h-3 text-white/15" />
+              <FiChevronRight className="w-3 h-3 text-[#F6F4EF]/25" />
               {isLast ? (
-                <span className="text-white/50 font-medium">{routeNames[name] || name}</span>
+                <span className="text-[#E5A93C] font-medium">
+                  {routeNames[name] || name}
+                </span>
               ) : (
-                <Link to={routeTo} className="text-white/55 hover:text-white/60 transition-colors">
+                <Link
+                  to={routeTo}
+                  className="text-[#F6F4EF]/55 hover:text-[#F6F4EF] transition-colors"
+                >
                   {routeNames[name] || name}
                 </Link>
               )}

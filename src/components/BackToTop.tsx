@@ -7,7 +7,7 @@ export default function BackToTop() {
 
   useEffect(() => {
     const handleScroll = () => setShow(window.scrollY > 600);
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -17,12 +17,13 @@ export default function BackToTop() {
     <AnimatePresence>
       {show && (
         <motion.button
-          initial={{ opacity: 0, scale: 0.8 }}
+          type="button"
+          initial={{ opacity: 0, scale: 0.85 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.8 }}
-          transition={{ type: "spring", stiffness: 300, damping: 20 }}
+          exit={{ opacity: 0, scale: 0.85 }}
+          transition={{ duration: 0.2 }}
           onClick={scrollToTop}
-          className="fixed bottom-24 right-6 z-50 w-11 h-11 glass-card rounded-full flex items-center justify-center text-white/60 hover:text-cyan-400 hover:border-cyan-500/30 transition-all duration-300 shadow-lg"
+          className="fixed bottom-24 right-6 z-50 w-11 h-11 glass-card rounded-full flex items-center justify-center text-[#F6F4EF]/70 hover:text-[#E5A93C] hover:border-[#E5A93C]/40 transition-all duration-200 shadow-lg"
           aria-label="Retour en haut"
         >
           <FiChevronUp className="w-5 h-5" />

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FiCheck,
@@ -12,13 +13,10 @@ import {
 import { CLIENT_PLANS, SITE_CONFIG } from "@/data/siteData";
 import ScrollReveal from "@/components/ScrollReveal";
 
-// Single source of truth = CLIENT_PLANS (siteData). The monthly equivalent
-// and savings % are computed dynamically from `price` and `months`.
 type Plan = (typeof CLIENT_PLANS)[number];
 
 const DEFAULT_ID = CLIENT_PLANS.find((p) => p.popular)?.id ?? CLIENT_PLANS[0].id;
 
-/** Monthly baseline for the savings comparison = the 1-month plan. */
 const BASELINE_MONTHLY = (() => {
   const oneMonth = CLIENT_PLANS.find((p) => p.months === 1);
   return oneMonth ? oneMonth.price / oneMonth.months : 0;
@@ -64,62 +62,80 @@ export default function OffersSection() {
   const savings = savingsPct(selected);
 
   return (
-    <section className="relative py-24 bg-[#0a1628] overflow-hidden">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] pointer-events-none"
-        style={{ background: "radial-gradient(ellipse, rgba(90,107,78,0.06) 0%, transparent 60%)" }}
+    <section id="offres" className="relative py-24 bg-[#0E0E12] border-y border-white/[0.06] overflow-hidden">
+      <div
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-[720px] h-[360px] pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse, rgba(229,169,60,0.07) 0%, transparent 65%)",
+        }}
       />
 
       <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-8">
-        <ScrollReveal className="text-center mb-12">
-          <p className="text-[#6b7c5c] text-sm font-medium tracking-[0.2em] uppercase mb-4">
-            Nos formules
-          </p>
-          <h2 className="font-display font-bold text-4xl sm:text-5xl text-white tracking-[-0.02em] leading-tight">
-            Choisissez <span className="text-white/70">votre durée</span>
-          </h2>
-          <p className="text-white/80 text-base font-light max-w-md mx-auto mt-4">
-            Plus la durée est longue, plus le prix mensuel baisse. Sélectionnez une formule pour voir le détail.
-          </p>
+        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div>
+            <p className="text-[#E5A93C] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
+              Nos formules
+            </p>
+            <h2 className="font-display font-bold text-3xl sm:text-5xl text-[#F6F4EF] tracking-[-0.025em] leading-tight">
+              Tarifs transparents, sans engagement
+            </h2>
+          </div>
+          <Link
+            to="/offres"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#E5A93C] hover:text-[#F2C265] transition-colors shrink-0"
+          >
+            Comparer toutes les formules
+            <FiArrowRight className="w-4 h-4" />
+          </Link>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 lg:gap-6">
-          {/* Plan list */}
-          <div className="lg:col-span-2 flex flex-col gap-2.5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+          {/* Plan selector list */}
+          <div className="lg:col-span-5 flex flex-col gap-2.5">
             {CLIENT_PLANS.map((p) => {
               const isActive = p.id === selectedId;
+              const pct = savingsPct(p);
               return (
                 <button
                   key={p.id}
                   type="button"
                   onClick={() => setSelectedId(p.id)}
                   aria-pressed={isActive}
-                  className={`relative w-full text-left rounded-xl border px-5 py-4 transition-all duration-300 ${
+                  className={`relative w-full text-left rounded-xl border px-5 py-4 transition-all duration-200 ${
                     isActive
-                      ? "border-[#5a6b4e] bg-[#5a6b4e]/10 ring-1 ring-[#5a6b4e]/40"
-                      : "border-white/[0.06] bg-white/[0.02] hover:border-white/[0.14] hover:bg-white/[0.04]"
+                      ? "border-[#E5A93C] bg-[#E5A93C]/[0.10] shadow-[0_0_0_1px_rgba(229,169,60,0.25)]"
+                      : "border-white/[0.07] bg-[#131318] hover:border-white/[0.18] hover:bg-[#17171E]"
                   }`}
                 >
-                  {p.popular && (
-                    <span className="absolute -top-2 right-4 px-2 py-0.5 bg-[#5a6b4e] rounded-full text-[9px] font-bold text-white tracking-wider uppercase">
-                      Le plus populaire
-                    </span>
-                  )}
                   <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <div className="font-display font-semibold text-white text-base">
-                        {p.name}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-display font-semibold text-[#F6F4EF] text-base">
+                          {p.name}
+                        </span>
+                        {p.popular && (
+                          <span className="px-2 py-0.5 rounded-md bg-[#E5A93C] text-[10px] font-bold text-[#08080A] uppercase tracking-wider">
+                            Populaire
+                          </span>
+                        )}
+                        {p.bestDeal && !p.popular && (
+                          <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-semibold text-emerald-400 uppercase tracking-wider">
+                            Économique
+                          </span>
+                        )}
                       </div>
-                      <div className="text-[#6b7c5c] text-xs font-medium mt-0.5">
-                        {p.screensLabel}
+                      <div className="text-[#F6F4EF]/55 text-xs mt-1">
+                        {p.screensLabel} · {p.quality}
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="font-display font-bold text-white text-lg">
+                    <div className="text-right shrink-0">
+                      <div className="font-display font-bold text-[#F6F4EF] text-lg tabular-nums">
                         {isTrial(p) ? "Gratuit" : `${p.price} $`}
                       </div>
-                      {savingsPct(p) > 0 && (
-                        <div className="text-emerald-400 text-[11px] font-medium">
-                          −{savingsPct(p)}%
+                      {pct > 0 && (
+                        <div className="text-emerald-400 text-[11px] font-semibold tabular-nums">
+                          −{pct}%
                         </div>
                       )}
                     </div>
@@ -129,85 +145,103 @@ export default function OffersSection() {
             })}
           </div>
 
-          {/* Detail panel */}
-          <div className="lg:col-span-3">
-            <div className="relative rounded-2xl border border-white/[0.08] bg-[#111d32]/50 p-6 sm:p-8 h-full">
+          {/* Selected plan detail card */}
+          <div className="lg:col-span-7">
+            <div className="cine-card rounded-2xl p-6 sm:p-8 h-full flex flex-col justify-between border-t-2 border-t-[#E5A93C]/70">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={selected.id}
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.25, ease: "easeOut" }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2, ease: "easeOut" }}
+                  className="flex flex-col h-full justify-between"
                 >
-                  <div className="flex items-start justify-between gap-4 mb-6">
-                    <div>
-                      <h3 className="font-display font-bold text-2xl text-white">
-                        {selected.name}
-                      </h3>
-                      <p className="text-[#6b7c5c] text-sm font-medium mt-1">
-                        {selected.screensLabel}
-                      </p>
+                  <div>
+                    <div className="flex items-start justify-between gap-4 mb-6">
+                      <div>
+                        <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E5A93C]">
+                          Formule sélectionnée
+                        </span>
+                        <h3 className="font-display font-bold text-2xl sm:text-3xl text-[#F6F4EF] mt-1">
+                          {selected.name}
+                        </h3>
+                        <p className="text-[#F6F4EF]/60 text-sm mt-0.5">
+                          {selected.duration} · {selected.screensLabel}
+                        </p>
+                      </div>
+                      {savings > 0 && (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 text-xs font-semibold shrink-0">
+                          <FiZap className="w-3.5 h-3.5" />
+                          −{savings}%
+                        </span>
+                      )}
                     </div>
-                    {selected.popular && (
-                      <span className="px-3 py-1 bg-[#5a6b4e] rounded-full text-[10px] font-bold text-white tracking-wider uppercase whitespace-nowrap">
-                        Le plus populaire
-                      </span>
-                    )}
-                  </div>
 
-                  {/* Price block */}
-                  <div className="flex items-end gap-3 mb-6">
-                    <span className="font-display font-bold text-5xl text-white leading-none">
-                      {isTrial(selected) ? "Gratuit" : `${selected.price} $`}
-                    </span>
-                    {monthly !== null && (
-                      <span className="text-white/70 text-sm pb-1">
-                        ≈ {formatMoney(monthly)} $/mois
+                    {/* Price block */}
+                    <div className="flex items-baseline gap-3 pb-6 mb-6 border-b border-white/[0.07]">
+                      <span className="font-display font-bold text-5xl text-[#F6F4EF] leading-none tabular-nums">
+                        {isTrial(selected) ? "Gratuit" : `${selected.price} $`}
                       </span>
-                    )}
-                  </div>
-
-                  {savings > 0 && (
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium mb-6">
-                      <FiZap className="w-3.5 h-3.5" />
-                      {savings}% d'économie vs formule 1 mois
+                      {monthly !== null && (
+                        <span className="text-[#F6F4EF]/60 text-sm tabular-nums">
+                          soit {formatMoney(monthly)} $ / mois
+                        </span>
+                      )}
                     </div>
-                  )}
 
-                  {/* Feature rows */}
-                  <div className="space-y-3 mb-8">
-                    <DetailRow
-                      icon={FiMonitor}
-                      label="Écrans simultanés"
-                      value={`${selected.screens} écran${selected.screens > 1 ? "s" : ""}`}
-                    />
-                    <DetailRow
-                      icon={FiHeadphones}
-                      label="Support"
-                      value={selected.support === "Prioritaire" ? "Support prioritaire" : "Support standard"}
-                    />
-                    <DetailRow
-                      icon={FiShield}
-                      label="Garantie"
-                      value={selected.guarantee === "Aucune" ? "Aucune garantie" : `Garantie ${selected.guarantee}`}
-                    />
+                    {/* Feature rows */}
+                    <div className="space-y-3 mb-8">
+                      <DetailRow
+                        icon={FiMonitor}
+                        label="Écrans simultanés"
+                        value={`${selected.screens} écran${selected.screens > 1 ? "s" : ""} · ${selected.quality}`}
+                      />
+                      <DetailRow
+                        icon={FiHeadphones}
+                        label="Assistance"
+                        value={
+                          selected.support === "Prioritaire"
+                            ? "Support prioritaire 7j/7"
+                            : "Support standard 7j/7"
+                        }
+                      />
+                      <DetailRow
+                        icon={FiShield}
+                        label="Garantie"
+                        value={
+                          selected.guarantee === "Aucune"
+                            ? "Essai sans engagement"
+                            : `Garantie ${selected.guarantee}`
+                        }
+                      />
+                    </div>
                   </div>
 
-                  {/* CTA */}
-                  <a
-                    href={whatsappLink(selected)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2.5 w-full py-4 rounded-xl bg-[#5a6b4e] text-white font-semibold text-base hover:bg-[#4d5d42] transition-all"
-                  >
-                    <FiMessageCircle className="w-5 h-5" />
-                    {isTrial(selected) ? "Démarrer l'essai 24h" : "Commander sur WhatsApp"}
-                    <FiArrowRight className="w-4 h-4" />
-                  </a>
-                  <p className="text-center text-white/70 text-xs mt-3">
-                    Sans engagement · Activation rapide · Support WhatsApp direct
-                  </p>
+                  {/* Dual CTA ready for online checkout + WhatsApp */}
+                  <div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <Link
+                        to={`/commande?plan=${selected.id}&type=client`}
+                        className="btn-gold py-4 px-5 rounded-xl text-sm shadow-[0_6px_24px_rgba(229,169,60,0.25)]"
+                      >
+                        {isTrial(selected) ? "Demander l'essai 24h" : "Commander maintenant"}
+                        <FiArrowRight className="w-4 h-4" />
+                      </Link>
+                      <a
+                        href={whatsappLink(selected)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-obsidian py-4 px-5 rounded-xl text-sm"
+                      >
+                        <FiMessageCircle className="w-4 h-4 text-[#25D366]" />
+                        Via WhatsApp
+                      </a>
+                    </div>
+                    <p className="text-center text-[#F6F4EF]/45 text-xs mt-3.5">
+                      Activation rapide · Compatible Smart TV, Android, iOS & PC
+                    </p>
+                  </div>
                 </motion.div>
               </AnimatePresence>
             </div>
@@ -229,14 +263,14 @@ function DetailRow({
 }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="w-9 h-9 rounded-lg bg-[#5a6b4e]/10 flex items-center justify-center flex-shrink-0">
-        <Icon className="w-4 h-4 text-[#6b7c5c]" />
+      <div className="w-9 h-9 rounded-lg bg-[#E5A93C]/10 border border-[#E5A93C]/20 flex items-center justify-center shrink-0">
+        <Icon className="w-4 h-4 text-[#E5A93C]" />
       </div>
-      <div className="flex items-center justify-between flex-1 gap-3 border-b border-white/[0.05] pb-2.5">
-        <span className="text-white/70 text-sm">{label}</span>
-        <span className="flex items-center gap-1.5 text-white text-sm font-medium">
-          <FiCheck className="w-3.5 h-3.5 text-[#6b7c5c]" />
-          {value}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between flex-1 gap-0.5 sm:gap-3 border-b border-white/[0.06] pb-2.5 min-w-0">
+        <span className="text-[#F6F4EF]/55 text-xs sm:text-sm shrink-0">{label}</span>
+        <span className="flex items-center gap-1.5 text-[#F6F4EF] text-sm font-medium sm:text-right">
+          <FiCheck className="w-3.5 h-3.5 text-[#E5A93C] shrink-0" />
+          <span>{value}</span>
         </span>
       </div>
     </div>

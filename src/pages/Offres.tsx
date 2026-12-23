@@ -1,170 +1,238 @@
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import SEO from "@/components/SEO";
 import { motion } from "framer-motion";
-import { FiCheck, FiWifi, FiMonitor, FiHeadphones, FiShield, FiStar } from "react-icons/fi";
+import {
+  FiCheck,
+  FiWifi,
+  FiMonitor,
+  FiHeadphones,
+  FiShield,
+  FiArrowRight,
+  FiZap,
+} from "react-icons/fi";
 import { CLIENT_PLANS, SITE_CONFIG } from "@/data/siteData";
 import ScrollReveal from "@/components/ScrollReveal";
 
-const fadeInUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: (i: number) => ({
-    opacity: 1, y: 0,
-    transition: { delay: i * 0.1, duration: 0.6, ease: "easeOut" as const },
-  }),
-};
+const BASELINE_MONTHLY = (() => {
+  const oneMonth = CLIENT_PLANS.find((p) => p.months === 1);
+  return oneMonth ? oneMonth.price / oneMonth.months : 0;
+})();
 
-const staggerContainer = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
-};
+function formatMonthly(price: number, months: number): string | null {
+  if (price <= 0 || months <= 0) return null;
+  const val = price / months;
+  return Number.isInteger(val) ? String(val) : val.toFixed(2).replace(".", ",");
+}
+
+function getSavings(price: number, months: number): number {
+  if (price <= 0 || months <= 0 || BASELINE_MONTHLY <= 0) return 0;
+  return Math.max(0, Math.round((1 - price / months / BASELINE_MONTHLY) * 100));
+}
 
 export default function Offres() {
   const [searchParams] = useSearchParams();
   const highlightPlan = searchParams.get("plan");
+  const [screenFilter, setScreenFilter] = useState<"all" | 1 | 2>("all");
+
+  const filteredPlans = CLIENT_PLANS.filter((plan) => {
+    if (screenFilter === "all") return true;
+    return plan.screens === screenFilter;
+  });
 
   return (
-
-
-    <div>
-
-
+    <div className="bg-[#08080A]">
       <SEO
         title="Nos Offres IPTV - Abonnements à partir de 10 $"
         description="Découvrez nos abonnements IPTV premium : Essai gratuit 24h, 1 mois, 3 mois, 6 mois et 12 mois (1 ou 2 écrans). 15 000+ chaînes en 4K UHD."
       />
-      {/* Hero */}
-      <section className="relative py-24 overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none"
-          style={{ background: "radial-gradient(ellipse at 50% 0%, rgba(90,107,78,0.06) 0%, transparent 50%)" }}
-        />
 
+      {/* Header */}
+      <section className="relative pt-10 pb-12 overflow-hidden">
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 0%, rgba(229,169,60,0.09) 0%, transparent 55%)",
+          }}
+        />
         <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8 text-center">
           <ScrollReveal>
-            <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/[0.06] bg-white/[0.02] mb-8">
-              <FiStar className="w-4 h-4 text-[#6b7c5c]" />
-              <span className="text-sm text-white/50">Formules adaptées à tous les besoins</span>
-            </div>
-            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-white mb-5 tracking-[-0.02em]">
-              Nos <span className="text-[#6b7c5c]">offres</span>
-            </h1>
-            <p className="text-white/60 text-lg max-w-2xl mx-auto font-light">
-              Choisissez l'abonnement qui correspond à vos besoins. Tous nos plans incluent l'accès complet à notre catalogue.
+            <p className="text-[#E5A93C] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
+              Abonnements Ciné Kin Premium
             </p>
+            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-[#F6F4EF] mb-4 tracking-[-0.03em]">
+              Choisissez votre formule <span className="text-[#E5A93C]">4K</span>
+            </h1>
+            <p className="text-[#F6F4EF]/65 text-base sm:text-lg max-w-2xl mx-auto mb-8">
+              Accès complet à plus de 15 000 chaînes et 50 000 films et séries. Sans engagement, activation rapide.
+            </p>
+
+            {/* Mobile-first screen filter */}
+            <div className="inline-flex items-center rounded-full bg-[#131318] border border-white/[0.08] p-1">
+              {[
+                { key: "all" as const, label: "Toutes les formules" },
+                { key: 1 as const, label: "1 écran" },
+                { key: 2 as const, label: "2 écrans" },
+              ].map((opt) => (
+                <button
+                  key={String(opt.key)}
+                  type="button"
+                  onClick={() => setScreenFilter(opt.key)}
+                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all ${
+                    screenFilter === opt.key
+                      ? "bg-[#E5A93C] text-[#08080A] font-semibold"
+                      : "text-[#F6F4EF]/65 hover:text-[#F6F4EF]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </ScrollReveal>
         </div>
       </section>
 
-      {/* Plans */}
-      <section className="relative py-16 pb-24">
-        <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={staggerContainer}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
-          >
-            {CLIENT_PLANS.map((plan, i) => (
-              <motion.div
-                key={plan.id}
-                variants={fadeInUp}
-                custom={i}
-                className={`relative border rounded-2xl p-7 transition-all duration-300 bg-[#111d32]/40 ${
-                  highlightPlan === plan.id ? "ring-2 ring-[#5a6b4e] border-[#5a6b4e]/30" : "border-white/[0.04] hover:border-white/[0.08]"
-                } ${plan.popular ? "lg:scale-105" : ""}`}
-              >
-                {plan.popular && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-[#5a6b4e] rounded-full text-xs font-bold text-white tracking-wide">
-                    Populaire
-                  </div>
-                )}
-                {plan.bestDeal && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-[#7a8f6a] rounded-full text-xs font-bold text-white tracking-wide">
-                    Meilleure offre
-                  </div>
-                )}
+      {/* Plans Grid */}
+      <section className="relative pb-20">
+        <div className="max-w-6xl mx-auto px-6 sm:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filteredPlans.map((plan, i) => {
+              const monthly = formatMonthly(plan.price, plan.months);
+              const savings = getSavings(plan.price, plan.months);
+              const isHighlighted = highlightPlan === plan.id || plan.popular;
 
-                <div className="text-center mb-6 pt-2">
-                  <h3 className="font-display font-semibold text-xl text-white mb-1">{plan.name}</h3>
-                  <div className="font-display font-bold text-4xl text-white">{plan.priceLabel}</div>
-                  <div className="text-white/55 text-sm mt-1">{plan.duration} · {plan.screensLabel}</div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 mb-6">
-                  <div className="flex items-center gap-2 text-sm text-white/50 bg-white/[0.03] rounded-lg p-2.5">
-                    <FiMonitor className="w-4 h-4 text-[#6b7c5c]" />
-                    <span>{plan.quality}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-white/50 bg-white/[0.03] rounded-lg p-2.5">
-                    <FiWifi className="w-4 h-4 text-[#6b7c5c]" />
-                    <span>{plan.channels} chaînes</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-white/50 bg-white/[0.03] rounded-lg p-2.5">
-                    <FiMonitor className="w-4 h-4 text-[#6b7c5c]" />
-                    <span>{plan.screens} écran{plan.screens > 1 ? "s" : ""}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-white/50 bg-white/[0.03] rounded-lg p-2.5">
-                    <FiHeadphones className="w-4 h-4 text-[#6b7c5c]" />
-                    <span>{plan.support}</span>
-                  </div>
-                </div>
-
-                <ul className="space-y-3 mb-7">
-                  {plan.features.map((feature, j) => (
-                    <li key={j} className="flex items-center gap-2.5 text-sm text-white/50">
-                      <FiCheck className="w-4 h-4 text-[#5a6b4e] flex-shrink-0" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-
-                <Link
-                  to={`/commande?plan=${plan.id}&type=client`}
-                  className={`block w-full py-4 text-center text-sm font-bold rounded-xl transition-all duration-300 tracking-wide ${
-                    plan.popular
-                      ? "bg-[#5a6b4e] text-white hover:bg-[#4d5d42]"
-                      : "bg-white/[0.05] text-white/70 hover:bg-white/[0.10] border border-white/[0.08]"
+              return (
+                <motion.div
+                  key={plan.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.04, duration: 0.25 }}
+                  className={`relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 ${
+                    isHighlighted
+                      ? "cine-card border-[#E5A93C]/55 shadow-glow-gold"
+                      : "cine-card cine-card-hover"
                   }`}
                 >
-                  Commander
-                </Link>
-              </motion.div>
-            ))}
-          </motion.div>
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-5 min-h-[24px]">
+                      <span className="text-xs font-medium text-[#F6F4EF]/55">
+                        {plan.duration} · {plan.screensLabel}
+                      </span>
+                      {plan.popular ? (
+                        <span className="px-2.5 py-0.5 rounded-md bg-[#E5A93C] text-[10px] font-bold text-[#08080A] uppercase tracking-wider">
+                          Populaire
+                        </span>
+                      ) : plan.bestDeal ? (
+                        <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-semibold text-emerald-400 uppercase tracking-wider">
+                          Meilleure offre
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <h2 className="font-display font-semibold text-xl text-[#F6F4EF] mb-2">
+                      {plan.name}
+                    </h2>
+
+                    <div className="flex items-baseline gap-2.5 mb-2">
+                      <span className="font-display font-bold text-4xl text-[#F6F4EF] tabular-nums">
+                        {plan.priceLabel}
+                      </span>
+                      {monthly && (
+                        <span className="text-xs text-[#F6F4EF]/55 tabular-nums">
+                          ≈ {monthly} $/mois
+                        </span>
+                      )}
+                    </div>
+
+                    {savings > 0 ? (
+                      <div className="inline-flex items-center gap-1 text-emerald-400 text-xs font-semibold mb-5">
+                        <FiZap className="w-3.5 h-3.5" />
+                        Économisez {savings}% vs mensuel
+                      </div>
+                    ) : (
+                      <div className="text-xs text-[#F6F4EF]/45 mb-5">
+                        {plan.price === 0 ? "Testez sans engagement" : "Tarif mensuel standard"}
+                      </div>
+                    )}
+
+                    {/* Key specs */}
+                    <div className="grid grid-cols-2 gap-2 mb-6">
+                      <div className="flex items-center gap-2 text-xs text-[#F6F4EF]/75 bg-[#08080A] border border-white/[0.06] rounded-lg px-3 py-2">
+                        <FiMonitor className="w-3.5 h-3.5 text-[#E5A93C] shrink-0" />
+                        <span className="truncate">{plan.quality}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-[#F6F4EF]/75 bg-[#08080A] border border-white/[0.06] rounded-lg px-3 py-2">
+                        <FiWifi className="w-3.5 h-3.5 text-[#E5A93C] shrink-0" />
+                        <span className="truncate">{plan.channels}</span>
+                      </div>
+                    </div>
+
+                    <ul className="space-y-2.5 mb-7">
+                      {plan.features.map((feature, j) => (
+                        <li key={j} className="flex items-start gap-2.5 text-sm text-[#F6F4EF]/72">
+                          <FiCheck className="w-4 h-4 text-[#E5A93C] shrink-0 mt-0.5" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <Link
+                    to={`/commande?plan=${plan.id}&type=client`}
+                    className={`w-full py-3.5 px-5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
+                      isHighlighted
+                        ? "btn-gold shadow-[0_6px_22px_rgba(229,169,60,0.22)]"
+                        : "btn-obsidian"
+                    }`}
+                  >
+                    {plan.price === 0 ? "Demander l'essai 24h" : "Choisir cette formule"}
+                    <FiArrowRight className="w-4 h-4" />
+                  </Link>
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* Quality & Support info */}
-      <section className="relative py-16 pb-24">
-        <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8">
+      {/* Reassurance strip */}
+      <section className="relative pb-24">
+        <div className="max-w-6xl mx-auto px-6 sm:px-8">
           <ScrollReveal>
-            <div className="border border-white/[0.04] rounded-2xl p-8 sm:p-12 bg-[#111d32]/30">
+            <div className="cine-card rounded-2xl p-7 sm:p-10">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-[#5a6b4e]/10 flex items-center justify-center flex-shrink-0">
-                    <FiMonitor className="w-6 h-6 text-[#6b7c5c]" />
+                  <div className="w-11 h-11 rounded-xl bg-[#E5A93C]/12 border border-[#E5A93C]/25 flex items-center justify-center shrink-0">
+                    <FiMonitor className="w-5 h-5 text-[#E5A93C]" />
                   </div>
                   <div>
-                    <h3 className="font-display font-semibold text-white mb-1">Qualité garantie</h3>
-                    <p className="text-white/60 text-sm font-light">HD, Full HD et 4K selon votre formule. Technologie anti-freeze intégrée.</p>
+                    <h3 className="font-display font-semibold text-[#F6F4EF] mb-1">Qualité 4K & Anti-freeze</h3>
+                    <p className="text-[#F6F4EF]/60 text-sm leading-relaxed">
+                      Flux stables en HD, Full HD et 4K UHD compatibles Smart TV, Android, iOS et PC.
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-[#5a6b4e]/10 flex items-center justify-center flex-shrink-0">
-                    <FiShield className="w-6 h-6 text-[#6b7c5c]" />
+                  <div className="w-11 h-11 rounded-xl bg-[#E5A93C]/12 border border-[#E5A93C]/25 flex items-center justify-center shrink-0">
+                    <FiShield className="w-5 h-5 text-[#E5A93C]" />
                   </div>
                   <div>
-                    <h3 className="font-display font-semibold text-white mb-1">Sécurisé</h3>
-                    <p className="text-white/60 text-sm font-light">Compatible VPN. Vos données sont protégées et votre confidentialité respectée.</p>
+                    <h3 className="font-display font-semibold text-[#F6F4EF] mb-1">Confidentialité & VPN</h3>
+                    <p className="text-[#F6F4EF]/60 text-sm leading-relaxed">
+                      Compatible VPN et sans engagement automatique. Vous gardez le contrôle total.
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-[#5a6b4e]/10 flex items-center justify-center flex-shrink-0">
-                    <FiHeadphones className="w-6 h-6 text-[#6b7c5c]" />
+                  <div className="w-11 h-11 rounded-xl bg-[#E5A93C]/12 border border-[#E5A93C]/25 flex items-center justify-center shrink-0">
+                    <FiHeadphones className="w-5 h-5 text-[#E5A93C]" />
                   </div>
                   <div>
-                    <h3 className="font-display font-semibold text-white mb-1">Support réactif</h3>
-                    <p className="text-white/60 text-sm font-light">Notre équipe est disponible {SITE_CONFIG.supportHours.toLowerCase()} pour vous aider.</p>
+                    <h3 className="font-display font-semibold text-[#F6F4EF] mb-1">Support humain réactif</h3>
+                    <p className="text-[#F6F4EF]/60 text-sm leading-relaxed">
+                      Accompagnement à l'installation {SITE_CONFIG.supportHours.toLowerCase()} sur WhatsApp.
+                    </p>
                   </div>
                 </div>
               </div>

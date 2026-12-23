@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import {
   Coins,
   History,
@@ -9,6 +10,7 @@ import {
 } from "lucide-react";
 import SEO from "@/components/SEO";
 import { ToastProvider } from "@/components/Toast";
+import Logo from "@/components/Logo";
 import { useReseller } from "@/hooks/useReseller";
 import LoginScreen from "./LoginScreen";
 import DashboardTab from "./DashboardTab";
@@ -31,8 +33,8 @@ function PortalInner() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0a1628]">
-        <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#5a6b4e]/20 border-t-[#6b7c5c]" />
+      <div className="flex min-h-screen items-center justify-center bg-[#08080A]">
+        <div className="h-9 w-9 animate-spin rounded-full border-2 border-[#E5A93C]/20 border-t-[#E5A93C]" />
       </div>
     );
   }
@@ -42,31 +44,28 @@ function PortalInner() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a1628] text-white">
-      {/* Header */}
-      <header className="border-b border-white/[0.08] bg-[#0a1628]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div>
-            <span
-              className="text-lg font-bold tracking-wide text-white"
-              style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
-            >
-              Ciné<span className="font-light text-[#6b7c5c]">Kin</span>
-            </span>
-            <span className="ml-2 text-sm text-white/50">Espace revendeur</span>
-          </div>
+    <div className="min-h-screen bg-[#08080A] text-[#F6F4EF]">
+      <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#0B0B0F]/95 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5 rounded-lg border border-[#5a6b4e]/30 bg-[#5a6b4e]/10 px-3 py-1.5 text-sm text-[#8ba26f]">
+            <Link to="/" aria-label="Accueil Ciné Kin">
+              <Logo size={28} variant="full" />
+            </Link>
+            <span className="hidden sm:inline-flex rounded-md bg-[#E5A93C]/12 border border-[#E5A93C]/25 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#E5A93C]">
+              Revendeur
+            </span>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-1.5 rounded-xl border border-[#E5A93C]/30 bg-[#E5A93C]/10 px-3 py-1.5 text-sm text-[#E5A93C]">
               <Coins className="h-4 w-4" />
-              <span className="font-semibold">{reseller.credits}</span>
-              <span className="hidden text-[#8ba26f]/70 sm:inline">
-                crédits
-              </span>
+              <span className="font-semibold tabular-nums">{reseller.credits}</span>
+              <span className="hidden text-[#E5A93C]/75 sm:inline">crédits</span>
             </div>
             <button
+              type="button"
               onClick={logout}
               title="Déconnexion"
-              className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.05] text-white/60 transition-colors hover:bg-red-500/10 hover:text-red-400"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.05] text-[#F6F4EF]/65 transition-colors hover:bg-red-500/15 hover:text-red-400"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -76,19 +75,20 @@ function PortalInner() {
         {/* Tabs */}
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <nav className="flex gap-1 overflow-x-auto">
-            {TABS.map(t => {
+            {TABS.map((t) => {
               const active = t.key === tab;
               return (
                 <button
                   key={t.key}
+                  type="button"
                   onClick={() => setTab(t.key)}
                   className={`flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium transition-colors ${
                     active
-                      ? "border-[#6b7c5c] text-white"
-                      : "border-transparent text-white/50 hover:text-white/80"
+                      ? "border-[#E5A93C] text-[#F6F4EF]"
+                      : "border-transparent text-[#F6F4EF]/55 hover:text-[#F6F4EF]/85"
                   }`}
                 >
-                  <t.icon className="h-4 w-4" />
+                  <t.icon className={`h-4 w-4 ${active ? "text-[#E5A93C]" : ""}`} />
                   {t.label}
                 </button>
               );

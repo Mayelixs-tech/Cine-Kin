@@ -11,7 +11,7 @@ import { ToastProvider } from "./Toast";
 export default function Layout() {
   return (
     <ToastProvider>
-      <div className="min-h-screen bg-[#0a1628] text-white relative selection:bg-[#5a6b4e]/20 selection:text-white">
+      <div className="min-h-screen bg-[#08080A] text-[#F6F4EF] relative selection:bg-[#E5A93C]/25 selection:text-[#F6F4EF]">
         <ScrollProgress />
         <Navbar />
         <Breadcrumbs />

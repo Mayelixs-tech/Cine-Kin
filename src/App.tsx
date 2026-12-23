@@ -1,33 +1,11 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense } from "react";
 import { Routes, Route, useLocation } from "react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
-import Login from "./pages/Login"
-import NotFound from "./pages/NotFound"
-import SplashScreen from "./components/SplashScreen";
+import Login from "./pages/Login";
+import NotFound from "./pages/NotFound";
 import { useAnalytics } from "./hooks/useAnalytics";
-
-const SPLASH_SESSION_KEY = "ck_splash_seen";
-
-// Decide once per page load whether the splash shows. Memoized at module
-// scope so it stays idempotent across React StrictMode's double-invocation
-// of state initializers (dev) — the sessionStorage write happens exactly
-// once. Shows only on the first load of a browser session, never on internal
-// navigation (App stays mounted, so the state persists across route changes).
-let splashDecided = false;
-let splashShouldShow = false;
-function shouldShowSplash(): boolean {
-  if (splashDecided) return splashShouldShow;
-  splashDecided = true;
-  try {
-    splashShouldShow = !sessionStorage.getItem(SPLASH_SESSION_KEY);
-    if (splashShouldShow) sessionStorage.setItem(SPLASH_SESSION_KEY, "1");
-  } catch {
-    splashShouldShow = false;
-  }
-  return splashShouldShow;
-}
 
 // Lazy load pages for performance
 const Offres = lazy(() => import("./pages/Offres"));
@@ -51,15 +29,15 @@ const ResellerPortal = lazy(() => import("./pages/reseller/ResellerPortal"));
 const ClientPortal = lazy(() => import("./pages/client/ClientPortal"));
 
 const pageVariants = {
-  initial: { opacity: 0, y: 30, scale: 0.98 },
-  animate: { opacity: 1, y: 0, scale: 1 },
-  exit: { opacity: 0, y: -20, scale: 0.98 },
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -6 },
 };
 
 const pageTransition = {
   type: "tween" as const,
   ease: "easeOut" as const,
-  duration: 0.35,
+  duration: 0.2,
 };
 
 function AnimatedPage({ children }: { children: React.ReactNode }) {
@@ -80,9 +58,9 @@ function LazyPage({ children }: { children: React.ReactNode }) {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#0a1628] flex flex-col items-center justify-center gap-4">
-          <div className="w-10 h-10 border-2 border-[#5a6b4e]/20 border-t-[#6b7c5c] rounded-full animate-spin" />
-          <span className="text-white/40 text-sm font-light">Chargement...</span>
+        <div className="min-h-screen bg-[#08080A] flex flex-col items-center justify-center gap-4">
+          <div className="w-9 h-9 border-2 border-[#E5A93C]/20 border-t-[#E5A93C] rounded-full animate-spin" />
+          <span className="text-[#F6F4EF]/50 text-xs tracking-[0.16em] uppercase">Chargement</span>
         </div>
       }
     >
@@ -91,27 +69,12 @@ function LazyPage({ children }: { children: React.ReactNode }) {
   );
 }
 
-const PORTAL_PREFIXES = ["/admin", "/revendeur", "/espace-client", "/login"];
-
-function isPortalRoute(pathname: string): boolean {
-  return PORTAL_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  );
-}
-
 export default function App() {
   const location = useLocation();
   useAnalytics();
-  const [showSplash, setShowSplash] = useState(
-    () => !isPortalRoute(window.location.pathname) && shouldShowSplash(),
-  );
 
   return (
-    <>
-      {showSplash && !isPortalRoute(location.pathname) && (
-        <SplashScreen onFinish={() => setShowSplash(false)} />
-      )}
-      <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         <Route element={<Layout />}>
           <Route path="/" element={<AnimatedPage><Home /></AnimatedPage>} />
@@ -139,7 +102,6 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-      </AnimatePresence>
-    </>
+    </AnimatePresence>
   );
 }
