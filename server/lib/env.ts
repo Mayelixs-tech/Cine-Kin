@@ -51,6 +51,8 @@ export type ResolvedEnv = {
   cinetpayApiPassword: string;
   cinetpayBaseUrl: string;
   cinetpayCurrency: "USD" | "CDF" | "XOF" | "XAF" | "GNF";
+  cinetpayRelayUrl: string;
+  cinetpayRelaySecret: string;
 };
 
 export function resolveEnv(
@@ -143,6 +145,9 @@ export function resolveEnv(
       }
       throw new Error("CINETPAY_CURRENCY must be one of USD, CDF, XOF, XAF, GNF");
     })(),
+    cinetpayRelayUrl: readVar("CINETPAY_RELAY_URL", override)?.trim() ?? "",
+    cinetpayRelaySecret:
+      readVar("CINETPAY_RELAY_SECRET", override)?.trim() ?? "",
   };
 }
 

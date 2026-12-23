@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: cine-kin-cinetpay-relay
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: "true"
+    startCommand: "node relay/cinetpay-relay.mjs"
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: CINETPAY_RELAY_SECRET
+        sync: false

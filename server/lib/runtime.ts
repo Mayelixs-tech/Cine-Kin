@@ -23,6 +23,8 @@ export type CloudflareBindings = {
   CINETPAY_API_PASSWORD?: string;
   CINETPAY_BASE_URL?: string;
   CINETPAY_CURRENCY?: string;
+  CINETPAY_RELAY_URL?: string;
+  CINETPAY_RELAY_SECRET?: string;
 };
 
 const bindingsStorage = new AsyncLocalStorage<CloudflareBindings>();

@@ -19,6 +19,7 @@ export default defineConfig({
       "server/**/*.test.ts",
       "server/**/*.spec.ts",
       "scripts/**/*.test.mjs",
+      "relay/**/*.test.mjs",
     ],
   },
 });

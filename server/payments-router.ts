@@ -76,6 +76,7 @@ export function createPaymentsRouter(clientFactory?: () => CinetPayClient) {
         enabled,
         mode: getCinetPayMode(),
         currency: env.cinetpayCurrency,
+        viaRelay: Boolean(env.cinetpayRelayUrl && env.cinetpayRelaySecret),
       };
     }),
 
