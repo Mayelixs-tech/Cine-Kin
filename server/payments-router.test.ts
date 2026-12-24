@@ -295,4 +295,41 @@ describe("payments router & CinetPay webhook flow", () => {
     expect("notifyToken" in receipt).toBe(false);
     expect("customerEmail" in receipt).toBe(false);
   });
+
+  it("converts to CDF at 2400 CDF/$ when CINETPAY_CURRENCY=CDF and blocks packs above CinetPay ceiling", async () => {
+    const prevCurrency = process.env.CINETPAY_CURRENCY;
+    process.env.CINETPAY_CURRENCY = "CDF";
+    try {
+      const router = createPaymentsRouter(() => mockClient);
+      const caller = createCallerFactory(router)(makeCtx());
+
+      const cdfRes = await caller.initiate({
+        planType: "client",
+        planId: "12months-1screen",
+        firstName: "Patrick",
+        lastName: "Mukendi",
+        email: "patrick@example.com",
+        phone: "+243830240073",
+      });
+      expect(cdfRes.amount).toBe(168_000);
+      expect(cdfRes.currency).toBe("CDF");
+
+      await expect(
+        caller.initiate({
+          planType: "reseller",
+          planId: "vip",
+          firstName: "Patrick",
+          lastName: "Mukendi",
+          email: "patrick@example.com",
+          phone: "+243830240073",
+        })
+      ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    } finally {
+      if (prevCurrency === undefined) {
+        delete process.env.CINETPAY_CURRENCY;
+      } else {
+        process.env.CINETPAY_CURRENCY = prevCurrency;
+      }
+    }
+  });
 });

@@ -113,7 +113,17 @@ export function createPaymentsRouter(clientFactory?: () => CinetPayClient) {
         const db = getDb();
         const now = new Date();
         const customerFullName = `${input.firstName} ${input.lastName}`.trim();
-        const charge = resolveCheckoutCharge(plan, env.cinetpayUsdToCdfRate);
+        const charge = resolveCheckoutCharge(plan, {
+          currency: env.cinetpayCurrency === "CDF" ? "CDF" : "USD",
+          usdToCdfRate: env.cinetpayUsdToCdfRate,
+        });
+        if (charge.exceedsCinetPayMax) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message:
+              "Ce pack dépasse le plafond unitaire du paiement en ligne. Finalisez votre commande directement sur WhatsApp.",
+          });
+        }
         const currency = charge.currency;
         const amount = charge.amount;
         const merchantTransactionId = generateMerchantTransactionId();
