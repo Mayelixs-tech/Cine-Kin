@@ -527,7 +527,7 @@ export default function Commande() {
                       {initiatePayment.isPending ? (
                         <>
                           <FiLoader className="w-4 h-4 animate-spin" />
-                          Connexion à CinetPay…
+                          Paiement en cours
                         </>
                       ) : (
                         <>
