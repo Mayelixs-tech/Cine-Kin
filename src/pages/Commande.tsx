@@ -18,6 +18,7 @@ import {
 import { CLIENT_PLANS, RESELLER_PLANS, SITE_CONFIG } from "@/data/siteData";
 import {
   DEFAULT_USD_TO_CDF_RATE,
+  convertUsdToCdf,
   findPayablePlan,
   resolveCheckoutCharge,
 } from "@contracts/plans";
@@ -39,6 +40,7 @@ export default function Commande() {
 
   const [planType, setPlanType] = useState<"client" | "reseller">(initialType);
   const [selectedPlan, setSelectedPlan] = useState(initialPlan);
+  const [showCdf, setShowCdf] = useState(false);
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -70,10 +72,20 @@ export default function Commande() {
   const payablePlan = findPayablePlan(planType, selectedPlanData.id);
   const usdToCdfRate =
     paymentConfig.data?.usdToCdfRate ?? DEFAULT_USD_TO_CDF_RATE;
+  const activeCurrency =
+    paymentConfig.data?.currency === "CDF" ? "CDF" : "USD";
   const checkoutCharge = payablePlan
-    ? resolveCheckoutCharge(payablePlan, usdToCdfRate)
+    ? resolveCheckoutCharge(payablePlan, {
+        currency: activeCurrency,
+        usdToCdfRate,
+      })
     : null;
-  const isOnlinePayable = Boolean(payablePlan);
+  const cdfAmount = payablePlan
+    ? convertUsdToCdf(payablePlan.priceUsd, usdToCdfRate)
+    : null;
+  const isOnlinePayable = Boolean(
+    payablePlan && !checkoutCharge?.exceedsCinetPayMax
+  );
   const onlineEnabled = paymentConfig.data?.enabled ?? true;
   const isSandboxMode = paymentConfig.data?.mode === "sandbox";
 
@@ -439,12 +451,41 @@ export default function Commande() {
                             .priceLabel}
                     </div>
                   </div>
-                  {checkoutCharge?.convertedFromUsd && (
-                    <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-[#9AB088] bg-[#738564]/[0.12] border border-[#738564]/25 rounded-lg px-3 py-2">
-                      <span>Règlement CinetPay (1 $ = {usdToCdfRate.toLocaleString("fr-FR")} CDF)</span>
-                      <span className="font-semibold tabular-nums text-[#F6F4EF]">
-                        {checkoutCharge.amount.toLocaleString("fr-FR")} CDF
-                      </span>
+                  {payablePlan && cdfAmount !== null && (
+                    <div className="mt-3 pt-3 border-t border-white/[0.06]">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="text-[#F6F4EF]/65">
+                          Payable en Francs Congolais (CDF)
+                        </span>
+                        <button
+                          type="button"
+                          aria-expanded={showCdf}
+                          onClick={() => setShowCdf(prev => !prev)}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors shrink-0 ${
+                            showCdf
+                              ? "bg-[#738564]/25 border-[#8A9E79]/50 text-white"
+                              : "bg-[#0A0B0D] border-[#C8AA6E]/35 text-[#DEC696] hover:border-[#C8AA6E] hover:text-white"
+                          }`}
+                        >
+                          {showCdf ? "Masquer" : "Voir en CDF"}
+                        </button>
+                      </div>
+
+                      {showCdf && (
+                        <div className="mt-2.5 flex items-center justify-between gap-3 rounded-xl bg-[#738564]/[0.14] border border-[#738564]/30 px-3.5 py-2.5">
+                          <div>
+                            <div className="text-[11px] text-[#A5B796] font-medium">
+                              Montant à payer en CDF
+                            </div>
+                            <div className="text-[11px] text-[#F6F4EF]/50">
+                              Taux : 1 $ = {usdToCdfRate.toLocaleString("fr-FR")} CDF
+                            </div>
+                          </div>
+                          <div className="font-display font-bold text-lg text-[#F6F4EF] tabular-nums shrink-0">
+                            {cdfAmount.toLocaleString("fr-FR")} CDF
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -517,8 +558,9 @@ export default function Commande() {
                 ) : (
                   <>
                     <p className="text-xs text-[#F6F4EF]/60 mb-3">
-                      L’essai gratuit 24h est activé directement avec notre
-                      équipe sur WhatsApp.
+                      {checkoutCharge?.exceedsCinetPayMax
+                        ? "Ce pack dépasse le plafond unitaire du paiement en ligne. Finalisez votre commande directement avec notre équipe sur WhatsApp."
+                        : "L’essai gratuit 24h est activé directement avec notre équipe sur WhatsApp."}
                     </p>
                     <a
                       href={getWhatsAppLink()}
@@ -527,7 +569,9 @@ export default function Commande() {
                       className="btn-gold w-full py-4 px-5 rounded-xl text-sm shadow-[0_6px_24px_rgba(200,170,110,0.22)] mb-3"
                     >
                       <FiMessageCircle className="w-4 h-4" />
-                      Demander mon essai 24h sur WhatsApp
+                      {checkoutCharge?.exceedsCinetPayMax
+                        ? "Finaliser ce pack sur WhatsApp"
+                        : "Demander mon essai 24h sur WhatsApp"}
                       <FiArrowRight className="w-4 h-4" />
                     </a>
                   </>

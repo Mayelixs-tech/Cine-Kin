@@ -12,6 +12,8 @@ import {
   FiZap,
 } from "react-icons/fi";
 import { CLIENT_PLANS, SITE_CONFIG } from "@/data/siteData";
+import { DEFAULT_USD_TO_CDF_RATE, convertUsdToCdf } from "@contracts/plans";
+import { trpc } from "@/providers/trpc";
 import ScrollReveal from "@/components/ScrollReveal";
 import SavingsCalculator from "@/components/SavingsCalculator";
 
@@ -37,6 +39,14 @@ export default function Offres() {
   const [searchParams] = useSearchParams();
   const highlightPlan = searchParams.get("plan");
   const [screenFilter, setScreenFilter] = useState<"all" | 1 | 2>("all");
+  const [showCdf, setShowCdf] = useState(false);
+
+  const paymentConfig = trpc.payments.config.useQuery(undefined, {
+    staleTime: 60_000,
+    retry: false,
+  });
+  const usdToCdfRate =
+    paymentConfig.data?.usdToCdfRate ?? DEFAULT_USD_TO_CDF_RATE;
 
   const filteredPlans = CLIENT_PLANS.filter((plan) => {
     if (screenFilter === "all") return true;
@@ -85,6 +95,23 @@ export default function Offres() {
                 </button>
               ))}
             </div>
+
+            {/* CDF payment notice + interactive toggle */}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 text-xs text-white/60">
+              <span>Tarifs en USD · Payables en Francs Congolais (CDF)</span>
+              <button
+                type="button"
+                aria-pressed={showCdf}
+                onClick={() => setShowCdf(prev => !prev)}
+                className={`px-3 py-1 rounded-full font-medium border transition-colors ${
+                  showCdf
+                    ? "bg-[#738564]/25 border-[#8A9E79]/50 text-white"
+                    : "bg-[#14161A] border-[#C8AA6E]/35 text-[#DEC696] hover:border-[#C8AA6E] hover:text-white"
+                }`}
+              >
+                {showCdf ? "Masquer les montants CDF" : "Voir les montants en CDF"}
+              </button>
+            </div>
           </ScrollReveal>
         </div>
       </section>
@@ -97,6 +124,10 @@ export default function Offres() {
               const monthly = formatMonthly(plan.price, plan.months);
               const savings = getSavings(plan.price, plan.months);
               const isHighlighted = highlightPlan === plan.id || plan.popular;
+              const cdfEquivalent =
+                plan.price > 0
+                  ? convertUsdToCdf(plan.price, usdToCdfRate)
+                  : null;
 
               return (
                 <motion.div
@@ -140,6 +171,17 @@ export default function Offres() {
                         </span>
                       )}
                     </div>
+
+                    {showCdf && cdfEquivalent !== null && (
+                      <div className="mb-2.5 inline-flex items-center gap-2 rounded-lg bg-[#738564]/15 border border-[#738564]/30 px-2.5 py-1 text-xs">
+                        <span className="font-semibold text-white tabular-nums">
+                          {cdfEquivalent.toLocaleString("fr-FR")} CDF
+                        </span>
+                        <span className="text-white/55">
+                          (1 $ = {usdToCdfRate.toLocaleString("fr-FR")} CDF)
+                        </span>
+                      </div>
+                    )}
 
                     {savings > 0 ? (
                       <div className="inline-flex items-center gap-1 text-[#9AB088] text-xs font-semibold mb-5">

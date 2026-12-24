@@ -100,31 +100,43 @@ export const PAYABLE_PLANS: readonly PayablePlan[] = [
 ] as const;
 
 export const DEFAULT_USD_TO_CDF_RATE = 2400;
-export const DEFAULT_CDF_FALLBACK_BELOW_USD = 0;
+export const CINETPAY_MAX_AMOUNT = 2_500_000;
 
 export interface ResolvedCheckoutCharge {
   amount: number;
   currency: "USD" | "CDF";
   convertedFromUsd: boolean;
   rateUsed: number | null;
+  exceedsCinetPayMax: boolean;
+}
+
+export function convertUsdToCdf(
+  priceUsd: number,
+  usdToCdfRate = DEFAULT_USD_TO_CDF_RATE
+): number {
+  return Math.round(priceUsd * usdToCdfRate);
 }
 
 /**
- * Computes the exact integer amount and currency to charge on CinetPay API v1.
- * All payable plans settle directly in USD by default. If `cdfFallbackBelowUsd`
- * is configured > 0, plans below that USD threshold are converted to CDF.
+ * Computes the exact integer amount and currency to charge on CinetPay API v1
+ * according to the active `CINETPAY_CURRENCY` setting (`USD` or `CDF`).
  */
 export function resolveCheckoutCharge(
   plan: PayablePlan,
-  usdToCdfRate = DEFAULT_USD_TO_CDF_RATE,
-  cdfFallbackBelowUsd = DEFAULT_CDF_FALLBACK_BELOW_USD
+  options: {
+    currency?: "USD" | "CDF";
+    usdToCdfRate?: number;
+  } = {}
 ): ResolvedCheckoutCharge {
-  if (cdfFallbackBelowUsd > 0 && plan.priceUsd < cdfFallbackBelowUsd) {
+  const rate = options.usdToCdfRate ?? DEFAULT_USD_TO_CDF_RATE;
+  if (options.currency === "CDF") {
+    const amountCdf = convertUsdToCdf(plan.priceUsd, rate);
     return {
-      amount: Math.round(plan.priceUsd * usdToCdfRate),
+      amount: amountCdf,
       currency: "CDF",
       convertedFromUsd: true,
-      rateUsed: usdToCdfRate,
+      rateUsed: rate,
+      exceedsCinetPayMax: amountCdf > CINETPAY_MAX_AMOUNT,
     };
   }
   return {
@@ -132,6 +144,7 @@ export function resolveCheckoutCharge(
     currency: "USD",
     convertedFromUsd: false,
     rateUsed: null,
+    exceedsCinetPayMax: plan.priceUsd > CINETPAY_MAX_AMOUNT,
   };
 }
 
