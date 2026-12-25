@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { orders, payments, type Payment } from "@db/schema";
 import { getDb } from "../queries/connection";
-import { env, isOptGatewayConfigured } from "./env";
+import { env, getActivePaymentMode, isOptGatewayConfigured } from "./env";
 import {
   createOptGatewayClient,
   mapOptGatewayStatus,
@@ -9,6 +9,7 @@ import {
   type InternalPaymentStatus,
   type OptGatewayClient,
 } from "./optgateway";
+import { sendPaymentConfirmedAlert } from "./notifications";
 import { logEvent } from "./observability";
 
 export function getDefaultOptGatewayClient(): OptGatewayClient {
@@ -101,7 +102,7 @@ export async function applyPaymentTransition(
 
   const db = getDb();
 
-  await db
+  const updatedRows = await db
     .update(payments)
     .set({
       status: params.nextStatus,
@@ -114,9 +115,12 @@ export async function applyPaymentTransition(
       paidAt,
       updatedAt: now,
     })
-    .where(and(eq(payments.id, payment.id), eq(payments.status, payment.status)));
+    .where(and(eq(payments.id, payment.id), eq(payments.status, payment.status)))
+    .returning({ id: payments.id });
 
-  if (params.nextStatus === "accepted") {
+  const wonTransition = !Array.isArray(updatedRows) || updatedRows.length > 0;
+
+  if (params.nextStatus === "accepted" && wonTransition) {
     await db
       .update(orders)
       .set({ status: "active", updatedAt: now })
@@ -128,10 +132,36 @@ export async function applyPaymentTransition(
       amount: payment.amount,
       currency: payment.currency,
     });
+
+    const [order] = await db
+      .select({
+        planName: orders.planName,
+        planType: orders.planType,
+        customerName: orders.customerName,
+        customerEmail: orders.customerEmail,
+        customerPhone: orders.customerPhone,
+      })
+      .from(orders)
+      .where(eq(orders.id, payment.orderId))
+      .limit(1);
+
+    await sendPaymentConfirmedAlert({
+      merchantTransactionId: payment.merchantTransactionId,
+      orderId: payment.orderId,
+      amount: payment.amount,
+      currency: payment.currency,
+      planName: order?.planName ?? "Abonnement Ciné Kin Premium",
+      planType: order?.planType ?? "client",
+      customerName: order?.customerName ?? "Client",
+      customerEmail: order?.customerEmail ?? "",
+      customerPhone: order?.customerPhone ?? "",
+      mode: getActivePaymentMode(),
+    });
   } else if (
-    params.nextStatus === "refused" ||
-    params.nextStatus === "expired" ||
-    params.nextStatus === "cancelled"
+    (params.nextStatus === "refused" ||
+      params.nextStatus === "expired" ||
+      params.nextStatus === "cancelled") &&
+    wonTransition
   ) {
     await db
       .update(orders)

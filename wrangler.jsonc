@@ -17,6 +17,11 @@
       "migrations_dir": "db/migrations"
     }
   ],
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ],
   "observability": {
     "enabled": true,
     "traces": {
@@ -30,6 +35,8 @@
     "TRUST_PROXY": "true",
     "TRUST_PROXY_HOPS": "1",
     "RATE_LIMIT_STORE": "database",
-    "KIMI_OAUTH_PKCE": "true"
+    "KIMI_OAUTH_PKCE": "true",
+    "ALERT_EMAIL_TO": "augustin.kayembe@outlook.fr",
+    "ALERT_EMAIL_FROM": "notifications@cinekinpremium.live"
   }
 }

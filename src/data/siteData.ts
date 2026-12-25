@@ -14,7 +14,10 @@ export const SITE_CONFIG = {
   tagline: "L'expérience TV ultime, sans limites",
   description: "Accédez à des milliers de chaînes TV, films et séries en haute définition. Une solution premium pour toute la famille.",
   whatsappNumber: "+243830240073", // ← WhatsApp Ciné Kin Premium
-  email: "kayboxstore@outlook.fr",
+  email: "contact@cinekinpremium.live",
+  supportEmail: "support@cinekinpremium.live",
+  infosEmail: "infos@cinekinpremium.live",
+  billingEmail: "facturation@cinekinpremium.live",
   supportHours: "Lun - Dim : 08h00 - 23h00",
   year: new Date().getFullYear(),
 } as const;
