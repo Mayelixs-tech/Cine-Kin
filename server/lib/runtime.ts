@@ -26,6 +26,7 @@ export type CloudflareBindings = {
   CINETPAY_USD_TO_CDF_RATE?: string;
   CINETPAY_RELAY_URL?: string;
   CINETPAY_RELAY_SECRET?: string;
+  OPTGATEWAY_API_KEY?: string;
   OPTGATEWAY_KEY?: string;
   OPTGATEWAY_WEBHOOK_SECRET?: string;
   OPTGATEWAY_BASE_URL?: string;

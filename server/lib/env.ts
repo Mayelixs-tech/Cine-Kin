@@ -161,7 +161,10 @@ export function resolveEnv(
     cinetpayRelayUrl: readVar("CINETPAY_RELAY_URL", override)?.trim() ?? "",
     cinetpayRelaySecret:
       readVar("CINETPAY_RELAY_SECRET", override)?.trim() ?? "",
-    optgatewayKey: readVar("OPTGATEWAY_KEY", override)?.trim() ?? "",
+    optgatewayKey:
+      readVar("OPTGATEWAY_API_KEY", override)?.trim() ||
+      readVar("OPTGATEWAY_KEY", override)?.trim() ||
+      "",
     optgatewayWebhookSecret:
       readVar("OPTGATEWAY_WEBHOOK_SECRET", override)?.trim() ?? "",
     optgatewayBaseUrl: readVar("OPTGATEWAY_BASE_URL", override)?.trim() ?? "",

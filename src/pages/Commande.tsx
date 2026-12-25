@@ -16,12 +16,7 @@ import {
   FiLoader,
 } from "react-icons/fi";
 import { CLIENT_PLANS, RESELLER_PLANS, SITE_CONFIG } from "@/data/siteData";
-import {
-  DEFAULT_USD_TO_CDF_RATE,
-  convertUsdToCdf,
-  findPayablePlan,
-  resolveCheckoutCharge,
-} from "@contracts/plans";
+import { findPayablePlan, resolveCheckoutCharge } from "@contracts/plans";
 import { trpc } from "@/providers/trpc";
 import ScrollReveal from "@/components/ScrollReveal";
 
@@ -40,7 +35,6 @@ export default function Commande() {
 
   const [planType, setPlanType] = useState<"client" | "reseller">(initialType);
   const [selectedPlan, setSelectedPlan] = useState(initialPlan);
-  const [showCdf, setShowCdf] = useState(false);
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -70,21 +64,13 @@ export default function Commande() {
   const plans = planType === "client" ? CLIENT_PLANS : RESELLER_PLANS;
   const selectedPlanData = plans.find(p => p.id === selectedPlan) ?? plans[0];
   const payablePlan = findPayablePlan(planType, selectedPlanData.id);
-  const usdToCdfRate =
-    paymentConfig.data?.usdToCdfRate ?? DEFAULT_USD_TO_CDF_RATE;
   const activeProvider =
     paymentConfig.data?.provider === "cinetpay" ? "cinetpay" : "optgateway";
-  const activeCurrency =
-    paymentConfig.data?.currency === "CDF" ? "CDF" : "USD";
   const checkoutCharge = payablePlan
     ? resolveCheckoutCharge(payablePlan, {
-        currency: activeCurrency,
-        usdToCdfRate,
+        currency: "USD",
         provider: activeProvider,
       })
-    : null;
-  const cdfAmount = payablePlan
-    ? convertUsdToCdf(payablePlan.priceUsd, usdToCdfRate)
     : null;
   const isOnlinePayable = Boolean(
     payablePlan && !checkoutCharge?.exceedsMaxAmount
@@ -454,43 +440,6 @@ export default function Commande() {
                             .priceLabel}
                     </div>
                   </div>
-                  {payablePlan && cdfAmount !== null && (
-                    <div className="mt-3 pt-3 border-t border-white/[0.06]">
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="text-[#F6F4EF]/65">
-                          Payable en Francs Congolais (CDF)
-                        </span>
-                        <button
-                          type="button"
-                          aria-expanded={showCdf}
-                          onClick={() => setShowCdf(prev => !prev)}
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors shrink-0 ${
-                            showCdf
-                              ? "bg-[#738564]/25 border-[#8A9E79]/50 text-white"
-                              : "bg-[#0A0B0D] border-[#C8AA6E]/35 text-[#DEC696] hover:border-[#C8AA6E] hover:text-white"
-                          }`}
-                        >
-                          {showCdf ? "Masquer" : "Voir en CDF"}
-                        </button>
-                      </div>
-
-                      {showCdf && (
-                        <div className="mt-2.5 flex items-center justify-between gap-3 rounded-xl bg-[#738564]/[0.14] border border-[#738564]/30 px-3.5 py-2.5">
-                          <div>
-                            <div className="text-[11px] text-[#A5B796] font-medium">
-                              Montant à payer en CDF
-                            </div>
-                            <div className="text-[11px] text-[#F6F4EF]/50">
-                              Taux : 1 $ = {usdToCdfRate.toLocaleString("fr-FR")} CDF
-                            </div>
-                          </div>
-                          <div className="font-display font-bold text-lg text-[#F6F4EF] tabular-nums shrink-0">
-                            {cdfAmount.toLocaleString("fr-FR")} CDF
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
                 </div>
 
                 <div className="py-4 space-y-2.5 text-xs text-[#F6F4EF]/65 border-b border-white/[0.08] mb-5">
