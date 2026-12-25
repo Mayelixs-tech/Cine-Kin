@@ -1,30 +1,15 @@
 import { and, eq } from "drizzle-orm";
 import { orders, payments, type Payment } from "@db/schema";
 import { getDb } from "../queries/connection";
-import { env, isCinetPayConfigured, isOptGatewayConfigured } from "./env";
-import {
-  createCinetPayClient,
-  mapCinetPayStatus,
-  type CinetPayClient,
-  type InternalPaymentStatus,
-} from "./cinetpay";
+import { env, isOptGatewayConfigured } from "./env";
 import {
   createOptGatewayClient,
   mapOptGatewayStatus,
   parseOptGatewayMethods,
+  type InternalPaymentStatus,
   type OptGatewayClient,
 } from "./optgateway";
 import { logEvent } from "./observability";
-
-export function getDefaultCinetPayClient(): CinetPayClient {
-  return createCinetPayClient({
-    apiKey: env.cinetpayApiKey,
-    apiPassword: env.cinetpayApiPassword,
-    baseUrl: env.cinetpayBaseUrl || undefined,
-    relayUrl: env.cinetpayRelayUrl || undefined,
-    relaySecret: env.cinetpayRelaySecret || undefined,
-  });
-}
 
 export function getDefaultOptGatewayClient(): OptGatewayClient {
   return createOptGatewayClient({
@@ -97,7 +82,6 @@ export async function applyPaymentTransition(
     providerStatus: string | null;
     providerCode?: number | null;
     providerTransactionId?: string | null;
-    providerLabel: "optgateway" | "cinetpay";
   }
 ): Promise<PaymentSyncResult> {
   if (payment.status === "accepted") {
@@ -138,7 +122,7 @@ export async function applyPaymentTransition(
       .set({ status: "active", updatedAt: now })
       .where(and(eq(orders.id, payment.orderId), eq(orders.status, "pending")));
 
-    logEvent("info", `${params.providerLabel}_payment_accepted`, {
+    logEvent("info", "optgateway_payment_accepted", {
       merchantTransactionId: payment.merchantTransactionId,
       orderId: payment.orderId,
       amount: payment.amount,
@@ -154,7 +138,7 @@ export async function applyPaymentTransition(
       .set({ status: "cancelled", updatedAt: now })
       .where(and(eq(orders.id, payment.orderId), eq(orders.status, "pending")));
 
-    logEvent("info", `${params.providerLabel}_payment_failed`, {
+    logEvent("info", "optgateway_payment_failed", {
       merchantTransactionId: payment.merchantTransactionId,
       orderId: payment.orderId,
       status: params.nextStatus,
@@ -249,63 +233,5 @@ export async function syncPaymentWithOptGateway(
     nextStatus,
     providerStatus: remote.paymentStatus || remote.status,
     providerTransactionId: remote.id || payment.providerTransactionId,
-    providerLabel: "optgateway",
-  });
-}
-
-/**
- * Fetches canonical status from CinetPay for a stored payment and updates both
- * `payments` and `orders` idempotently. Never trusts client or webhook status
- * payloads without a direct server-to-server CinetPay verification call.
- */
-export async function syncPaymentWithCinetPay(
-  payment: Payment,
-  clientOverride?: CinetPayClient
-): Promise<PaymentSyncResult> {
-  if (payment.status === "accepted") {
-    return {
-      status: "accepted",
-      paidAt: payment.paidAt,
-      providerStatus: payment.providerStatus,
-      providerTransactionId: payment.providerTransactionId,
-    };
-  }
-
-  if (!clientOverride && !isCinetPayConfigured()) {
-    return {
-      status: payment.status,
-      paidAt: payment.paidAt,
-      providerStatus: payment.providerStatus,
-      providerTransactionId: payment.providerTransactionId,
-    };
-  }
-
-  const client = clientOverride ?? getDefaultCinetPayClient();
-  const remote = await client.getPaymentStatus(payment.merchantTransactionId);
-
-  if (
-    remote.merchantTransactionId &&
-    remote.merchantTransactionId !== payment.merchantTransactionId
-  ) {
-    logEvent("warn", "cinetpay_transaction_mismatch", {
-      expected: payment.merchantTransactionId,
-      received: remote.merchantTransactionId,
-    });
-    return {
-      status: payment.status,
-      paidAt: payment.paidAt,
-      providerStatus: payment.providerStatus,
-      providerTransactionId: payment.providerTransactionId,
-    };
-  }
-
-  const nextStatus = mapCinetPayStatus(remote.status, remote.code);
-
-  return applyPaymentTransition(payment, {
-    nextStatus,
-    providerStatus: remote.status,
-    providerCode: remote.code,
-    providerTransactionId: remote.transactionId || payment.providerTransactionId,
-    providerLabel: "cinetpay",
   });
 }

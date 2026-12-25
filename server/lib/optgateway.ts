@@ -1,5 +1,21 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
-import type { InternalPaymentStatus } from "./cinetpay";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+
+export type InternalPaymentStatus =
+  | "initiated"
+  | "pending"
+  | "accepted"
+  | "refused"
+  | "expired"
+  | "cancelled";
+
+/**
+ * Generates a unique, URL-safe merchant transaction reference (`CKP` + 21 hex
+ * chars = 24 chars, globally unique and collision-free).
+ */
+export function generateMerchantTransactionId(): string {
+  const randomHex = randomBytes(11).toString("hex").toUpperCase().slice(0, 21);
+  return `CKP${randomHex}`;
+}
 
 export const OPTGATEWAY_DEFAULT_BASE_URL = "https://pay.optgateway.com";
 export const OPTGATEWAY_DEFAULT_METHODS = [

@@ -174,7 +174,6 @@ export function createOptGatewayWebhookHandler(options?: {
           nextStatus: "accepted",
           providerStatus: eventType,
           providerTransactionId: sessionId || payment.providerTransactionId,
-          providerLabel: "optgateway",
         });
 
         return c.json({ ok: true, status: result.status });
@@ -187,7 +186,6 @@ export function createOptGatewayWebhookHandler(options?: {
         const result = await applyPaymentTransition(payment, {
           nextStatus: "expired",
           providerStatus: eventType,
-          providerLabel: "optgateway",
         });
         return c.json({ ok: true, status: result.status });
       }
@@ -199,7 +197,6 @@ export function createOptGatewayWebhookHandler(options?: {
         const result = await applyPaymentTransition(payment, {
           nextStatus: "cancelled",
           providerStatus: eventType,
-          providerLabel: "optgateway",
         });
         return c.json({ ok: true, status: result.status });
       }
@@ -208,7 +205,6 @@ export function createOptGatewayWebhookHandler(options?: {
         const result = await applyPaymentTransition(payment, {
           nextStatus: "refused",
           providerStatus: eventType,
-          providerLabel: "optgateway",
         });
         return c.json({ ok: true, status: result.status });
       }

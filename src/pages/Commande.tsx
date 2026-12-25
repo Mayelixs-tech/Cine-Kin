@@ -64,13 +64,8 @@ export default function Commande() {
   const plans = planType === "client" ? CLIENT_PLANS : RESELLER_PLANS;
   const selectedPlanData = plans.find(p => p.id === selectedPlan) ?? plans[0];
   const payablePlan = findPayablePlan(planType, selectedPlanData.id);
-  const activeProvider =
-    paymentConfig.data?.provider === "cinetpay" ? "cinetpay" : "optgateway";
   const checkoutCharge = payablePlan
-    ? resolveCheckoutCharge(payablePlan, {
-        currency: "USD",
-        provider: activeProvider,
-      })
+    ? resolveCheckoutCharge(payablePlan, { currency: "USD" })
     : null;
   const isOnlinePayable = Boolean(
     payablePlan && !checkoutCharge?.exceedsMaxAmount

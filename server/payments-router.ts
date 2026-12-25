@@ -1,32 +1,23 @@
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import {
-  findPayablePlan,
-  resolveCheckoutCharge,
-  type PaymentProviderName,
-} from "@contracts/plans";
+import { findPayablePlan, resolveCheckoutCharge } from "@contracts/plans";
 import { orders, payments } from "@db/schema";
 import { createRouter, publicQuery } from "./middleware";
 import { getDb } from "./queries/connection";
 import {
   env,
-  getActivePaymentCurrency,
   getActivePaymentMode,
   getActivePaymentProvider,
-  isCinetPayConfigured,
   isOptGatewayConfigured,
 } from "./lib/env";
 import {
-  CinetPayError,
+  OptGatewayError,
   generateMerchantTransactionId,
-  type CinetPayClient,
-} from "./lib/cinetpay";
-import { OptGatewayError, type OptGatewayClient } from "./lib/optgateway";
+  type OptGatewayClient,
+} from "./lib/optgateway";
 import {
-  getDefaultCinetPayClient,
   getDefaultOptGatewayClient,
-  syncPaymentWithCinetPay,
   syncPaymentWithOptGateway,
 } from "./lib/payment-service";
 import { errorSummary, logEvent } from "./lib/observability";
@@ -83,55 +74,28 @@ const paymentStatusSchema = z.object({
 });
 
 export interface PaymentsRouterFactories {
-  cinetpayClientFactory?: () => CinetPayClient;
   optgatewayClientFactory?: () => OptGatewayClient;
 }
 
-export function createPaymentsRouter(
-  factoriesOrCinetPayFactory?:
-    | (() => CinetPayClient)
-    | PaymentsRouterFactories
-) {
-  const factories: PaymentsRouterFactories =
-    typeof factoriesOrCinetPayFactory === "function"
-      ? { cinetpayClientFactory: factoriesOrCinetPayFactory }
-      : factoriesOrCinetPayFactory ?? {};
-
-  function resolveProvider(): PaymentProviderName | "none" {
-    if (factories.optgatewayClientFactory) return "optgateway";
-    if (factories.cinetpayClientFactory) return "cinetpay";
-    return getActivePaymentProvider();
+export function createPaymentsRouter(factories: PaymentsRouterFactories = {}) {
+  function isEnabled(): boolean {
+    return Boolean(factories.optgatewayClientFactory || isOptGatewayConfigured());
   }
 
   return createRouter({
     config: publicQuery.query(() => {
-      const provider = resolveProvider();
-      const enabled = provider !== "none";
-      const currency =
-        provider === "optgateway"
-          ? env.optgatewayCurrency
-          : provider === "cinetpay"
-            ? env.cinetpayCurrency
-            : getActivePaymentCurrency();
-      const mode =
-        provider === "optgateway"
-          ? factories.optgatewayClientFactory
-            ? factories.optgatewayClientFactory().mode
-            : getActivePaymentMode()
-          : provider === "cinetpay"
-            ? getActivePaymentMode()
-            : "disabled";
+      const enabled = isEnabled();
+      const provider = enabled ? "optgateway" : getActivePaymentProvider();
+      const mode = factories.optgatewayClientFactory
+        ? factories.optgatewayClientFactory().mode
+        : getActivePaymentMode();
 
       return {
         enabled,
         provider,
         mode,
-        currency,
+        currency: env.optgatewayCurrency,
         usdToCdfRate: env.usdToCdfRate,
-        viaRelay:
-          provider === "cinetpay"
-            ? Boolean(env.cinetpayRelayUrl && env.cinetpayRelaySecret)
-            : false,
       };
     }),
 
@@ -156,8 +120,7 @@ export function createPaymentsRouter(
           });
         }
 
-        const provider = resolveProvider();
-        if (provider === "none") {
+        if (!isEnabled()) {
           throw new TRPCError({
             code: "PRECONDITION_FAILED",
             message:
@@ -168,17 +131,10 @@ export function createPaymentsRouter(
         const db = getDb();
         const now = new Date();
         const customerFullName = `${input.firstName} ${input.lastName}`.trim();
-        const targetCurrency =
-          provider === "optgateway"
-            ? env.optgatewayCurrency
-            : env.cinetpayCurrency === "CDF"
-              ? "CDF"
-              : "USD";
 
         const charge = resolveCheckoutCharge(plan, {
-          currency: targetCurrency,
+          currency: env.optgatewayCurrency,
           usdToCdfRate: env.usdToCdfRate,
-          provider,
         });
         if (charge.exceedsMaxAmount) {
           throw new TRPCError({
@@ -191,7 +147,7 @@ export function createPaymentsRouter(
         const amount = charge.amount;
         const merchantTransactionId = generateMerchantTransactionId();
 
-        // 1. Create pending order + initiated payment in D1 before calling gateway.
+        // 1. Create pending order + initiated payment in D1 before calling OPTGateway.
         const [createdOrder] = await db
           .insert(orders)
           .values({
@@ -220,7 +176,7 @@ export function createPaymentsRouter(
           .insert(payments)
           .values({
             orderId: createdOrder.id,
-            provider,
+            provider: "optgateway",
             merchantTransactionId,
             amount,
             currency,
@@ -243,150 +199,58 @@ export function createPaymentsRouter(
         const successUrl = `${baseUrl}/merci?tx=${merchantTransactionId}`;
         const failedUrl = `${baseUrl}/merci?tx=${merchantTransactionId}&f=1`;
 
-        // 2A. OPTGateway hosted checkout session (`POST /v1/checkout/sessions`).
-        if (provider === "optgateway") {
-          try {
-            const optClient = factories.optgatewayClientFactory
-              ? factories.optgatewayClientFactory()
-              : getDefaultOptGatewayClient();
+        // 2. Create OPTGateway hosted checkout session (`POST /v1/checkout/sessions`).
+        try {
+          const optClient = factories.optgatewayClientFactory
+            ? factories.optgatewayClientFactory()
+            : getDefaultOptGatewayClient();
 
-            const session = await optClient.createCheckoutSession({
-              amount,
-              currency,
-              reference: merchantTransactionId,
-              description: plan.designation,
-              returnUrl: successUrl,
-              cancelUrl: failedUrl,
-              customerPhone: normalizedPhone,
-              metadata: {
-                orderId: createdOrder.id,
-                planId: plan.id,
-                planType: plan.type,
-                customerName: customerFullName,
-                customerEmail: input.email,
-              },
-            });
-
-            await db
-              .update(payments)
-              .set({
-                providerTransactionId: session.id,
-                paymentUrl: session.url,
-                status: "pending",
-                providerStatus: session.status,
-                updatedAt: new Date(),
-              })
-              .where(eq(payments.id, createdPayment.id));
-
-            logEvent("info", "optgateway_payment_initiated", {
-              merchantTransactionId,
-              sessionId: session.id,
+          const session = await optClient.createCheckoutSession({
+            amount,
+            currency,
+            reference: merchantTransactionId,
+            description: plan.designation,
+            returnUrl: successUrl,
+            cancelUrl: failedUrl,
+            customerPhone: normalizedPhone,
+            metadata: {
               orderId: createdOrder.id,
               planId: plan.id,
               planType: plan.type,
-              amount,
-              currency,
-              mode: optClient.mode,
-            });
-
-            return {
-              merchantTransactionId,
-              paymentUrl: session.url,
-              amount,
-              currency,
-              mode: optClient.mode,
-              provider: "optgateway" as const,
-            };
-          } catch (error) {
-            const failedAt = new Date();
-            await db
-              .update(payments)
-              .set({
-                status: "cancelled",
-                providerStatus:
-                  error instanceof OptGatewayError
-                    ? error.apiCode ?? "INIT_ERROR"
-                    : "INIT_ERROR",
-                updatedAt: failedAt,
-              })
-              .where(eq(payments.id, createdPayment.id));
-
-            await db
-              .update(orders)
-              .set({ status: "cancelled", updatedAt: failedAt })
-              .where(eq(orders.id, createdOrder.id));
-
-            logEvent("error", "optgateway_init_failed", {
-              merchantTransactionId,
-              orderId: createdOrder.id,
-              apiCode:
-                error instanceof OptGatewayError ? error.apiCode : undefined,
-              ...errorSummary(error),
-            });
-
-            throw new TRPCError({
-              code: "BAD_GATEWAY",
-              message:
-                error instanceof OptGatewayError
-                  ? `Passerelle de paiement indisponible : ${error.message}`
-                  : "Impossible de démarrer le paiement en ligne. Réessayez ou passez par WhatsApp.",
-            });
-          }
-        }
-
-        // 2B. Legacy CinetPay API Direct v1 fallback (`POST /v1/payment`).
-        const notifyUrl = `${baseUrl}/api/payments/cinetpay/notify`;
-        try {
-          const client = factories.cinetpayClientFactory
-            ? factories.cinetpayClientFactory()
-            : getDefaultCinetPayClient();
-
-          const initialized = await client.initializePayment({
-            currency,
-            merchantTransactionId,
-            amount,
-            lang: "fr",
-            designation: plan.designation,
-            clientEmail: input.email,
-            clientFirstName: input.firstName,
-            clientLastName: input.lastName,
-            clientPhoneNumber: normalizedPhone,
-            successUrl,
-            failedUrl,
-            notifyUrl,
+              customerName: customerFullName,
+              customerEmail: input.email,
+            },
           });
 
           await db
             .update(payments)
             .set({
-              providerTransactionId: initialized.transactionId || null,
-              paymentToken: initialized.paymentToken || null,
-              notifyToken: initialized.notifyToken || null,
-              paymentUrl: initialized.paymentUrl,
+              providerTransactionId: session.id,
+              paymentUrl: session.url,
               status: "pending",
-              providerStatus: initialized.status,
-              providerCode: initialized.code,
+              providerStatus: session.status,
               updatedAt: new Date(),
             })
             .where(eq(payments.id, createdPayment.id));
 
-          logEvent("info", "cinetpay_payment_initiated", {
+          logEvent("info", "optgateway_payment_initiated", {
             merchantTransactionId,
+            sessionId: session.id,
             orderId: createdOrder.id,
             planId: plan.id,
             planType: plan.type,
             amount,
             currency,
-            mode: getActivePaymentMode(),
+            mode: optClient.mode,
           });
 
           return {
             merchantTransactionId,
-            paymentUrl: initialized.paymentUrl,
+            paymentUrl: session.url,
             amount,
             currency,
-            mode: getActivePaymentMode(),
-            provider: "cinetpay" as const,
+            mode: optClient.mode,
+            provider: "optgateway" as const,
           };
         } catch (error) {
           const failedAt = new Date();
@@ -395,11 +259,9 @@ export function createPaymentsRouter(
             .set({
               status: "cancelled",
               providerStatus:
-                error instanceof CinetPayError
-                  ? error.apiStatus ?? "INIT_ERROR"
+                error instanceof OptGatewayError
+                  ? error.apiCode ?? "INIT_ERROR"
                   : "INIT_ERROR",
-              providerCode:
-                error instanceof CinetPayError ? error.apiCode ?? null : null,
               updatedAt: failedAt,
             })
             .where(eq(payments.id, createdPayment.id));
@@ -409,19 +271,18 @@ export function createPaymentsRouter(
             .set({ status: "cancelled", updatedAt: failedAt })
             .where(eq(orders.id, createdOrder.id));
 
-          logEvent("error", "cinetpay_init_failed", {
+          logEvent("error", "optgateway_init_failed", {
             merchantTransactionId,
             orderId: createdOrder.id,
-            apiCode: error instanceof CinetPayError ? error.apiCode : undefined,
-            apiStatus:
-              error instanceof CinetPayError ? error.apiStatus : undefined,
+            apiCode:
+              error instanceof OptGatewayError ? error.apiCode : undefined,
             ...errorSummary(error),
           });
 
           throw new TRPCError({
             code: "BAD_GATEWAY",
             message:
-              error instanceof CinetPayError
+              error instanceof OptGatewayError
                 ? `Passerelle de paiement indisponible : ${error.message}`
                 : "Impossible de démarrer le paiement en ligne. Réessayez ou passez par WhatsApp.",
           });
@@ -459,51 +320,31 @@ export function createPaymentsRouter(
       let currentStatus = payment.status;
       let paidAt = payment.paidAt;
 
-      // Refresh live status from the payment's provider while still non-final
-      // so the return page updates immediately even before webhook arrival.
-      if (currentStatus === "initiated" || currentStatus === "pending") {
-        if (
-          payment.provider === "optgateway" &&
-          (factories.optgatewayClientFactory || isOptGatewayConfigured())
-        ) {
-          try {
-            const synced = await syncPaymentWithOptGateway(
-              payment,
-              factories.optgatewayClientFactory
-                ? factories.optgatewayClientFactory()
-                : undefined
-            );
-            currentStatus = synced.status;
-            paidAt = synced.paidAt;
-          } catch (error) {
-            logEvent("warn", "optgateway_status_poll_failed", {
-              merchantTransactionId: payment.merchantTransactionId,
-              ...errorSummary(error),
-            });
-          }
-        } else if (
-          payment.provider === "cinetpay" &&
-          (factories.cinetpayClientFactory || isCinetPayConfigured())
-        ) {
-          try {
-            const synced = await syncPaymentWithCinetPay(
-              payment,
-              factories.cinetpayClientFactory
-                ? factories.cinetpayClientFactory()
-                : undefined
-            );
-            currentStatus = synced.status;
-            paidAt = synced.paidAt;
-          } catch (error) {
-            logEvent("warn", "cinetpay_status_poll_failed", {
-              merchantTransactionId: payment.merchantTransactionId,
-              ...errorSummary(error),
-            });
-          }
+      // Refresh live status from OPTGateway while still non-final so the return
+      // page updates immediately even before webhook arrival.
+      if (
+        (currentStatus === "initiated" || currentStatus === "pending") &&
+        payment.provider === "optgateway" &&
+        isEnabled()
+      ) {
+        try {
+          const synced = await syncPaymentWithOptGateway(
+            payment,
+            factories.optgatewayClientFactory
+              ? factories.optgatewayClientFactory()
+              : undefined
+          );
+          currentStatus = synced.status;
+          paidAt = synced.paidAt;
+        } catch (error) {
+          logEvent("warn", "optgateway_status_poll_failed", {
+            merchantTransactionId: payment.merchantTransactionId,
+            ...errorSummary(error),
+          });
         }
       }
 
-      // Return sanitized receipt only — never leak notifyToken, email, or phone.
+      // Return sanitized receipt only — never leak secrets, email, or phone.
       const customerFirstName =
         order?.customerName.trim().split(/\s+/)[0] || "";
 

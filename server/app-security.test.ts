@@ -89,9 +89,9 @@ describe("Hono authentication perimeter", () => {
     expect(response.status).toBe(400);
   });
 
-  it("accepts CinetPay GET availability probe on /api/payments/cinetpay/notify without Origin", async () => {
+  it("accepts OPTGateway GET probe on /api/payments/optgateway/webhook without Origin", async () => {
     const response = await app.request(
-      "https://cine.test/api/payments/cinetpay/notify"
+      "https://cine.test/api/payments/optgateway/webhook"
     );
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ ok: true });
