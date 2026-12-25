@@ -65,7 +65,7 @@ export default function Paiement() {
                 </div>
                 <div>
                   <h2 className="font-display font-semibold text-[#F6F4EF] mb-1">
-                    Paiement en ligne sécurisé (USD &amp; CDF)
+                    Paiement en ligne sécurisé en USD
                   </h2>
                   <p className="text-[#F6F4EF]/70 text-sm leading-relaxed">
                     Réglez directement en ligne depuis la page Commande par
