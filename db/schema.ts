@@ -284,16 +284,16 @@ export type NewsletterSubscriber = typeof newsletterSubscribers.$inferSelect;
 export type InsertNewsletterSubscriber =
   typeof newsletterSubscribers.$inferInsert;
 
-// Online payment transactions (CinetPay API Direct v1).
+// Online payment transactions (OPTGateway & CinetPay).
 export const payments = sqliteTable(
   "payments",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     orderId: integer("order_id").notNull(),
-    provider: text("provider", { enum: ["cinetpay"] })
+    provider: text("provider", { enum: ["cinetpay", "optgateway"] })
       .default("cinetpay")
       .notNull(),
-    // Globally unique merchant reference sent to CinetPay (<= 30 chars).
+    // Globally unique merchant reference sent to payment provider (<= 30 chars).
     merchantTransactionId: text("merchant_transaction_id").notNull().unique(),
     // Provider's canonical transaction_id returned at init / status check.
     providerTransactionId: text("provider_transaction_id"),

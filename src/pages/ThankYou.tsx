@@ -56,7 +56,7 @@ export default function ThankYou() {
     setTimeout(() => setCopiedKey(null), 2000);
   };
 
-  // Online CinetPay return flow (/merci?tx=CKP...)
+  // Online payment return flow (/merci?tx=CKP...)
   if (isValidTx) {
     const status = payment?.status;
     const isLoading = statusQuery.isLoading;
@@ -76,7 +76,7 @@ export default function ThankYou() {
       <div className="min-h-screen bg-[#0A0B0D] pt-16 pb-24 flex items-center">
         <SEO
           title="Suivi de paiement - Ciné Kin Premium"
-          description="Vérification en temps réel de votre règlement CinetPay sur Ciné Kin Premium."
+          description="Vérification en temps réel de votre règlement en ligne sur Ciné Kin Premium."
         />
 
         <div className="w-full max-w-2xl mx-auto px-6 sm:px-8 py-8">
@@ -127,9 +127,9 @@ export default function ThankYou() {
                   Merci{payment?.customerFirstName ? `, ${payment.customerFirstName}` : ""} !
                 </h1>
                 <p className="text-white/65 text-base max-w-md mx-auto mb-8">
-                  Votre paiement a bien été vérifié auprès de CinetPay. Envoyez
-                  votre référence sur WhatsApp pour recevoir vos accès sous
-                  quelques minutes.
+                  Votre paiement a bien été vérifié auprès de notre passerelle
+                  sécurisée. Envoyez votre référence sur WhatsApp pour recevoir
+                  vos accès sous quelques minutes.
                 </p>
               </>
             ) : isFailed ? (
@@ -160,7 +160,7 @@ export default function ThankYou() {
                 </h1>
                 <p className="text-white/65 text-base max-w-md mx-auto mb-8">
                   {failedHint
-                    ? "Vous avez quitté la page de paiement avant validation. Nous vérifions l'état final auprès de CinetPay."
+                    ? "Vous avez quitté la page de paiement avant validation. Nous vérifions l'état final de votre transaction."
                     : "Nous attendons la confirmation finale de votre opérateur Mobile Money ou de votre banque."}
                 </p>
               </>

@@ -65,13 +65,14 @@ export default function Paiement() {
                 </div>
                 <div>
                   <h2 className="font-display font-semibold text-[#F6F4EF] mb-1">
-                    Paiement en ligne sécurisé via CinetPay
+                    Paiement en ligne sécurisé (USD &amp; CDF)
                   </h2>
                   <p className="text-[#F6F4EF]/70 text-sm leading-relaxed">
                     Réglez directement en ligne depuis la page Commande par
-                    Mobile Money (M-Pesa, Airtel Money, Orange Money, Africell
-                    Money) ou par carte bancaire Visa / Mastercard. Vous pouvez
-                    également choisir un règlement accompagné sur WhatsApp.
+                    Mobile Money (M-Pesa, Airtel Money, Orange Money,
+                    Afrimoney), illicocash ou carte bancaire Visa / Mastercard.
+                    Vous pouvez également choisir un règlement accompagné sur
+                    WhatsApp.
                   </p>
                 </div>
               </div>
@@ -124,7 +125,7 @@ export default function Paiement() {
                   {
                     step: "02",
                     title: "Réglez en ligne ou via WhatsApp",
-                    desc: "Payez instantanément sur CinetPay (Mobile Money ou carte), ou avec notre équipe sur WhatsApp.",
+                    desc: "Payez instantanément en ligne (Mobile Money, illicocash ou carte), ou avec notre équipe sur WhatsApp.",
                   },
                   {
                     step: "03",
