@@ -1,9 +1,10 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { D1Database, Fetcher } from "@cloudflare/workers-types";
+import type { D1Database, Fetcher, SendEmail } from "@cloudflare/workers-types";
 
 export type CloudflareBindings = {
   DB?: D1Database;
   ASSETS?: Fetcher;
+  EMAIL?: SendEmail;
   NODE_ENV?: string;
   APP_ID?: string;
   APP_SECRET?: string;
@@ -27,6 +28,8 @@ export type CloudflareBindings = {
   OPTGATEWAY_METHODS?: string;
   OPTGATEWAY_WALLET?: string;
   USD_TO_CDF_RATE?: string;
+  ALERT_EMAIL_TO?: string;
+  ALERT_EMAIL_FROM?: string;
 };
 
 const bindingsStorage = new AsyncLocalStorage<CloudflareBindings>();

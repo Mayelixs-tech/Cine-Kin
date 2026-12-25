@@ -89,12 +89,17 @@ vi.mock("./queries/connection", async () => {
       update: (table: any) => ({
         set: (patch: any) => ({
           where: (cond: any) => {
+            const matched: any[] = [];
             for (const row of rowsFor(table)) {
               if (matches(row, cond)) {
                 Object.assign(row, patch);
+                matched.push(row);
               }
             }
-            return Promise.resolve();
+            const promise = Promise.resolve(matched);
+            return Object.assign(promise, {
+              returning: () => Promise.resolve(matched),
+            });
           },
         }),
       }),

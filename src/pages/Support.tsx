@@ -69,7 +69,7 @@ export default function Support() {
           >
             {[
               { icon: FiMessageCircle, title: "WhatsApp", value: SITE_CONFIG.whatsappNumber, action: `https://wa.me/${SITE_CONFIG.whatsappNumber.replace(/[+\s]/g, "")}` },
-              { icon: FiMail, title: "Email", value: SITE_CONFIG.email, action: `mailto:${SITE_CONFIG.email}` },
+              { icon: FiMail, title: "Email Support", value: SITE_CONFIG.supportEmail, action: `mailto:${SITE_CONFIG.supportEmail}` },
               { icon: FiClock, title: "Horaires", value: SITE_CONFIG.supportHours, action: null },
             ].map((contact, i) => (
               <motion.div

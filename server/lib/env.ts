@@ -1,6 +1,6 @@
 import { getRuntimeVar, type CloudflareBindings } from "./runtime";
 
-type EnvKey = Exclude<keyof CloudflareBindings, "DB" | "ASSETS">;
+type EnvKey = Exclude<keyof CloudflareBindings, "DB" | "ASSETS" | "EMAIL">;
 
 function readVar(
   name: EnvKey,
@@ -54,6 +54,8 @@ export type ResolvedEnv = {
   optgatewayMethods: string;
   optgatewayWallet: string;
   usdToCdfRate: number;
+  alertEmailTo: string;
+  alertEmailFrom: string;
 };
 
 export function resolveEnv(
@@ -150,6 +152,10 @@ export function resolveEnv(
       readVar("USD_TO_CDF_RATE", override),
       2400
     ),
+    alertEmailTo: readVar("ALERT_EMAIL_TO", override)?.trim() ?? "",
+    alertEmailFrom:
+      readVar("ALERT_EMAIL_FROM", override)?.trim() ||
+      "notifications@cinekinpremium.live",
   };
 }
 
