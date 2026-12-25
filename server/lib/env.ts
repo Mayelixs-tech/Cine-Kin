@@ -47,13 +47,6 @@ export type ResolvedEnv = {
   sessionSecret: string;
   encryptionKey: string;
   adminPassword: string;
-  cinetpayApiKey: string;
-  cinetpayApiPassword: string;
-  cinetpayBaseUrl: string;
-  cinetpayCurrency: "USD" | "CDF" | "XOF" | "XAF" | "GNF";
-  cinetpayUsdToCdfRate: number;
-  cinetpayRelayUrl: string;
-  cinetpayRelaySecret: string;
   optgatewayKey: string;
   optgatewayWebhookSecret: string;
   optgatewayBaseUrl: string;
@@ -134,33 +127,6 @@ export function resolveEnv(
     sessionSecret: sessionSigningSecret,
     encryptionKey: dataEncryptionKey,
     adminPassword: readVar("ADMIN_PASSWORD", override) ?? "",
-    cinetpayApiKey: readVar("CINETPAY_API_KEY", override)?.trim() ?? "",
-    cinetpayApiPassword:
-      readVar("CINETPAY_API_PASSWORD", override)?.trim() ?? "",
-    cinetpayBaseUrl: readVar("CINETPAY_BASE_URL", override)?.trim() ?? "",
-    cinetpayCurrency: (() => {
-      const raw = (
-        readVar("CINETPAY_CURRENCY", override)?.trim() || "USD"
-      ).toUpperCase();
-      if (
-        raw === "USD" ||
-        raw === "CDF" ||
-        raw === "XOF" ||
-        raw === "XAF" ||
-        raw === "GNF"
-      ) {
-        return raw;
-      }
-      throw new Error("CINETPAY_CURRENCY must be one of USD, CDF, XOF, XAF, GNF");
-    })(),
-    cinetpayUsdToCdfRate: positiveInteger(
-      "CINETPAY_USD_TO_CDF_RATE",
-      readVar("CINETPAY_USD_TO_CDF_RATE", override),
-      2400
-    ),
-    cinetpayRelayUrl: readVar("CINETPAY_RELAY_URL", override)?.trim() ?? "",
-    cinetpayRelaySecret:
-      readVar("CINETPAY_RELAY_SECRET", override)?.trim() ?? "",
     optgatewayKey:
       readVar("OPTGATEWAY_API_KEY", override)?.trim() ||
       readVar("OPTGATEWAY_KEY", override)?.trim() ||
@@ -181,8 +147,7 @@ export function resolveEnv(
     optgatewayWallet: readVar("OPTGATEWAY_WALLET", override)?.trim() ?? "",
     usdToCdfRate: positiveInteger(
       "USD_TO_CDF_RATE",
-      readVar("USD_TO_CDF_RATE", override) ||
-        readVar("CINETPAY_USD_TO_CDF_RATE", override),
+      readVar("USD_TO_CDF_RATE", override),
       2400
     ),
   };
@@ -231,53 +196,20 @@ export function getOptGatewayMode(
   return "production";
 }
 
-export function isCinetPayConfigured(
-  override?: Record<string, string | undefined>
-): boolean {
-  const current = resolveEnv(override);
-  return Boolean(current.cinetpayApiKey && current.cinetpayApiPassword);
-}
-
-export function getCinetPayMode(
-  override?: Record<string, string | undefined>
-): "sandbox" | "production" | "disabled" {
-  const current = resolveEnv(override);
-  if (!current.cinetpayApiKey || !current.cinetpayApiPassword) {
-    return "disabled";
-  }
-  if (
-    current.cinetpayApiKey.startsWith("sk_test_") ||
-    current.cinetpayBaseUrl.includes("api.cinetpay.net")
-  ) {
-    return "sandbox";
-  }
-  return "production";
-}
-
 export function getActivePaymentProvider(
   override?: Record<string, string | undefined>
-): "optgateway" | "cinetpay" | "none" {
-  if (isOptGatewayConfigured(override)) return "optgateway";
-  if (isCinetPayConfigured(override)) return "cinetpay";
-  return "none";
+): "optgateway" | "none" {
+  return isOptGatewayConfigured(override) ? "optgateway" : "none";
 }
 
 export function getActivePaymentMode(
   override?: Record<string, string | undefined>
 ): "sandbox" | "production" | "disabled" {
-  const provider = getActivePaymentProvider(override);
-  if (provider === "optgateway") return getOptGatewayMode(override);
-  if (provider === "cinetpay") return getCinetPayMode(override);
-  return "disabled";
+  return getOptGatewayMode(override);
 }
 
 export function getActivePaymentCurrency(
   override?: Record<string, string | undefined>
 ): "USD" | "CDF" {
-  const current = resolveEnv(override);
-  const provider = getActivePaymentProvider(override);
-  if (provider === "optgateway") {
-    return current.optgatewayCurrency;
-  }
-  return current.cinetpayCurrency === "CDF" ? "CDF" : "USD";
+  return resolveEnv(override).optgatewayCurrency;
 }

@@ -19,13 +19,6 @@ export type CloudflareBindings = {
   TRUST_PROXY?: string;
   TRUST_PROXY_HOPS?: string;
   RATE_LIMIT_STORE?: string;
-  CINETPAY_API_KEY?: string;
-  CINETPAY_API_PASSWORD?: string;
-  CINETPAY_BASE_URL?: string;
-  CINETPAY_CURRENCY?: string;
-  CINETPAY_USD_TO_CDF_RATE?: string;
-  CINETPAY_RELAY_URL?: string;
-  CINETPAY_RELAY_SECRET?: string;
   OPTGATEWAY_API_KEY?: string;
   OPTGATEWAY_KEY?: string;
   OPTGATEWAY_WEBHOOK_SECRET?: string;

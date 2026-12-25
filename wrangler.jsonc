@@ -23,9 +23,6 @@
       "enabled": true
     }
   },
-  "triggers": {
-    "crons": ["*/10 * * * *"]
-  },
   "keep_vars": true,
   "vars": {
     "NODE_ENV": "production",
