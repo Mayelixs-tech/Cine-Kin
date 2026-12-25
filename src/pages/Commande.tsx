@@ -72,19 +72,22 @@ export default function Commande() {
   const payablePlan = findPayablePlan(planType, selectedPlanData.id);
   const usdToCdfRate =
     paymentConfig.data?.usdToCdfRate ?? DEFAULT_USD_TO_CDF_RATE;
+  const activeProvider =
+    paymentConfig.data?.provider === "cinetpay" ? "cinetpay" : "optgateway";
   const activeCurrency =
     paymentConfig.data?.currency === "CDF" ? "CDF" : "USD";
   const checkoutCharge = payablePlan
     ? resolveCheckoutCharge(payablePlan, {
         currency: activeCurrency,
         usdToCdfRate,
+        provider: activeProvider,
       })
     : null;
   const cdfAmount = payablePlan
     ? convertUsdToCdf(payablePlan.priceUsd, usdToCdfRate)
     : null;
   const isOnlinePayable = Boolean(
-    payablePlan && !checkoutCharge?.exceedsCinetPayMax
+    payablePlan && !checkoutCharge?.exceedsMaxAmount
   );
   const onlineEnabled = paymentConfig.data?.enabled ?? true;
   const isSandboxMode = paymentConfig.data?.mode === "sandbox";
@@ -183,8 +186,8 @@ export default function Commande() {
               Finalisez votre <span className="text-[#C8AA6E]">abonnement</span>
             </h1>
             <p className="text-[#F6F4EF]/65 text-base max-w-xl mx-auto">
-              Réglez directement en ligne par Mobile Money ou carte bancaire via
-              CinetPay, ou confirmez votre commande sur WhatsApp.
+              Réglez directement en ligne par Mobile Money, illicocash ou carte
+              bancaire, ou confirmez votre commande sur WhatsApp.
             </p>
           </ScrollReveal>
         </div>
@@ -494,7 +497,8 @@ export default function Commande() {
                   <div className="flex items-center gap-2">
                     <FiLock className="w-4 h-4 text-[#8A9E79] shrink-0" />
                     <span>
-                      Paiement sécurisé via CinetPay (Mobile Money &amp; Carte)
+                      Paiement sécurisé en ligne (Mobile Money, illicocash &amp;
+                      Carte)
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -558,7 +562,7 @@ export default function Commande() {
                 ) : (
                   <>
                     <p className="text-xs text-[#F6F4EF]/60 mb-3">
-                      {checkoutCharge?.exceedsCinetPayMax
+                      {checkoutCharge?.exceedsMaxAmount
                         ? "Ce pack dépasse le plafond unitaire du paiement en ligne. Finalisez votre commande directement avec notre équipe sur WhatsApp."
                         : "L’essai gratuit 24h est activé directement avec notre équipe sur WhatsApp."}
                     </p>
@@ -569,7 +573,7 @@ export default function Commande() {
                       className="btn-gold w-full py-4 px-5 rounded-xl text-sm shadow-[0_6px_24px_rgba(200,170,110,0.22)] mb-3"
                     >
                       <FiMessageCircle className="w-4 h-4" />
-                      {checkoutCharge?.exceedsCinetPayMax
+                      {checkoutCharge?.exceedsMaxAmount
                         ? "Finaliser ce pack sur WhatsApp"
                         : "Demander mon essai 24h sur WhatsApp"}
                       <FiArrowRight className="w-4 h-4" />
@@ -579,7 +583,9 @@ export default function Commande() {
 
                 <div className="flex items-center justify-center gap-2 text-[11px] text-[#F6F4EF]/45 mb-2">
                   <FiShield className="w-3.5 h-3.5 text-[#8A9E79]" />
-                  <span>M-Pesa · Airtel Money · Orange Money · Visa · Mastercard</span>
+                  <span>
+                    M-Pesa · Airtel · Orange · illicocash · Visa · Mastercard
+                  </span>
                 </div>
 
                 <Link

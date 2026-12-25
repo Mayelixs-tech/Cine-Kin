@@ -99,14 +99,20 @@ export const PAYABLE_PLANS: readonly PayablePlan[] = [
   },
 ] as const;
 
+export type PaymentProviderName = "optgateway" | "cinetpay";
+
 export const DEFAULT_USD_TO_CDF_RATE = 2400;
 export const CINETPAY_MAX_AMOUNT = 2_500_000;
+export const OPTGATEWAY_MAX_USD = 5_000;
+export const OPTGATEWAY_MAX_CDF = 1_000_000;
 
 export interface ResolvedCheckoutCharge {
   amount: number;
   currency: "USD" | "CDF";
   convertedFromUsd: boolean;
   rateUsed: number | null;
+  exceedsMaxAmount: boolean;
+  /** @deprecated Alias kept for backwards compatibility; prefer `exceedsMaxAmount`. */
   exceedsCinetPayMax: boolean;
 }
 
@@ -118,33 +124,46 @@ export function convertUsdToCdf(
 }
 
 /**
- * Computes the exact integer amount and currency to charge on CinetPay API v1
- * according to the active `CINETPAY_CURRENCY` setting (`USD` or `CDF`).
+ * Computes the exact integer amount and currency to charge on the active
+ * payment provider (`optgateway` or `cinetpay`) according to its configured
+ * settlement currency (`USD` or `CDF`) and single-transaction limits.
  */
 export function resolveCheckoutCharge(
   plan: PayablePlan,
   options: {
     currency?: "USD" | "CDF";
     usdToCdfRate?: number;
+    provider?: PaymentProviderName;
   } = {}
 ): ResolvedCheckoutCharge {
   const rate = options.usdToCdfRate ?? DEFAULT_USD_TO_CDF_RATE;
+  const provider = options.provider ?? "optgateway";
+
   if (options.currency === "CDF") {
     const amountCdf = convertUsdToCdf(plan.priceUsd, rate);
+    const maxCdf =
+      provider === "optgateway" ? OPTGATEWAY_MAX_CDF : CINETPAY_MAX_AMOUNT;
+    const exceeds = amountCdf > maxCdf;
     return {
       amount: amountCdf,
       currency: "CDF",
       convertedFromUsd: true,
       rateUsed: rate,
-      exceedsCinetPayMax: amountCdf > CINETPAY_MAX_AMOUNT,
+      exceedsMaxAmount: exceeds,
+      exceedsCinetPayMax: exceeds,
     };
   }
+
+  const maxUsd =
+    provider === "optgateway" ? OPTGATEWAY_MAX_USD : CINETPAY_MAX_AMOUNT;
+  const exceeds = plan.priceUsd > maxUsd;
   return {
     amount: plan.priceUsd,
     currency: "USD",
     convertedFromUsd: false,
     rateUsed: null,
-    exceedsCinetPayMax: plan.priceUsd > CINETPAY_MAX_AMOUNT,
+    exceedsMaxAmount: exceeds,
+    exceedsCinetPayMax: exceeds,
   };
 }
 

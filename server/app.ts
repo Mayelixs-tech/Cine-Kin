@@ -23,6 +23,7 @@ import { getTrustedClientIp } from "./lib/client-ip";
 import { createRateLimitStore } from "./lib/database-rate-limit-store";
 import { createReadinessHandler } from "./lib/health";
 import { createCinetPayWebhookHandler } from "./lib/cinetpay-webhook";
+import { createOptGatewayWebhookHandler } from "./lib/optgateway-webhook";
 import { errorSummary, logEvent } from "./lib/observability";
 import { runWithBindings, type CloudflareBindings } from "./lib/runtime";
 
@@ -160,9 +161,9 @@ app.get("/api/health/live", c => {
 });
 app.get("/api/health/ready", createReadinessHandler());
 
-// CinetPay server-to-server webhook (outside /api/trpc/* — no browser Origin check).
+// Payment gateway server-to-server webhooks (outside /api/trpc/* — no browser Origin check).
 app.use(
-  "/api/payments/cinetpay/*",
+  "/api/payments/*",
   rateLimiter<AppEnv>({
     windowMs: 60_000,
     limit: 120,
@@ -171,6 +172,10 @@ app.use(
     store: createRateLimitStore<AppEnv>("webhook"),
   })
 );
+const optGatewayWebhookHandler = createOptGatewayWebhookHandler();
+app.get("/api/payments/optgateway/webhook", optGatewayWebhookHandler);
+app.post("/api/payments/optgateway/webhook", optGatewayWebhookHandler);
+
 const cinetPayWebhookHandler = createCinetPayWebhookHandler();
 app.get("/api/payments/cinetpay/notify", cinetPayWebhookHandler);
 app.post("/api/payments/cinetpay/notify", cinetPayWebhookHandler);

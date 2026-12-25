@@ -54,6 +54,13 @@ export type ResolvedEnv = {
   cinetpayUsdToCdfRate: number;
   cinetpayRelayUrl: string;
   cinetpayRelaySecret: string;
+  optgatewayKey: string;
+  optgatewayWebhookSecret: string;
+  optgatewayBaseUrl: string;
+  optgatewayCurrency: "USD" | "CDF";
+  optgatewayMethods: string;
+  optgatewayWallet: string;
+  usdToCdfRate: number;
 };
 
 export function resolveEnv(
@@ -154,6 +161,27 @@ export function resolveEnv(
     cinetpayRelayUrl: readVar("CINETPAY_RELAY_URL", override)?.trim() ?? "",
     cinetpayRelaySecret:
       readVar("CINETPAY_RELAY_SECRET", override)?.trim() ?? "",
+    optgatewayKey: readVar("OPTGATEWAY_KEY", override)?.trim() ?? "",
+    optgatewayWebhookSecret:
+      readVar("OPTGATEWAY_WEBHOOK_SECRET", override)?.trim() ?? "",
+    optgatewayBaseUrl: readVar("OPTGATEWAY_BASE_URL", override)?.trim() ?? "",
+    optgatewayCurrency: (() => {
+      const raw = (
+        readVar("OPTGATEWAY_CURRENCY", override)?.trim() || "USD"
+      ).toUpperCase();
+      if (raw === "USD" || raw === "CDF") {
+        return raw;
+      }
+      throw new Error("OPTGATEWAY_CURRENCY must be either USD or CDF");
+    })(),
+    optgatewayMethods: readVar("OPTGATEWAY_METHODS", override)?.trim() ?? "",
+    optgatewayWallet: readVar("OPTGATEWAY_WALLET", override)?.trim() ?? "",
+    usdToCdfRate: positiveInteger(
+      "USD_TO_CDF_RATE",
+      readVar("USD_TO_CDF_RATE", override) ||
+        readVar("CINETPAY_USD_TO_CDF_RATE", override),
+      2400
+    ),
   };
 }
 
@@ -184,6 +212,22 @@ export function isKimiOAuthConfigured(): boolean {
   );
 }
 
+export function isOptGatewayConfigured(
+  override?: Record<string, string | undefined>
+): boolean {
+  const current = resolveEnv(override);
+  return Boolean(current.optgatewayKey);
+}
+
+export function getOptGatewayMode(
+  override?: Record<string, string | undefined>
+): "sandbox" | "production" | "disabled" {
+  const current = resolveEnv(override);
+  if (!current.optgatewayKey) return "disabled";
+  if (current.optgatewayKey.startsWith("sk_test_")) return "sandbox";
+  return "production";
+}
+
 export function isCinetPayConfigured(
   override?: Record<string, string | undefined>
 ): boolean {
@@ -205,4 +249,32 @@ export function getCinetPayMode(
     return "sandbox";
   }
   return "production";
+}
+
+export function getActivePaymentProvider(
+  override?: Record<string, string | undefined>
+): "optgateway" | "cinetpay" | "none" {
+  if (isOptGatewayConfigured(override)) return "optgateway";
+  if (isCinetPayConfigured(override)) return "cinetpay";
+  return "none";
+}
+
+export function getActivePaymentMode(
+  override?: Record<string, string | undefined>
+): "sandbox" | "production" | "disabled" {
+  const provider = getActivePaymentProvider(override);
+  if (provider === "optgateway") return getOptGatewayMode(override);
+  if (provider === "cinetpay") return getCinetPayMode(override);
+  return "disabled";
+}
+
+export function getActivePaymentCurrency(
+  override?: Record<string, string | undefined>
+): "USD" | "CDF" {
+  const current = resolveEnv(override);
+  const provider = getActivePaymentProvider(override);
+  if (provider === "optgateway") {
+    return current.optgatewayCurrency;
+  }
+  return current.cinetpayCurrency === "CDF" ? "CDF" : "USD";
 }
