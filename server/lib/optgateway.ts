@@ -19,9 +19,9 @@ export function generateMerchantTransactionId(): string {
 
 export const OPTGATEWAY_DEFAULT_BASE_URL = "https://pay.optgateway.com";
 export const OPTGATEWAY_DEFAULT_METHODS = [
+  "illicocash",
   "mobile_money",
   "card",
-  "illicocash",
   "pepele",
 ] as const;
 
@@ -83,6 +83,7 @@ export interface OptGatewaySessionResult {
   amount: string;
   currency: string;
   reference: string;
+  methods?: string[];
   paymentStatus?: string;
   convertedFrom?: {
     amount: string | number;
@@ -290,6 +291,10 @@ function parseSessionPayload(
         }
       : null;
 
+  const methods = Array.isArray(source.methods)
+    ? source.methods.filter((m): m is string => typeof m === "string")
+    : undefined;
+
   return {
     id,
     url,
@@ -297,6 +302,7 @@ function parseSessionPayload(
     amount,
     currency,
     reference,
+    methods,
     paymentStatus,
     convertedFrom,
   };
