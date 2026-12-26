@@ -23,6 +23,10 @@ import { getTrustedClientIp } from "./lib/client-ip";
 import { createRateLimitStore } from "./lib/database-rate-limit-store";
 import { createReadinessHandler } from "./lib/health";
 import { createOptGatewayWebhookHandler } from "./lib/optgateway-webhook";
+import {
+  createAppBootstrapHandler,
+  createAppParentalVerifyHandler,
+} from "./lib/app-device-api";
 import { errorSummary, logEvent } from "./lib/observability";
 import { runWithBindings, type CloudflareBindings } from "./lib/runtime";
 
@@ -174,6 +178,24 @@ app.use(
 const optGatewayWebhookHandler = createOptGatewayWebhookHandler();
 app.get("/api/payments/optgateway/webhook", optGatewayWebhookHandler);
 app.post("/api/payments/optgateway/webhook", optGatewayWebhookHandler);
+
+// Native Android TV / Mobile IPTV player REST endpoints (outside /api/trpc/* —
+// native HTTP clients do not send browser Origin headers).
+app.use(
+  "/api/app/v1/*",
+  rateLimiter<AppEnv>({
+    windowMs: 15 * 60_000,
+    limit: 30,
+    standardHeaders: "draft-6",
+    keyGenerator: getClientIp,
+    store: createRateLimitStore<AppEnv>("app_device"),
+    message: {
+      error: "Trop de requêtes appareil. Réessayez dans quelques minutes.",
+    },
+  })
+);
+app.post("/api/app/v1/bootstrap", createAppBootstrapHandler());
+app.post("/api/app/v1/parental/verify", createAppParentalVerifyHandler());
 
 app.get(Paths.oauthStart, createOAuthStartHandler());
 app.get(Paths.oauthCallback, createOAuthCallbackHandler());
