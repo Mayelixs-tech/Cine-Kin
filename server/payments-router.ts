@@ -39,6 +39,27 @@ export function normalizePhoneE164(raw: string): string | null {
   return /^\+[1-9]\d{7,14}$/.test(candidate) ? candidate : null;
 }
 
+export function toPublicPaymentErrorMessage(error: unknown): string {
+  if (error instanceof OptGatewayError) {
+    switch (error.apiCode) {
+      case "payment_max_exceeded":
+      case "amount_above_maximum":
+        return "Ce montant dépasse le plafond actuel du paiement en ligne. Cliquez sur « Ou commander sur WhatsApp » ci-dessous pour finaliser votre commande immédiatement.";
+      case "monthly_volume_exceeded":
+        return "Le paiement en ligne est momentanément indisponible pour ce montant. Finalisez votre commande directement sur WhatsApp.";
+      case "amount_below_minimum":
+        return "Ce montant est inférieur au minimum du paiement en ligne. Finalisez votre commande sur WhatsApp.";
+      case "method_not_available":
+      case "method_paused":
+      case "operator_paused":
+        return "Le moyen de paiement est momentanément indisponible. Réessayez dans quelques instants ou commandez sur WhatsApp.";
+      default:
+        return "Le paiement en ligne est momentanément indisponible. Réessayez dans quelques instants ou commandez directement sur WhatsApp.";
+    }
+  }
+  return "Impossible de démarrer le paiement en ligne. Réessayez ou passez par WhatsApp.";
+}
+
 const initiatePaymentSchema = z.object({
   planType: z.enum(["client", "reseller"]),
   planId: z.string().trim().min(1).max(64),
@@ -281,10 +302,7 @@ export function createPaymentsRouter(factories: PaymentsRouterFactories = {}) {
 
           throw new TRPCError({
             code: "BAD_GATEWAY",
-            message:
-              error instanceof OptGatewayError
-                ? `Passerelle de paiement indisponible : ${error.message}`
-                : "Impossible de démarrer le paiement en ligne. Réessayez ou passez par WhatsApp.",
+            message: toPublicPaymentErrorMessage(error),
           });
         }
       }),

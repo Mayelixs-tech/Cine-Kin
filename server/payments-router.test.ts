@@ -338,4 +338,47 @@ describe("payments router & OPTGateway webhook flow", () => {
     expect(receipt.status).toBe("accepted");
     expect(shared.orders[0].status).toBe("active");
   });
+
+  it("never exposes internal OPTGateway provider messages or contacts to customers", async () => {
+    const { OptGatewayError } = await import("./lib/optgateway");
+    mockOptClient.createCheckoutSession = vi.fn(async () => {
+      throw new OptGatewayError(
+        "Le montant maximum par paiement est de 100 USD sur votre compte. Écrivez-nous à contact@enywork.com.",
+        { statusCode: 400, apiCode: "payment_max_exceeded" }
+      );
+    });
+
+    const router = createPaymentsRouter({
+      optgatewayClientFactory: () => mockOptClient,
+    });
+    const caller = createCallerFactory(router)(makeCtx());
+
+    await expect(
+      caller.initiate({
+        planType: "client",
+        planId: "12months-2screens",
+        firstName: "Augustin",
+        lastName: "Kayembe",
+        email: "augustin@example.com",
+        phone: "+243980240000",
+      })
+    ).rejects.toMatchObject({
+      code: "BAD_GATEWAY",
+      message: expect.stringContaining("WhatsApp"),
+    });
+
+    try {
+      await caller.initiate({
+        planType: "client",
+        planId: "12months-2screens",
+        firstName: "Augustin",
+        lastName: "Kayembe",
+        email: "augustin@example.com",
+        phone: "+243980240000",
+      });
+    } catch (err) {
+      expect(String(err)).not.toContain("enywork");
+      expect(String(err)).not.toContain("100 USD");
+    }
+  });
 });
