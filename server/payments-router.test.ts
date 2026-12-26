@@ -200,6 +200,14 @@ describe("payments router & OPTGateway webhook flow", () => {
       currency: "USD",
       status: "pending",
     });
+    expect(shared.orders[0]).toMatchObject({
+      customerPhone: "+243812345678",
+    });
+    expect(mockOptClient.createCheckoutSession).toHaveBeenCalledWith(
+      expect.not.objectContaining({
+        customerPhone: expect.anything(),
+      })
+    );
 
     const webhookSecret = "whsec_cinekin_optgateway_test";
     const app = new Hono();

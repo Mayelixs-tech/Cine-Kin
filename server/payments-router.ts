@@ -212,7 +212,6 @@ export function createPaymentsRouter(factories: PaymentsRouterFactories = {}) {
             description: plan.designation,
             returnUrl: successUrl,
             cancelUrl: failedUrl,
-            customerPhone: normalizedPhone,
             metadata: {
               orderId: createdOrder.id,
               planId: plan.id,
@@ -242,6 +241,7 @@ export function createPaymentsRouter(factories: PaymentsRouterFactories = {}) {
             amount,
             currency,
             mode: optClient.mode,
+            sessionMethods: session.methods,
           });
 
           return {
