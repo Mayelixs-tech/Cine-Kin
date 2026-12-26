@@ -81,6 +81,12 @@ export default function ClientLogin() {
           >
             {login.isPending ? "Connexion…" : "Accéder à mes playlists"}
           </Button>
+
+          <p className="text-[11px] leading-relaxed text-white/45 text-center pt-1">
+            Retrouvez votre adresse MAC et votre PIN dans l&apos;onglet{" "}
+            <span className="text-[#C8AA6E]">Licence &amp; App</span> de Ciné Kin Player
+            (disponible après activation de l&apos;appareil).
+          </p>
         </form>
 
         <div className="mt-6 text-center">

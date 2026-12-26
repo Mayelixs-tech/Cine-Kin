@@ -14,6 +14,8 @@ const preloadMap: Record<string, () => Promise<unknown>> = {
   "/contact": () => import("@/pages/Contact"),
   "/faq": () => import("@/pages/Faq"),
   "/blog": () => import("@/pages/Blog"),
+  "/espace-client": () => import("@/pages/client/ClientPortal"),
+  "/login": () => import("@/pages/Login"),
 };
 
 function PrefetchLink({

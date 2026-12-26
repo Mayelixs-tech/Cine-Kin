@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { MonitorSmartphone, ShoppingCart, Zap, Coins } from "lucide-react";
+import { Coins, DollarSign, Mail, MonitorSmartphone, ShoppingCart, Zap } from "lucide-react";
 import { trpc } from "@/providers/trpc";
 import { StatCard, SectionCard } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/badge";
@@ -28,8 +28,10 @@ function isThisMonth(d: Date | string | null | undefined): boolean {
 export default function OverviewSection() {
   const clients = trpc.admin.appClientList.useQuery();
   const orders = trpc.admin.orderList.useQuery();
+  const payments = trpc.admin.paymentList.useQuery();
   const activations = trpc.admin.activationList.useQuery();
   const resellers = trpc.admin.resellerList.useQuery();
+  const newsletter = trpc.admin.newsletterList.useQuery();
 
   const clientNames = useMemo(() => {
     const map = new Map<number, string>();
@@ -41,17 +43,23 @@ export default function OverviewSection() {
   const ordersThisMonth = (orders.data ?? []).filter((o) => isThisMonth(o.createdAt)).length;
   const activationsThisMonth = (activations.data ?? []).filter((a) => isThisMonth(a.createdAt)).length;
   const creditsInCirculation = (resellers.data ?? []).reduce((sum, r) => sum + r.credits, 0);
+  const confirmedRevenueUsd = (payments.data ?? [])
+    .filter((p) => p.status === "accepted" && p.currency.toUpperCase() === "USD")
+    .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  const newsletterCount = newsletter.data?.length ?? 0;
 
   const latestOrders = (orders.data ?? []).slice(0, 5);
   const latestActivations = (activations.data ?? []).slice(0, 5);
 
   return (
     <div className="space-y-8">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={MonitorSmartphone} label="Clients actifs" value={activeClients} tone="emerald" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard icon={DollarSign} label="Revenu encaissé (USD)" value={`${confirmedRevenueUsd} $`} tone="amber" />
+        <StatCard icon={MonitorSmartphone} label="Appareils actifs" value={activeClients} tone="emerald" />
         <StatCard icon={ShoppingCart} label="Commandes du mois" value={ordersThisMonth} tone="olive" />
         <StatCard icon={Zap} label="Activations du mois" value={activationsThisMonth} tone="blue" />
-        <StatCard icon={Coins} label="Crédits en circulation" value={creditsInCirculation} tone="amber" />
+        <StatCard icon={Coins} label="Crédits revendeurs" value={creditsInCirculation} tone="amber" />
+        <StatCard icon={Mail} label="Abonnés Newsletter" value={newsletterCount} tone="olive" />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
@@ -93,9 +101,9 @@ export default function OverviewSection() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Client</TableHead>
+                  <TableHead>Appareil</TableHead>
                   <TableHead>Licence</TableHead>
-                  <TableHead>Statut</TableHead>
+                  <TableHead>Par</TableHead>
                   <TableHead>Date</TableHead>
                 </TableRow>
               </TableHeader>

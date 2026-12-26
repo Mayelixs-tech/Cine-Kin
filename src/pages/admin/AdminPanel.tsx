@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { LayoutDashboard, MonitorSmartphone, ShieldAlert, ShoppingCart, Store, Zap } from "lucide-react";
+import {
+  CreditCard,
+  LayoutDashboard,
+  Mail,
+  MonitorSmartphone,
+  ShieldAlert,
+  ShoppingCart,
+  Store,
+  Zap,
+} from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import SEO from "@/components/SEO";
 import { ToastProvider } from "@/components/Toast";
@@ -9,16 +18,20 @@ import { AuthLayoutSkeleton } from "@/components/admin/AuthLayoutSkeleton";
 import AdminLogin from "./AdminLogin";
 import OverviewSection from "./sections/OverviewSection";
 import OrdersSection from "./sections/OrdersSection";
+import PaymentsSection from "./sections/PaymentsSection";
 import ClientsSection from "./sections/ClientsSection";
 import ActivationsSection from "./sections/ActivationsSection";
 import ResellersSection from "./sections/ResellersSection";
+import NewsletterSection from "./sections/NewsletterSection";
 
 const MENU: AdminMenuItem[] = [
   { key: "overview", label: "Vue d'ensemble", icon: LayoutDashboard },
+  { key: "payments", label: "Paiements", icon: CreditCard },
   { key: "orders", label: "Commandes", icon: ShoppingCart },
-  { key: "clients", label: "Clients", icon: MonitorSmartphone },
+  { key: "clients", label: "Appareils & Licences", icon: MonitorSmartphone },
   { key: "activations", label: "Activations", icon: Zap },
   { key: "resellers", label: "Revendeurs", icon: Store },
+  { key: "newsletter", label: "Newsletter", icon: Mail },
 ];
 
 function AdminPanelInner() {
@@ -30,7 +43,7 @@ function AdminPanelInner() {
     return <AuthLayoutSkeleton />;
   }
 
-  // Not signed in → show the password-based admin login (no Kimi redirect).
+  // Not signed in → show the password-based admin login.
   if (!user) {
     return <AdminLogin />;
   }
@@ -67,10 +80,12 @@ function AdminPanelInner() {
       title={active.label}
     >
       {section === "overview" && <OverviewSection />}
+      {section === "payments" && <PaymentsSection />}
       {section === "orders" && <OrdersSection />}
       {section === "clients" && <ClientsSection />}
       {section === "activations" && <ActivationsSection />}
       {section === "resellers" && <ResellersSection />}
+      {section === "newsletter" && <NewsletterSection />}
     </AuthLayout>
   );
 }
@@ -78,7 +93,7 @@ function AdminPanelInner() {
 export default function AdminPanel() {
   return (
     <ToastProvider>
-      <SEO title="Panel Admin — Licences" description="Gestion des licences application Ciné Kin" noIndex />
+      <SEO title="Administration — Ciné Kin Premium" description="Panneau d'administration Ciné Kin Premium" noIndex />
       <AdminPanelInner />
     </ToastProvider>
   );
