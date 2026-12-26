@@ -94,6 +94,9 @@ const PROCEDURES: { name: string; call: (c: Caller) => Promise<unknown> }[] = [
   },
   { name: "customerUpdateStatus", call: (c) => c.admin.customerUpdateStatus({ id: 1, status: "active" }) },
   { name: "customerDelete", call: (c) => c.admin.customerDelete({ id: 1 }) },
+  { name: "paymentList", call: (c) => c.admin.paymentList() },
+  { name: "newsletterList", call: (c) => c.admin.newsletterList() },
+  { name: "newsletterDelete", call: (c) => c.admin.newsletterDelete({ id: 1 }) },
 ];
 
 // One test per procedure: a call with NO session must be rejected before
@@ -124,7 +127,7 @@ describe("admin router — admin caller passes the authorization guard", () => {
     });
   });
 
-  it("returns NOT_FOUND when updating or deleting a missing order or customer", async () => {
+  it("returns NOT_FOUND when updating or deleting a missing order, customer, or newsletter subscriber", async () => {
     const caller = createCaller(makeCtx(adminUser));
     await expect(
       caller.admin.orderUpdateStatus({ id: 999, status: "active" })
@@ -137,6 +140,9 @@ describe("admin router — admin caller passes the authorization guard", () => {
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
     await expect(
       caller.admin.customerDelete({ id: 999 })
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(
+      caller.admin.newsletterDelete({ id: 999 })
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });

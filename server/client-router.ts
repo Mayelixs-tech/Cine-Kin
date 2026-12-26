@@ -153,6 +153,18 @@ export const clientRouter = createRouter({
       .from(playlists)
       .where(eq(playlists.appClientId, client.id));
 
+    const trialEndsAt = new Date(
+      client.createdAt.getTime() + 7 * 24 * 60 * 60 * 1000
+    );
+    const trialActive =
+      client.licenseType == null && Date.now() < trialEndsAt.getTime();
+    const trialDaysRemaining = trialActive
+      ? Math.max(
+          1,
+          Math.ceil((trialEndsAt.getTime() - Date.now()) / (24 * 60 * 60 * 1000))
+        )
+      : 0;
+
     return {
       mac: client.mac,
       name: client.name,
@@ -161,6 +173,8 @@ export const clientRouter = createRouter({
       status: licenseStatus(client),
       activatedAt: client.activatedAt,
       expiresAt: client.expiresAt,
+      trialEndsAt,
+      trialDaysRemaining,
       parentalControlEnabled: client.parentalControlPinHash != null,
       playlistCount: playlistRows.length,
     };

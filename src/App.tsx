@@ -4,10 +4,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
-import ComingSoonPortal from "./pages/ComingSoonPortal";
 import { useAnalytics } from "./hooks/useAnalytics";
 
-// Lazy load pages for performance
+// Lazy load public pages for performance
 const Offres = lazy(() => import("./pages/Offres"));
 const Revendeurs = lazy(() => import("./pages/Revendeurs"));
 const Commande = lazy(() => import("./pages/Commande"));
@@ -25,10 +24,11 @@ const Faq = lazy(() => import("./pages/Faq"));
 const ThankYou = lazy(() => import("./pages/ThankYou"));
 const Status = lazy(() => import("./pages/Status"));
 
-// Note : AdminPanel (`./pages/admin/AdminPanel`), ResellerPortal
-// (`./pages/reseller/ResellerPortal`) et ClientPortal
-// (`./pages/client/ClientPortal`) restent conservés dans le dépôt et seront
-// réactivés ici dès la finalisation de l'application lecteur IPTV.
+// Lazy load authenticated portals (full-screen dedicated shells)
+const Login = lazy(() => import("./pages/Login"));
+const ClientPortal = lazy(() => import("./pages/client/ClientPortal"));
+const ResellerPortal = lazy(() => import("./pages/reseller/ResellerPortal"));
+const AdminPanel = lazy(() => import("./pages/admin/AdminPanel"));
 
 const pageVariants = {
   initial: { opacity: 0, y: 10 },
@@ -78,6 +78,14 @@ export default function App() {
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
+        {/* Portails dédiés plein écran (sans double navbar/footer) */}
+        <Route path="/login" element={<LazyPage><Login /></LazyPage>} />
+        <Route path="/client" element={<LazyPage><ClientPortal /></LazyPage>} />
+        <Route path="/espace-client" element={<LazyPage><ClientPortal /></LazyPage>} />
+        <Route path="/revendeur" element={<LazyPage><ResellerPortal /></LazyPage>} />
+        <Route path="/admin" element={<LazyPage><AdminPanel /></LazyPage>} />
+
+        {/* Site public */}
         <Route element={<Layout />}>
           <Route path="/" element={<AnimatedPage><Home /></AnimatedPage>} />
           <Route path="/offres" element={<LazyPage><AnimatedPage><Offres /></AnimatedPage></LazyPage>} />
@@ -96,22 +104,6 @@ export default function App() {
           <Route path="/faq" element={<LazyPage><AnimatedPage><Faq /></AnimatedPage></LazyPage>} />
           <Route path="/merci" element={<LazyPage><AnimatedPage><ThankYou /></AnimatedPage></LazyPage>} />
           <Route path="/status" element={<LazyPage><AnimatedPage><Status /></AnimatedPage></LazyPage>} />
-          <Route
-            path="/espace-client"
-            element={<AnimatedPage><ComingSoonPortal kind="playlists" /></AnimatedPage>}
-          />
-          <Route
-            path="/revendeur"
-            element={<AnimatedPage><ComingSoonPortal kind="login" /></AnimatedPage>}
-          />
-          <Route
-            path="/login"
-            element={<AnimatedPage><ComingSoonPortal kind="login" /></AnimatedPage>}
-          />
-          <Route
-            path="/admin"
-            element={<AnimatedPage><ComingSoonPortal kind="admin" /></AnimatedPage>}
-          />
           <Route path="*" element={<LazyPage><AnimatedPage><NotFound /></AnimatedPage></LazyPage>} />
         </Route>
       </Routes>

@@ -19,7 +19,7 @@ export default function Footer() {
       title: "Accès & Aide",
       links: [
         { name: "Gérer les playlists", path: "/espace-client" },
-        { name: "Connexion", path: "/revendeur" },
+        { name: "Connexion", path: "/login" },
         { name: "Tutoriels d'installation", path: "/tutoriels" },
         { name: "FAQ & Support", path: "/support" },
         { name: "Nous contacter", path: "/contact" },

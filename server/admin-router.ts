@@ -10,6 +10,8 @@ import {
   resellers,
   activations,
   resellerCreditLedger,
+  payments,
+  newsletterSubscribers,
 } from "@db/schema";
 import type { Reseller } from "@db/schema";
 import { eq, desc, count, inArray, sql } from "drizzle-orm";
@@ -638,5 +640,65 @@ export const adminRouter = createRouter({
         .from(activations)
         .orderBy(desc(activations.createdAt))
         .limit(input?.limit ?? 100);
+    }),
+
+  // OPTGateway online payments enriched with order details.
+  paymentList: adminQuery.input(paginationSchema).query(async ({ input }) => {
+    const db = getDb();
+    const rows = await db
+      .select({
+        id: payments.id,
+        orderId: payments.orderId,
+        provider: payments.provider,
+        merchantTransactionId: payments.merchantTransactionId,
+        providerTransactionId: payments.providerTransactionId,
+        amount: payments.amount,
+        currency: payments.currency,
+        status: payments.status,
+        providerStatus: payments.providerStatus,
+        paidAt: payments.paidAt,
+        createdAt: payments.createdAt,
+        customerName: orders.customerName,
+        customerEmail: orders.customerEmail,
+        customerPhone: orders.customerPhone,
+        planName: orders.planName,
+        planType: orders.planType,
+      })
+      .from(payments)
+      .leftJoin(orders, eq(payments.orderId, orders.id))
+      .orderBy(desc(payments.createdAt))
+      .limit(input?.limit ?? 200)
+      .offset(input?.offset ?? 0);
+    return rows;
+  }),
+
+  // Newsletter subscribers stored in D1.
+  newsletterList: adminQuery.input(paginationSchema).query(async ({ input }) => {
+    return getDb()
+      .select({
+        id: newsletterSubscribers.id,
+        email: newsletterSubscribers.email,
+        createdAt: newsletterSubscribers.createdAt,
+      })
+      .from(newsletterSubscribers)
+      .orderBy(desc(newsletterSubscribers.createdAt))
+      .limit(input?.limit ?? 500)
+      .offset(input?.offset ?? 0);
+  }),
+
+  newsletterDelete: adminQuery
+    .input(z.object({ id: z.number().int().positive() }))
+    .mutation(async ({ input }) => {
+      const deleted = await getDb()
+        .delete(newsletterSubscribers)
+        .where(eq(newsletterSubscribers.id, input.id))
+        .returning({ id: newsletterSubscribers.id });
+      if (deleted.length < 1) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Abonné introuvable.",
+        });
+      }
+      return { success: true };
     }),
 });
